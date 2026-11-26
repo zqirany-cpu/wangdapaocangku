@@ -27,6 +27,8 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 let selected = 6;
 let isExtracted = false;
+let hoverDirection = 0;
+let hoverTimer = null;
 
 const slots = albums.map((data, index) => {
   const slot = template.content.firstElementChild.cloneNode(true);
@@ -77,7 +79,7 @@ function updateRecord() {
   extract.setAttribute('aria-pressed', String(isExtracted));
   label.textContent = isExtracted ? '收回唱片' : '抽出唱片';
   note.textContent = isExtracted ? '黑胶旋转动效演示 · 暂未载入音乐'
-    : finePointer.matches ? '鼠标经过，专辑轻轻弹起 · 点击选中 · 暂未载入音乐' : '点击两侧专辑切换 · 点击中央专辑抽出黑胶 · 暂未载入音乐';
+    : finePointer.matches && !reducedMotion.matches ? '鼠标停在左右两侧滑动 · 移回中央停止 · 暂未载入音乐' : '点击两侧专辑切换 · 点击中央专辑抽出黑胶 · 暂未载入音乐';
 }
 
 function configureTilt() {
@@ -110,11 +112,52 @@ function selectAlbum(index) {
 }
 
 function toggleRecord() {
+  stopHoverScroll();
   isExtracted = !isExtracted;
   updateRecord();
   layoutAlbums();
 }
 
+function stopHoverScroll() {
+  clearTimeout(hoverTimer);
+  hoverTimer = null;
+  hoverDirection = 0;
+}
+
+function advanceOnHover() {
+  const target = selected + hoverDirection;
+  if (target < 0 || target >= albums.length) {
+    stopHoverScroll();
+    return;
+  }
+  selectAlbum(target);
+  hoverTimer = setTimeout(advanceOnHover, 520);
+}
+
+function trackHover(event) {
+  if (event.pointerType !== 'mouse' || event.buttons !== 0 || !finePointer.matches || reducedMotion.matches) {
+    stopHoverScroll();
+    return;
+  }
+  const bounds = shelf.getBoundingClientRect();
+  const size = slots[0].offsetWidth;
+  const x = event.clientX - bounds.left - bounds.width / 2;
+  const y = event.clientY - bounds.top - bounds.height / 2;
+  const direction = Math.abs(y) <= size * 0.6 && Math.abs(x) > size * 0.6 ? Math.sign(x) : 0;
+  if (direction === hoverDirection) return;
+  stopHoverScroll();
+  if (direction === 0 || selected + direction < 0 || selected + direction >= albums.length) return;
+  hoverDirection = direction;
+  hoverTimer = setTimeout(advanceOnHover, 160);
+}
+
+shelf.addEventListener('pointerenter', trackHover);
+shelf.addEventListener('pointermove', trackHover);
+shelf.addEventListener('pointerup', trackHover);
+shelf.addEventListener('pointerleave', stopHoverScroll);
+shelf.addEventListener('pointerdown', stopHoverScroll);
+window.addEventListener('blur', stopHoverScroll);
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopHoverScroll(); });
 extract.addEventListener('click', toggleRecord);
 previous.addEventListener('click', () => selectAlbum(selected - 1));
 next.addEventListener('click', () => selectAlbum(selected + 1));
@@ -124,9 +167,9 @@ document.addEventListener('keydown', event => {
     selectAlbum(selected + (event.key === 'ArrowRight' ? 1 : -1));
   }
 });
-window.addEventListener('resize', layoutAlbums);
-reducedMotion.addEventListener('change', configureTilt);
-finePointer.addEventListener('change', () => { configureTilt(); updateRecord(); });
+window.addEventListener('resize', () => { stopHoverScroll(); layoutAlbums(); });
+reducedMotion.addEventListener('change', () => { stopHoverScroll(); configureTilt(); updateRecord(); });
+finePointer.addEventListener('change', () => { stopHoverScroll(); configureTilt(); updateRecord(); });
 layoutAlbums();
 updateRecord();
 configureTilt();
