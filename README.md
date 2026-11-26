@@ -1,14 +1,15 @@
-# 单张黑胶专辑样稿
+# 弧形黑胶专辑墙
 
 参考用户提供的 Curved VHS Archive，保留纸张背景、蓝色文字、立体实体封套和柔和投影，改为方形 LP 专辑。
 
-目前仅演示单张专辑及抽出、收回、旋转动效。封面、标题为示意，不包含真实音频、歌词或音乐平台连接。
+展示 13 张示意专辑：中央封面展开，两侧逐渐缩小并侧转。鼠标经过时抬起、向前移动、放大和转向，点击选中并平滑移到中央。支持前后按钮、键盘左右键和点击中央专辑抽出、收回黑胶。减少动态效果模式关闭动效。封面、标题为示意，不包含真实音频、歌词或音乐平台连接。
 
 ## 开源来源与图片
 
 - 立体指针交互：[vanilla-tilt.js](https://github.com/micku7zu/vanilla-tilt.js)，MIT，本地 vendored；许可见 `dist/assets/LICENSE-vanilla-tilt.txt`。
 - 圆盘图标采用 [Lucide](https://github.com/lucide-icons/lucide) 的 disc-3 图形，ISC。
 - 示意海景：Unsplash，图片 URL 为 https://images.unsplash.com/photo-1475924156734-496f6cac6ec1 。
+- 其他示意照片同样来自 Unsplash，原始图片 ID 为 photo-1470252649378-9c29740c9fa8、photo-1470770841072-f978cf4d019e、photo-1441974231531-c6227db76b6e、photo-1490750967868-88aa4486c946、photo-1500530855697-b586d89ba3ee、photo-1519608487953-e999c86e7455、photo-1518837695005-2083093ee35b。
 - Cormorant Garamond 由 Google Fonts 加载，离线降级为 Georgia。
 
 用静态 HTTP 服务器提供 `dist` 目录即可预览。
