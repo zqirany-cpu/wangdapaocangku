@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2ec">
+  <meta name="description" content="BJD 工作室音乐入口，单张黑胶专辑交互样稿。">
+  <title>私藏唱片 · 单张专辑样稿</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="assets/vanilla-tilt.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="topbar enter">
+    <a class="brand" href="./" aria-label="私藏唱片首页"><span class="brand-mark" aria-hidden="true"><i></i></span><span>我的工作室</span><span class="brand-line" aria-hidden="true"></span><span class="en">PERSONAL COLLECTION</span></a>
+    <span class="edition">单张专辑样稿</span>
+  </header>
+
+  <main>
+    <div class="intro enter">
+      <p class="eyebrow">A LITTLE MUSIC, BEFORE WE BEGIN</p>
+      <h1>先选一首喜欢的音乐吧</h1>
+      <p class="welcome">这里都是我喜欢的音乐，希望你也会喜欢。</p>
+    </div>
+
+    <section class="exhibition" aria-label="单张黑胶专辑展示">
+      <div class="side-type left-type enter" aria-hidden="true">私藏</div>
+      <div class="side-type right-type enter" aria-hidden="true">唱片</div>
+      <div class="floor enter" aria-hidden="true"></div>
+      <div class="assembly enter">
+        <div class="album" id="album">
+          <div class="record-position" aria-hidden="true">
+            <div class="record">
+              <div class="record-light"></div>
+              <div class="record-label"><small>PRIVATE COLLECTION</small><strong>BLUE HOUR</strong><span>SIDE A · 33⅓ RPM</span></div>
+              <div class="hole"></div>
+            </div>
+          </div>
+          <div class="sleeve">
+            <div class="spine" aria-hidden="true"><span>BLUE HOUR / 蓝色时分</span></div>
+            <button class="cover" id="cover" aria-label="抽出 Blue Hour 黑胶唱片" aria-pressed="false" aria-describedby="demo-note">
+              <img class="cover-photo" src="assets/ocean.jpg" alt="海边暮色的示意专辑封面" fetchpriority="high" width="1400" height="1400">
+              <div class="cover-tint" aria-hidden="true"></div>
+              <div class="cover-content">
+                <div class="cover-top"><span>THE STUDIO SELECTION</span><span>STEREO</span></div>
+                <div class="cover-title">Blue<br><em>Hour</em></div>
+                <div class="cover-bottom"><span>蓝 色 时 分<br><small>A SOUNDTRACK FOR SLOW MOMENTS</small></span><span class="seal" aria-hidden="true">LP<br>33⅓</span></div>
+              </div>
+              <div class="cover-texture" aria-hidden="true"></div>
+            </button>
+            <div class="sleeve-edge" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="caption enter">
+      <p class="caption-overline">留一点时间，给喜欢的声音</p>
+      <h2>Blue Hour</h2>
+      <p class="album-meta">蓝色时分 <span aria-hidden="true">/</span> 示意专辑</p>
+      <button class="action" id="extract" aria-pressed="false" aria-controls="album">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/><path d="M7 12a5 5 0 0 1 5-5m5 5a5 5 0 0 1-5 5"/></svg>
+        <span id="action-label">抽出唱片</span>
+      </button>
+      <p class="demo-note" id="demo-note" role="status">点击专辑，看看黑胶的样子 · 暂未载入音乐</p>
+    </div>
+  </main>
+
+  <footer class="footer enter"><span>MAKEUP, MEMORIES & MUSIC</span><span>封面与专辑名称为视觉示意</span></footer>
+</body>
+</html>
