@@ -34,6 +34,8 @@ let motionFrame = null;
 let lastTime = 0;
 let settling = null;
 let albumSize;
+let pointerPick = null;
+let selectionHold = null;
 
 const slots = albums.map((data, index) => {
   const slot = template.content.firstElementChild.cloneNode(true);
@@ -49,7 +51,9 @@ const slots = albums.map((data, index) => {
   const photo = slot.querySelector('.cover-photo');
   photo.src = `assets/${data.photo}.jpg`;
   photo.alt = `${data.cn}示意专辑封面`;
-  cover.addEventListener('click', () => {
+  photo.draggable = false;
+  cover.addEventListener('click', event => {
+    if (event.detail !== 0) return;
     if (selected === index) toggleRecord();
     else selectAlbum(index);
   });
@@ -105,7 +109,7 @@ function updateRecord() {
 function configureTilt() {
   records.forEach((album, index) => {
     if (album.vanillaTilt) album.vanillaTilt.destroy();
-    if (index === selected && motionFrame === null && !reducedMotion.matches && finePointer.matches) {
+    if (index === selected && motionFrame === null && pointerPick === null && !reducedMotion.matches && finePointer.matches) {
       VanillaTilt.init(album, { max: 5, perspective: 1400, speed: 180, scale: 1, glare: false, gyroscope: false });
       const tilt = album.vanillaTilt;
       // A mouse-leave reset may still be queued after this instance is destroyed.
@@ -127,11 +131,12 @@ function updateSelection(index) {
 
 function selectAlbum(index) {
   if (index < 0 || index >= albums.length) return;
+  velocity = 0;
   settleAt(index);
 }
 
 function toggleRecord() {
-  stopHoverScroll();
+  velocity = 0;
   settleAt(selected);
   isExtracted = !isExtracted;
   updateRecord();
@@ -179,7 +184,7 @@ function animateShelf(time) {
   const dt = lastTime === 0 ? 0 : Math.min((time - lastTime) / 1000, 0.05);
   lastTime = time;
   if (targetSpeed !== 0) {
-    velocity += (targetSpeed - velocity) * (1 - Math.exp(-dt / 0.045));
+    velocity += (targetSpeed - velocity) * (1 - Math.exp(-dt / 0.035));
     position = Math.max(0, Math.min(albums.length - 1, position + velocity * dt));
     if (position === 0 || position === albums.length - 1) {
       if ((position === 0 && targetSpeed < 0) || (position === albums.length - 1 && targetSpeed > 0)) targetSpeed = 0;
@@ -187,12 +192,12 @@ function animateShelf(time) {
     }
   } else if (settling) {
     if (settling.start === null) settling.start = time;
-    const t = Math.min(1, (time - settling.start) / 220);
+    const t = Math.min(1, (time - settling.start) / 180);
     const t2 = t * t;
     const t3 = t2 * t;
     position = Math.max(0, Math.min(albums.length - 1,
-      (2 * t3 - 3 * t2 + 1) * settling.from + (t3 - 2 * t2 + t) * settling.velocity * 0.22 + (-2 * t3 + 3 * t2) * settling.to));
-    velocity = ((6 * t2 - 6 * t) * settling.from + (3 * t2 - 4 * t + 1) * settling.velocity * 0.22 + (-6 * t2 + 6 * t) * settling.to) / 0.22;
+      (2 * t3 - 3 * t2 + 1) * settling.from + (t3 - 2 * t2 + t) * settling.velocity * 0.18 + (-2 * t3 + 3 * t2) * settling.to));
+    velocity = ((6 * t2 - 6 * t) * settling.from + (3 * t2 - 4 * t + 1) * settling.velocity * 0.18 + (-6 * t2 + 6 * t) * settling.to) / 0.18;
     if (t === 1) {
       position = settling.to;
       velocity = 0;
@@ -211,6 +216,14 @@ function animateShelf(time) {
 }
 
 function trackHover(event) {
+  if (pointerPick !== null) {
+    if (event.pointerId === pointerPick.id && Math.hypot(event.clientX - pointerPick.x, event.clientY - pointerPick.y) > 10) pointerPick.moved = true;
+    return;
+  }
+  if (selectionHold !== null) {
+    if (event.type !== 'pointermove' || motionFrame !== null || Math.hypot(event.clientX - selectionHold.x, event.clientY - selectionHold.y) < 24) return;
+    selectionHold = null;
+  }
   if (event.pointerType !== 'mouse' || event.buttons !== 0 || !finePointer.matches || reducedMotion.matches) {
     stopHoverScroll();
     return;
@@ -226,19 +239,68 @@ function trackHover(event) {
   const strength = Math.min(1, (Math.abs(x) - size * 0.5) / (bounds.width / 2 - size * 0.5));
   const direction = Math.sign(x);
   if ((position === 0 && direction < 0) || (position === albums.length - 1 && direction > 0)) return;
-  targetSpeed = direction * (3 * strength + 3 * strength * strength);
+  targetSpeed = direction * (3 * strength + 4.5 * strength * strength);
   settling = null;
   if (isExtracted) { isExtracted = false; updateRecord(); }
   startMotion();
 }
 
+function beginPick(event) {
+  if (!event.isPrimary || event.button !== 0 || pointerPick !== null) return;
+  const slot = event.target.closest('.album-slot');
+  if (slot === null) { stopHoverScroll(); return; }
+  const index = slots.indexOf(slot);
+  pointerPick = {
+    id: event.pointerId, index, x: event.clientX, y: event.clientY, moved: false,
+    openRecord: index === selected && motionFrame === null && Math.abs(position - index) < 0.001
+  };
+  cancelAnimationFrame(motionFrame);
+  motionFrame = null;
+  targetSpeed = 0;
+  velocity = 0;
+  settling = null;
+  selectionHold = null;
+  shelf.classList.add('is-picking');
+  shelf.classList.remove('is-moving');
+  configureTilt();
+  covers[index].setPointerCapture(event.pointerId);
+  if (event.pointerType === 'mouse') event.preventDefault();
+}
+
+function releasePick(event) {
+  if (pointerPick === null) { trackHover(event); return; }
+  if (event.pointerId !== pointerPick.id) return;
+  const pick = pointerPick;
+  pointerPick = null;
+  shelf.classList.remove('is-picking');
+  if (covers[pick.index].hasPointerCapture(pick.id)) covers[pick.index].releasePointerCapture(pick.id);
+  if (pick.moved || Math.hypot(event.clientX - pick.x, event.clientY - pick.y) > 10) {
+    settleAt(Math.round(position));
+    return;
+  }
+  selectionHold = { x: event.clientX, y: event.clientY };
+  if (pick.openRecord) toggleRecord();
+  else selectAlbum(pick.index);
+}
+
+function cancelPick(event) {
+  if (pointerPick === null || (event !== undefined && event.pointerId !== pointerPick.id)) return;
+  const pick = pointerPick;
+  pointerPick = null;
+  shelf.classList.remove('is-picking');
+  if (covers[pick.index].hasPointerCapture(pick.id)) covers[pick.index].releasePointerCapture(pick.id);
+  settleAt(Math.round(position));
+}
+
 shelf.addEventListener('pointerenter', trackHover);
 shelf.addEventListener('pointermove', trackHover);
-shelf.addEventListener('pointerup', trackHover);
-shelf.addEventListener('pointerleave', stopHoverScroll);
-shelf.addEventListener('pointerdown', stopHoverScroll);
-window.addEventListener('blur', () => finishMotion());
-document.addEventListener('visibilitychange', () => { if (document.hidden) finishMotion(); });
+shelf.addEventListener('pointerup', releasePick);
+shelf.addEventListener('pointercancel', cancelPick);
+shelf.addEventListener('lostpointercapture', cancelPick);
+shelf.addEventListener('pointerleave', () => { selectionHold = null; if (pointerPick === null) stopHoverScroll(); });
+shelf.addEventListener('pointerdown', beginPick);
+window.addEventListener('blur', () => { cancelPick(); finishMotion(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelPick(); finishMotion(); } });
 extract.addEventListener('click', toggleRecord);
 previous.addEventListener('click', () => selectAlbum(selected - 1));
 next.addEventListener('click', () => selectAlbum(selected + 1));
@@ -248,9 +310,9 @@ document.addEventListener('keydown', event => {
     selectAlbum(selected + (event.key === 'ArrowRight' ? 1 : -1));
   }
 });
-window.addEventListener('resize', () => { albumSize = slots[0].offsetWidth; finishMotion(); });
-reducedMotion.addEventListener('change', () => { finishMotion(); updateRecord(); });
-finePointer.addEventListener('change', () => { finishMotion(); updateRecord(); });
+window.addEventListener('resize', () => { cancelPick(); albumSize = slots[0].offsetWidth; finishMotion(); });
+reducedMotion.addEventListener('change', () => { cancelPick(); finishMotion(); updateRecord(); });
+finePointer.addEventListener('change', () => { cancelPick(); finishMotion(); updateRecord(); });
 albumSize = slots[0].offsetWidth;
 layoutAlbums();
 updateRecord();
