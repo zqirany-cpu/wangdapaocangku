@@ -107,6 +107,9 @@ function configureTilt() {
     if (album.vanillaTilt) album.vanillaTilt.destroy();
     if (index === selected && motionFrame === null && !reducedMotion.matches && finePointer.matches) {
       VanillaTilt.init(album, { max: 5, perspective: 1400, speed: 180, scale: 1, glare: false, gyroscope: false });
+      const tilt = album.vanillaTilt;
+      // A mouse-leave reset may still be queued after this instance is destroyed.
+      tilt.resetBind = () => { if (album.vanillaTilt === tilt) tilt.reset(); };
     }
   });
 }
@@ -155,7 +158,7 @@ function settleAt(index) {
 
 function stopHoverScroll() {
   if (targetSpeed === 0) return;
-  const destination = Math.max(0, Math.min(albums.length - 1, Math.round(position + velocity * 0.08)));
+  const destination = Math.max(0, Math.min(albums.length - 1, Math.round(position + velocity * 0.06)));
   settleAt(destination);
 }
 
@@ -176,7 +179,7 @@ function animateShelf(time) {
   const dt = lastTime === 0 ? 0 : Math.min((time - lastTime) / 1000, 0.05);
   lastTime = time;
   if (targetSpeed !== 0) {
-    velocity += (targetSpeed - velocity) * (1 - Math.exp(-dt / 0.1));
+    velocity += (targetSpeed - velocity) * (1 - Math.exp(-dt / 0.045));
     position = Math.max(0, Math.min(albums.length - 1, position + velocity * dt));
     if (position === 0 || position === albums.length - 1) {
       if ((position === 0 && targetSpeed < 0) || (position === albums.length - 1 && targetSpeed > 0)) targetSpeed = 0;
@@ -184,12 +187,12 @@ function animateShelf(time) {
     }
   } else if (settling) {
     if (settling.start === null) settling.start = time;
-    const t = Math.min(1, (time - settling.start) / 320);
+    const t = Math.min(1, (time - settling.start) / 220);
     const t2 = t * t;
     const t3 = t2 * t;
     position = Math.max(0, Math.min(albums.length - 1,
-      (2 * t3 - 3 * t2 + 1) * settling.from + (t3 - 2 * t2 + t) * settling.velocity * 0.32 + (-2 * t3 + 3 * t2) * settling.to));
-    velocity = ((6 * t2 - 6 * t) * settling.from + (3 * t2 - 4 * t + 1) * settling.velocity * 0.32 + (-6 * t2 + 6 * t) * settling.to) / 0.32;
+      (2 * t3 - 3 * t2 + 1) * settling.from + (t3 - 2 * t2 + t) * settling.velocity * 0.22 + (-2 * t3 + 3 * t2) * settling.to));
+    velocity = ((6 * t2 - 6 * t) * settling.from + (3 * t2 - 4 * t + 1) * settling.velocity * 0.22 + (-6 * t2 + 6 * t) * settling.to) / 0.22;
     if (t === 1) {
       position = settling.to;
       velocity = 0;
@@ -216,14 +219,14 @@ function trackHover(event) {
   const size = albumSize;
   const x = event.clientX - bounds.left - bounds.width / 2;
   const y = event.clientY - bounds.top - bounds.height / 2;
-  if (Math.abs(y) > size * 0.6 || Math.abs(x) <= size * 0.6) {
+  if (Math.abs(y) > size * 0.6 || Math.abs(x) <= size * 0.5) {
     stopHoverScroll();
     return;
   }
-  const strength = Math.min(1, (Math.abs(x) - size * 0.6) / (bounds.width / 2 - size * 0.6));
+  const strength = Math.min(1, (Math.abs(x) - size * 0.5) / (bounds.width / 2 - size * 0.5));
   const direction = Math.sign(x);
   if ((position === 0 && direction < 0) || (position === albums.length - 1 && direction > 0)) return;
-  targetSpeed = direction * (0.6 + 2 * Math.pow(strength, 0.8));
+  targetSpeed = direction * (3 * strength + 3 * strength * strength);
   settling = null;
   if (isExtracted) { isExtracted = false; updateRecord(); }
   startMotion();
