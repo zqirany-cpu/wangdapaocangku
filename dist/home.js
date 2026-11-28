@@ -180,9 +180,10 @@ document.getElementById('profile-edit').addEventListener('click', () => {
   formSubmit(form, async data => { await requestStudio('/api/profile', jsonOptions('PUT', Object.fromEntries(data))); await refreshStudio(); closeDialog(); toast('个人介绍已保存'); });
   dialogContent.append(form);
 });
-async function uploadImage(file, kind, caption) {
+async function uploadImage(file, kind, caption, albumId = null) {
   if (file.size > 8 * 1024 * 1024) throw new Error('请选择 8 MB 以内的图片');
   const form = new FormData(); form.set('file', file); form.set('kind', kind); form.set('caption', caption);
+  if (albumId !== null) form.set('album_id', albumId);
   return requestStudio('/api/images', { method: 'POST', body: form });
 }
 document.getElementById('avatar-upload').addEventListener('click', () => document.getElementById('avatar-file').click());
@@ -193,34 +194,60 @@ document.getElementById('avatar-file').addEventListener('change', async event =>
   catch (error) { toast(error.message); }
   finally { button.disabled = false; event.target.value = ''; }
 });
-let photoStack = null;
-let renderedPhotoData = null;
+const photoStacks = new Map();
 function renderPhotos() {
-  const signature = JSON.stringify(studioData.photos);
-  if (signature === renderedPhotoData) return;
-  renderedPhotoData = signature;
-  if (photoStack !== null) photoStack.destroy();
-  const isDemo = studioData.photos.length === 0;
-  const items = isDemo ? [
-    { title: 'Blue hour', image: 'assets/ocean.jpg' },
-    { title: 'Moonrise', image: 'assets/night.jpg' },
-    { title: 'Pink drift', image: 'assets/flowers.jpg' },
-    { title: 'Sea breeze', image: 'assets/sea.jpg' }
-  ] : studioData.photos.map((photo, index) => ({ title: photo.caption === '' ? `照片 ${index + 1}` : photo.caption, image: `/media/${photo.id}`, photo }));
-  photoStack = createPhotoStack(document.getElementById('photo-grid'), items, item => {
-    if (isDemo) {
-      openDialog(item.title, '示意照片');
-      const image = element('img', 'dialog-photo'); image.src = item.image; image.alt = item.title; dialogContent.append(image);
-    } else showPhoto(item.photo);
-  }, isDemo);
+  const grid = document.getElementById('photo-grid');
+  const groups = studioData.albums.map(album => ({ ...album, photos: studioData.photos.filter(photo => photo.album_id === album.id) }));
+  const legacy = studioData.photos.filter(photo => photo.album_id === null);
+  if (legacy.length > 0 || groups.length === 0) groups.unshift({ id: null, name: '我的相册', photos: legacy });
+  const keys = new Set(groups.map(group => group.id));
+  for (const [key, view] of photoStacks) {
+    if (!keys.has(key)) { if (view.stack !== null) view.stack.destroy(); view.node.remove(); photoStacks.delete(key); }
+  }
+  groups.forEach((group, position) => {
+    const signature = JSON.stringify([group, studioData.canEdit]);
+    let view = photoStacks.get(group.id);
+    if (!view || view.signature !== signature) {
+      if (view) { if (view.stack !== null) view.stack.destroy(); view.node.remove(); }
+      const node = element('section', 'studio-album'); node.setAttribute('aria-label', group.name);
+      const heading = element('div', 'studio-album-heading'), words = element('div');
+      words.append(element('h3', '', group.name), element('p', '', `${group.photos.length} 张照片`)); heading.append(words);
+      if (studioData.canEdit) heading.append(actionButton('添加照片', () => openPhotoUpload(group), 'outline-button'));
+      const panel = element('div', 'photo-stack-panel'); node.append(heading, panel);
+      const isDemo = group.id === null && group.photos.length === 0;
+      let stack = null;
+      if (group.photos.length > 0 || isDemo) {
+        const items = isDemo ? [
+          { title: 'Blue hour', image: 'assets/ocean.jpg' },
+          { title: 'Moonrise', image: 'assets/night.jpg' },
+          { title: 'Pink drift', image: 'assets/flowers.jpg' },
+          { title: 'Sea breeze', image: 'assets/sea.jpg' }
+        ] : group.photos.map((photo, index) => ({ title: photo.caption === '' ? `照片 ${index + 1}` : photo.caption, image: `/media/${photo.id}`, photo }));
+        stack = createPhotoStack(panel, items, item => {
+          if (isDemo) {
+            openDialog(item.title, '示意照片');
+            const image = element('img', 'dialog-photo'); image.src = item.image; image.alt = item.title; dialogContent.append(image);
+          } else showPhoto(item.photo);
+        }, isDemo);
+      } else {
+        const empty = element('div', 'empty-album');
+        empty.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2"/><path d="m3 17 5-5 4 4 4-6 5 7"/></svg>';
+        empty.append(element('p', '', '这个相册还没有照片'));
+        if (studioData.canEdit) empty.append(actionButton('上传第一组照片', () => openPhotoUpload(group), 'text-button'));
+        panel.append(empty);
+      }
+      view = { signature, node, stack }; photoStacks.set(group.id, view);
+    }
+    if (grid.children[position] !== view.node) grid.insertBefore(view.node, grid.children.item(position));
+  });
 }
 function showPhoto(photo) {
   openDialog(photo.caption ? photo.caption : '相册里的一个瞬间', 'COLLECTED MOMENTS');
   const image = element('img', 'dialog-photo'); image.src = `/media/${photo.id}`; image.alt = photo.caption || '工作室相册照片'; dialogContent.append(image);
   if (studioData.canEdit) { const actions = element('div', 'dialog-actions'); actions.append(actionButton('删除这张照片', () => deleteItem('images', photo.id), 'text-button danger')); dialogContent.append(actions); }
 }
-document.getElementById('photo-add').addEventListener('click', () => {
-  openDialog('留住一些瞬间', 'ADD TO MY ALBUM');
+function openPhotoUpload(album) {
+  openDialog(`添加到 ${album.name}`, 'ADD TO MY ALBUM');
   const form = element('form');
   form.innerHTML = '<label>选择照片<input name="files" type="file" accept="image/jpeg,image/png,image/webp" multiple required></label><p class="upload-help">支持 JPG、PNG、WebP，每张不超过 8 MB。可以一次选择多张。</p><label>想为这些照片写点什么<input name="caption" maxlength="160" placeholder="一句简短的记录，可不填"></label><button class="solid-button" type="submit">上传到相册</button>';
   formSubmit(form, async data => {
@@ -228,11 +255,21 @@ document.getElementById('photo-add').addEventListener('click', () => {
     for (const file of files) if (file.size > 8 * 1024 * 1024) throw new Error(`${file.name} 超过了 8 MB`);
     for (let i = 0; i < files.length; i++) {
       form.querySelector('[type="submit"]').textContent = `正在上传 ${i + 1} / ${files.length}`;
-      await uploadImage(files[i], 'photo', data.get('caption'));
+      await uploadImage(files[i], 'photo', data.get('caption'), album.id);
       await refreshStudio();
     }
     closeDialog(); toast('照片已加入相册');
   }); dialogContent.append(form);
+}
+document.getElementById('album-add').addEventListener('click', () => {
+  openDialog('创建一个新相册', 'A NEW COLLECTION');
+  const form = element('form');
+  form.innerHTML = '<label>相册名称<input name="name" maxlength="60" required placeholder="例如：妆面作品、日常记录"></label><button class="solid-button" type="submit">创建相册</button>';
+  formSubmit(form, async data => {
+    await requestStudio('/api/albums', jsonOptions('POST', Object.fromEntries(data)));
+    await refreshStudio(); closeDialog(); toast('相册已创建，可以添加照片了');
+  });
+  dialogContent.append(form);
 });
 function renderMessages() {
   const list = document.getElementById('messages'); list.replaceChildren();
@@ -255,7 +292,7 @@ formSubmit(document.getElementById('message-form'), async data => {
   document.getElementById('message-form').reset(); await refreshStudio(); toast('留言已留下，谢谢你');
 });
 if (window.STUDIO_OFFLINE === true) {
-  studioData = { profile: { name: document.getElementById('profile-name').textContent, bio: document.getElementById('profile-bio').innerText, avatar: null }, notes: [], photos: [], messages: [], canEdit: false };
+  studioData = { profile: { name: document.getElementById('profile-name').textContent, bio: document.getElementById('profile-bio').innerText, avatar: null }, notes: [], photos: [], albums: [], messages: [], canEdit: false };
   renderStudio();
   document.getElementById('message-form').hidden = true;
   document.getElementById('messages').textContent = '这是离线外观预览，上传、编辑和留言请在网站中使用。';

@@ -13,13 +13,14 @@ async function bodyJSON(request) {
   try { return await request.json(); } catch { throw new HttpError(400, '请求内容格式不正确'); }
 }
 async function studio(request, env) {
-  const [profile, notes, photos, messages] = await Promise.all([
+  const [profile, notes, photos, messages, albums] = await Promise.all([
     env.DB.prepare('SELECT name, bio, avatar FROM profile WHERE id = 1').first(),
     env.DB.prepare('SELECT * FROM notes ORDER BY created_at DESC').all(),
     env.DB.prepare("SELECT * FROM images WHERE kind = 'photo' ORDER BY created_at DESC").all(),
-    env.DB.prepare('SELECT * FROM messages ORDER BY created_at DESC LIMIT 100').all()
+    env.DB.prepare('SELECT * FROM messages ORDER BY created_at DESC LIMIT 100').all(),
+    env.DB.prepare('SELECT * FROM albums ORDER BY created_at DESC').all()
   ]);
-  return json({ profile: profile === null ? initialProfile : profile, notes: notes.results, photos: photos.results, messages: messages.results, canEdit: canEdit(request, env) });
+  return json({ profile: profile === null ? initialProfile : profile, notes: notes.results, photos: photos.results, messages: messages.results, albums: albums.results, canEdit: canEdit(request, env) });
 }
 async function api(request, env, path) {
   if (request.method === 'GET' && path === '/api/studio') return studio(request, env);
@@ -57,6 +58,10 @@ async function api(request, env, path) {
     const form = await request.formData(), file = form.get('file'), kind = form.get('kind');
     if (!(file instanceof File) || file.size === 0 || file.size > 8 * 1024 * 1024) throw new HttpError(400, '请选择 8 MB 以内的图片');
     if (!['photo', 'avatar'].includes(kind)) throw new HttpError(400, '图片用途不正确');
+    const albumId = form.get('album_id');
+    if (albumId !== null) {
+      if (kind !== 'photo' || typeof albumId !== 'string' || await env.DB.prepare('SELECT id FROM albums WHERE id = ?').bind(albumId).first() === null) throw new HttpError(400, '指定的相册不存在');
+    }
     const bytes = new Uint8Array(await file.arrayBuffer());
     const isJpeg = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
     const isPng = bytes.slice(0, 8).join(',') === '137,80,78,71,13,10,26,10';
@@ -66,12 +71,17 @@ async function api(request, env, path) {
     const id = crypto.randomUUID(), captionValue = form.get('caption');
     const caption = typeof captionValue === 'string' ? captionValue.trim().slice(0, 160) : '';
     await env.BUCKET.put(id, bytes, { httpMetadata: { contentType: mime } });
-    await env.DB.prepare('INSERT INTO images (id, kind, mime, caption, created_at) VALUES (?, ?, ?, ?, ?)').bind(id, kind, mime, caption, new Date().toISOString()).run();
+    await env.DB.prepare('INSERT INTO images (id, kind, mime, caption, album_id, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, kind, mime, caption, albumId, new Date().toISOString()).run();
     if (kind === 'avatar') {
       const current = await env.DB.prepare('SELECT * FROM profile WHERE id = 1').first();
       const profile = current === null ? initialProfile : current;
       await env.DB.prepare('INSERT INTO profile (id, name, bio, avatar) VALUES (1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET avatar=excluded.avatar').bind(profile.name, profile.bio, id).run();
     }
+    return json({ id }, 201);
+  }
+  if (path === '/api/albums' && request.method === 'POST') {
+    const data = await bodyJSON(request), name = textField(data, 'name', 60), id = crypto.randomUUID();
+    await env.DB.prepare('INSERT INTO albums (id, name, created_at) VALUES (?, ?, ?)').bind(id, name, new Date().toISOString()).run();
     return json({ id }, 201);
   }
   const deletion = path.match(/^\/api\/(notes|images|messages)\/([\w-]+)$/);

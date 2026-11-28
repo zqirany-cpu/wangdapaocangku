@@ -7,6 +7,11 @@ after(() => runtime.dispose());
 const db = await runtime.getD1Database('DB');
 for (const file of (await readdir('drizzle')).filter(name => name.endsWith('.sql')).sort()) {
   for (const statement of (await readFile(`drizzle/${file}`, 'utf8')).split('--> statement-breakpoint')) if (statement.trim()) await db.prepare(statement).run();
+  if (file.startsWith('0000_')) {
+    await db.prepare('INSERT INTO images (id, kind, mime, caption, created_at) VALUES (?, ?, ?, ?, ?)').bind('legacy-photo', 'photo', 'image/jpeg', '升级前的照片', '2026-11-01T00:00:00.000Z').run();
+    const bucket = await runtime.getR2Bucket('BUCKET');
+    await bucket.put('legacy-photo', await readFile('dist/assets/ocean.jpg'), { httpMetadata: { contentType: 'image/jpeg' } });
+  }
 }
 async function send(path, { method = 'GET', data, body, owner = true, origin = 'https://studio.test' } = {}) {
   const headers = { origin };
@@ -55,4 +60,33 @@ test('photos and avatars persist in R2; invalid active content is refused', asyn
 test('audio supports range requests for seamless seeking', async () => {
   const response = await runtime.dispatchFetch('https://studio.test/assets/gymnopedie-1.mp3', { headers: { range: 'bytes=100-199' } });
   assert.equal(response.status, 206); assert.equal((await response.arrayBuffer()).byteLength, 100); assert.match(response.headers.get('content-range'), /^bytes 100-199\//);
+});
+test('album migration preserves existing photos without reassignment', async () => {
+  const studio = await (await send('/api/studio')).json();
+  const legacy = studio.photos.find(photo => photo.id === 'legacy-photo');
+  assert.equal(legacy.caption, '升级前的照片'); assert.equal(legacy.album_id, null);
+  assert.equal((await send('/media/legacy-photo')).status, 200);
+});
+test('separate albums keep their own photos and enforce owner uploads', async () => {
+  assert.equal((await send('/api/albums', { method: 'POST', owner: false, data: { name: '访客创建' } })).status, 403);
+  assert.equal((await send('/api/albums', { method: 'POST', data: { name: ' ' } })).status, 400);
+  const first = await (await send('/api/albums', { method: 'POST', data: { name: '妆面作品' } })).json();
+  const second = await (await send('/api/albums', { method: 'POST', data: { name: '日常记录' } })).json();
+  const imageBytes = await readFile('dist/assets/ocean.jpg');
+  const upload = async (albumId, owner = true) => {
+    const form = new FormData(); form.set('file', new File([imageBytes], 'photo.jpg', { type: 'image/jpeg' })); form.set('kind', 'photo'); form.set('album_id', albumId);
+    return send('/api/images', { method: 'POST', body: form, owner });
+  };
+  const a1 = await (await upload(first.id)).json(), a2 = await (await upload(first.id)).json(), b1 = await (await upload(second.id)).json();
+  assert.equal((await upload('does-not-exist')).status, 400);
+  assert.equal((await upload(first.id, false)).status, 403);
+  const studio = await (await send('/api/studio')).json();
+  assert.equal(studio.albums.find(album => album.id === first.id).name, '妆面作品');
+  assert.equal(studio.albums.find(album => album.id === second.id).name, '日常记录');
+  assert.deepEqual(new Set(studio.photos.filter(photo => photo.album_id === first.id).map(photo => photo.id)), new Set([a1.id, a2.id]));
+  assert.deepEqual(studio.photos.filter(photo => photo.album_id === second.id).map(photo => photo.id), [b1.id]);
+  await send(`/api/images/${a1.id}`, { method: 'DELETE' });
+  const updated = await (await send('/api/studio')).json();
+  assert.equal(updated.photos.filter(photo => photo.album_id === first.id).length, 1);
+  assert.equal(updated.photos.filter(photo => photo.album_id === second.id).length, 1);
 });

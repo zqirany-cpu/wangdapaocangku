@@ -7,11 +7,17 @@ const runtime = new Miniflare({
   bindings: { STUDIO_OWNER_EMAIL: 'preview@localhost' }
 });
 const db = await runtime.getD1Database('DB');
-if (await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='profile'").first() === null) {
-  for (const file of (await readdir('drizzle')).filter(name => name.endsWith('.sql')).sort()) {
+const migrations = (await readdir('drizzle')).filter(name => name.endsWith('.sql')).sort();
+const hasBaseline = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='profile'").first() !== null;
+const hasJournal = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='_preview_migrations'").first() !== null;
+await db.prepare('CREATE TABLE IF NOT EXISTS _preview_migrations (name TEXT PRIMARY KEY)').run();
+if (hasBaseline && !hasJournal) await db.prepare('INSERT INTO _preview_migrations (name) VALUES (?)').bind(migrations[0]).run();
+for (const file of migrations) {
+  if (await db.prepare('SELECT name FROM _preview_migrations WHERE name = ?').bind(file).first() === null) {
     for (const statement of (await readFile(`drizzle/${file}`, 'utf8')).split('--> statement-breakpoint')) {
       if (statement.trim()) await db.prepare(statement).run();
     }
+    await db.prepare('INSERT INTO _preview_migrations (name) VALUES (?)').bind(file).run();
   }
 }
 const server = http.createServer(async (req, res) => {
