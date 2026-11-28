@@ -28,7 +28,7 @@ JPG、PNG、WebP 上传上限每张 8 MB，并检查文件头。提交文本通�
 
 `components/CardSwap.jsx` 与 CSS 来自用户提供的 React Bits 完整组件。采用 React 局部挂载，保留原版弹簧积分、拖拽速度采样、抛掷、顺序换位、悬停展开和深色主题；默认卡片 460×340，水平间隔 60、垂直间隔 70、深度 90、倾斜 6°，每 4 秒轮换。`components/photo-gallery.jsx` 连接照片数据、大图弹窗与切换控件。没有上传照片时使用明确标注的 4 张示意照片；真实照片不与示例混排。
 
-只在相册进入视口后挂载入场动画；隐藏、悬停、键盘聚焦或打开弹窗时暂停自动轮换。减少动态效果模式关闭自动轮换，并即时切换卡片。视差使用等价的 transform 位移，避免逐帧修改 perspective-origin。构建使用 esbuild 打包 React 和原版 Hugeicons 图标到本地 `dist/photo-stack.js`、`dist/photo-stack.css`，不依赖浏览器 CDN。
+相册使用居中的独立窗口，最大宽度 640px，背景透明；窗口高度跟随 CardSwap 原生 sizer 的堆叠边界，取消整块黑底和固定 600px 展示高度。只在相册进入视口后挂载入场动画；隐藏、悬停、键盘聚焦或打开弹窗时暂停自动轮换。减少动态效果模式关闭自动轮换，并即时切换卡片。视差使用等价的 transform 位移，避免逐帧修改 perspective-origin。构建使用 esbuild 打包 React 和原版 Hugeicons 图标到本地 `dist/photo-stack.js`、`dist/photo-stack.css`，不依赖浏览器 CDN。
 
 ## 开源来源与图片
 

@@ -1,19 +1,19 @@
-.photo-stack-panel { background: #100e15; overflow: hidden; padding: 0 24px 24px; color: #f4f4f5; animation: enter 300ms var(--ease); }
-.photo-gallery-stage { height: 600px; position: relative; isolation: isolate; overflow: hidden; }
+.photo-stack-panel { width: min(100%,640px); margin-inline: auto; color: var(--blue); animation: enter 300ms var(--ease); }
+.photo-gallery-stage { aspect-ratio: 1.08; position: relative; isolation: isolate; overflow: hidden; }
+.photo-gallery-stage:has(.card-swap) { aspect-ratio: auto; }
+.photo-gallery-stage .card-swap { height: auto; max-width: var(--swap-stage-w); margin-inline: auto; }
 .photo-stack-controls { display: flex; align-items: center; justify-content: center; gap: 12px; position: relative; }
-.stack-control { color: #eeeaf3; background: #ffffff08; border: 1px solid #ffffff1c; border-radius: 6px; min-width: 44px; min-height: 44px; padding: 10px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font: inherit; font-size: 13px; transition: transform 160ms var(--ease), opacity 160ms var(--ease); }
+.stack-control { color: var(--blue); background: transparent; border: 1px solid #2445a833; border-radius: 6px; min-width: 44px; min-height: 44px; padding: 10px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font: inherit; font-size: 13px; transition: transform 160ms var(--ease), opacity 160ms var(--ease); }
 .stack-control svg { width: 20px; height: 20px; }
 .stack-control:active { transform: scale(.94); }
 .stack-control:disabled { opacity: .35; cursor: default; }
-.stack-control:focus-visible { outline: 2px solid #e6dcf8; outline-offset: 3px; }
+.stack-control:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .stack-pause { margin-left: 12px; padding-inline: 14px; }
-.stack-counter { font-size: 13px; min-width: 44px; text-align: center; color: #c4bdcd; font-variant-numeric: tabular-nums; }
-.photo-stack-help { text-align: center; font-size: 12px; color: #b0a8bd; line-height: 1.8; margin: 17px 0 0; }
+.stack-counter { font-size: 13px; min-width: 44px; text-align: center; color: #6d7891; font-variant-numeric: tabular-nums; }
+.photo-stack-help { text-align: center; font-size: 12px; color: #7b8395; line-height: 1.8; margin: 17px 0 0; }
 .card-swap-slot:focus-visible { outline: 2px solid #f4f4f5; outline-offset: -3px; }
 @media(hover:hover) { .stack-control:not(:disabled):hover { transform: scale(1.04); } }
 @media(max-width:767px) {
-  .photo-stack-panel { padding: 0 6px 22px; }
-  .photo-gallery-stage { height: min(112vw,470px); }
   .photo-stack-controls { gap: 8px; }
   .stack-pause { margin-left: 6px; }
   .photo-stack-help { font-size: 11px; }
