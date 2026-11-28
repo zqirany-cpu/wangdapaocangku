@@ -25,8 +25,12 @@ body:not(.home-active):has(.playback.is-docked:not([hidden])) #music-screen { pa
 .player-control:focus-visible, .player-artwork:focus-visible { outline: 2px solid #c7c1df; outline-offset: 3px; }
 @keyframes player-cover-in { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: scale(1); } }
 @media(hover:hover) { .player-control:hover, .player-artwork:hover { transform: scale(1.035); } }
-@media(min-width:768px) { .home-header { gap: 30px; padding-right: 330px; min-height: 160px; align-items: center; } }
-@media(min-width:768px) and (max-width:1000px) { .home-header { padding-right: 0; padding-top: 160px; min-height: 230px; justify-content: space-between; gap: 24px; } }
+@media(min-width:768px) {
+  .playback.is-docked { width: 160px; padding: 5.5px 6px 4px; border-width: .5px; border-radius: 6px; box-shadow: 0 4px 12px #110e181a; }
+  .playback.is-docked #music-controls { zoom: .5; }
+  .home-header { gap: 30px; padding-right: 170px; min-height: 118px; align-items: center; }
+  body:not(.home-active):has(.playback.is-docked:not([hidden])) #music-screen { padding-top: 100px; }
+}
 @media(max-width:767px) {
   .playback.is-docked { top: 12px; right: 16px; width: calc(100% - 32px); max-width: 320px; padding: 8px 12px 6px; border-radius: 12px; }
   .studio-player { grid-template-columns: 44px minmax(0, 1fr); gap: 6px; }
