@@ -34,7 +34,7 @@ JPG、PNG、WebP 上传上限每张 8 MB，并检查文件头。提交文本通�
 
 ## ElasticSlider 音乐播放器
 
-`components/ElasticSlider.jsx`、CSS 使用用户提供的 React Bits 完整组件；保持弹簧积分和边缘拉伸，将进度填充与轨道增粗改为 transform 渲染，移除常驻 will-change，并尊重 reduced motion。`components/music-player.jsx` 绑定现有音频元素的时间、元数据、播放暂停、音量和静音事件。音量条按用户示例使用初始 50、左右 20px 的 VolumeLowIcon / VolumeHighIcon、上方数值和原始轨道尺寸，`bounce=0.65`；进度条使用相同回弹参数。移除额外静音按钮和尾部百分比，拖到零即无声。两个滑块支持拖动及键盘，播放结束可重新开始。自定义界面独立挂载，始终保留一个音频元素；选曲确认后继续原有右上角过渡。手机按钮和滑块操作区至少 44px，并为返回选曲页预留播放器空间。
+`components/ElasticSlider.jsx`、CSS 使用用户提供的 React Bits 完整组件；进度填充与轨道增粗使用 transform 渲染，并尊重 reduced motion。播放器按用户参考图采用深色横向卡片，左侧专辑封面，右侧标题、艺术家、灰色进度条、已播放与剩余时间，底部为上一首、播放暂停、下一首及双图标音量条。音量初始 50，两个滑条 `bounce=0.65`，支持拖动和键盘。点击封面返回选曲墙；切歌同步所选专辑封面与标题，当前专辑仍共用原有示例音频。始终保留一个音频元素和右上角形变过渡，手机使用紧凑布局并保留至少 44px 的控制区。
 
 ## 开源来源与图片
 

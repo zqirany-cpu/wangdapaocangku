@@ -12,7 +12,20 @@ let screenTransition = false;
 
 // Keep the audio element in one stable DOM location throughout navigation.
 document.body.append(playback);
-window.mountMusicPlayer(document.getElementById('music-controls'), music);
+window.mountMusicPlayer(document.getElementById('music-controls'), music, {
+  getTrack: () => {
+    const index = audioAlbum === null ? selected : audioAlbum;
+    return { title: albums[index].title, artist: albums[index].audio.artist, cover: slots[index].querySelector('.cover-photo').src };
+  },
+  onSkip: direction => {
+    const index = ((audioAlbum === null ? selected : audioAlbum) + direction + albums.length) % albums.length;
+    selectAlbum(index);
+    updateSelection(index);
+    isExtracted = true;
+    startAudio('confirmed');
+  },
+  onChoose: () => changeMusic.click()
+});
 const changeMusic = document.createElement('button');
 changeMusic.className = 'change-music';
 changeMusic.textContent = '换首音乐';
