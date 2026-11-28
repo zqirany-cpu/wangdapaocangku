@@ -5,6 +5,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { BeachIcon, BridgeIcon, CloudIcon, SunsetIcon } from '@hugeicons/core-free-icons';
 import CardSwap from './CardSwap';
 import './photo-gallery.css';
+import './music-player';
 
 const icons = [SunsetIcon, BeachIcon, BridgeIcon, CloudIcon];
 function PhotoGallery({ items, onOpen }) {

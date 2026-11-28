@@ -422,7 +422,7 @@ extract.addEventListener('click', chooseTrack);
 previous.addEventListener('click', () => selectAlbum(selected - 1));
 next.addEventListener('click', () => selectAlbum(selected + 1));
 document.addEventListener('keydown', event => {
-  if (document.body.classList.contains('home-active') || document.getElementById('studio-dialog').open) return;
+  if (event.defaultPrevented || document.body.classList.contains('home-active') || document.getElementById('studio-dialog').open) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     selectAlbum(selected + (event.key === 'ArrowRight' ? 1 : -1));

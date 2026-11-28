@@ -8,7 +8,7 @@
 
 ## 试听与播放
 
-点击任一封面会居中、抽出黑胶并试听，再次点击该封面会收回并停止。试听期间暂停自动滑动，仍可点击其他封面或前后按钮换曲。下方按钮在试听期间显示“就这首了”，确认后从头正式播放，并显示原生音频暂停、音量与进度控制。正式播放不会因浏览封面中断；开始另一首试听时替换当前音频。始终只使用一个 HTMLAudioElement，快速收回、换曲会使旧播放请求失效，播放失败会显示重试提示。
+点击任一封面会居中、抽出黑胶并试听，再次点击该封面会收回并停止。试听期间暂停自动滑动，仍可点击其他封面或前后按钮换曲。下方按钮在试听期间显示“就这首了”，确认后从头正式播放，并显示自定义 ElasticSlider 播放器。正式播放不会因浏览封面中断；开始另一首试听时替换当前音频。始终只使用一个 HTMLAudioElement，快速收回、换曲会使旧播放请求失效，播放失败会显示重试提示。
 
 13 张封面与专辑名称为视觉示意，目前共用一首示例音频《Gymnopédie No. 1》，不代表用户真实收藏，尚未接入音乐平台或歌词。每张专辑的 `audio` 字段可在收到真实曲目后替换。
 
@@ -32,11 +32,16 @@ JPG、PNG、WebP 上传上限每张 8 MB，并检查文件头。提交文本通�
 
 相册共用一个连续展示区域，每组卡片最大宽度 640px、背景透明，高度跟随 CardSwap 原生 sizer。每组不再裁切卡片与阴影，拖拽时抬高当前相册层级，允许卡片跨越列间空隙；仅整个相册区域限制外缘溢出，手机端保留 20px 外缘空间避免横向滚动。只在相册进入视口后挂载入场动画；隐藏、悬停、键盘聚焦或打开弹窗时暂停自动轮换。减少动态效果模式关闭自动轮换，并即时切换卡片。视差使用等价的 transform 位移，避免逐帧修改 perspective-origin。构建使用 esbuild 打包 React 和原版 Hugeicons 图标到本地 `dist/photo-stack.js`、`dist/photo-stack.css`，不依赖浏览器 CDN。
 
+## ElasticSlider 音乐播放器
+
+`components/ElasticSlider.jsx`、CSS 使用用户提供的 React Bits 完整组件；保持弹簧积分和边缘拉伸，将进度填充与轨道增粗改为 transform 渲染，移除常驻 will-change，并尊重 reduced motion。`components/music-player.jsx` 绑定现有音频元素的时间、元数据、播放暂停、音量和静音事件。两个滑块分别控制进度和音量，支持拖动及键盘；音量静音后可恢复原值，播放结束可重新开始。自定义界面独立挂载，始终保留一个音频元素；选曲确认后继续原有右上角过渡。手机按钮和滑块操作区至少 44px，并为返回选曲页预留播放器空间。
+
 ## 开源来源与图片
 
 - 立体指针交互：[vanilla-tilt.js](https://github.com/micku7zu/vanilla-tilt.js)，MIT，本地 vendored；许可见 `dist/assets/LICENSE-vanilla-tilt.txt`。
 - 圆盘图标采用 [Lucide](https://github.com/lucide-icons/lucide) 的 disc-3 图形，ISC。
 - 相册：[React Bits CardSwap](https://github.com/DavidHDev/react-bits)，David Haz，MIT + Commons Clause；许可见 `dist/assets/LICENSE-react-bits.txt`。图标使用原组件的 Hugeicons。
+- 播放器：[React Bits ElasticSlider](https://github.com/DavidHDev/react-bits/tree/main/src/content/Components/ElasticSlider)，沿用 React Bits 许可和 Hugeicons 图标。
 - 后端基于 Sites Worker ESM 模板扩展，使用 [Cloudflare workers-sdk / Miniflare](https://github.com/cloudflare/workers-sdk) 验证 D1、R2 和 Worker 行为；数据库迁移由 Drizzle Kit 生成。
 - 示意海景：Unsplash，图片 URL 为 https://images.unsplash.com/photo-1475924156734-496f6cac6ec1 。
 - 其他示意照片同样来自 Unsplash，原始图片 ID 为 photo-1470252649378-9c29740c9fa8、photo-1470770841072-f978cf4d019e、photo-1441974231531-c6227db76b6e、photo-1490750967868-88aa4486c946、photo-1500530855697-b586d89ba3ee、photo-1519608487953-e999c86e7455、photo-1518837695005-2083093ee35b。

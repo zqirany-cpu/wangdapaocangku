@@ -12,6 +12,7 @@ let screenTransition = false;
 
 // Keep the audio element in one stable DOM location throughout navigation.
 document.body.append(playback);
+window.mountMusicPlayer(document.getElementById('music-controls'), music);
 const changeMusic = document.createElement('button');
 changeMusic.className = 'change-music';
 changeMusic.textContent = '换首音乐';
