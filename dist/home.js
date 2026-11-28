@@ -210,11 +210,11 @@ function renderPhotos() {
     if (!view || view.signature !== signature) {
       if (view) { if (view.stack !== null) view.stack.destroy(); view.node.remove(); }
       const node = element('section', 'studio-album'); node.setAttribute('aria-label', group.name);
+      const isDemo = group.id === null && group.photos.length === 0;
       const heading = element('div', 'studio-album-heading'), words = element('div');
-      words.append(element('h3', '', group.name), element('p', '', `${group.photos.length} 张照片`)); heading.append(words);
+      words.append(element('h3', '', group.name), element('p', '', isDemo ? '示意照片' : `${group.photos.length} 张照片`)); heading.append(words);
       if (studioData.canEdit) heading.append(actionButton('添加照片', () => openPhotoUpload(group), 'outline-button'));
       const panel = element('div', 'photo-stack-panel'); node.append(heading, panel);
-      const isDemo = group.id === null && group.photos.length === 0;
       let stack = null;
       if (group.photos.length > 0 || isDemo) {
         const items = isDemo ? [
@@ -228,7 +228,7 @@ function renderPhotos() {
             openDialog(item.title, '示意照片');
             const image = element('img', 'dialog-photo'); image.src = item.image; image.alt = item.title; dialogContent.append(image);
           } else showPhoto(item.photo);
-        }, isDemo);
+        });
       } else {
         const empty = element('div', 'empty-album');
         empty.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2"/><path d="m3 17 5-5 4 4 4-6 5 7"/></svg>';
