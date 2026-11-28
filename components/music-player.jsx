@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { PauseIcon, PlayIcon, VolumeHighIcon, VolumeOffIcon } from '@hugeicons/core-free-icons';
+import { PauseIcon, PlayIcon, VolumeHighIcon, VolumeLowIcon } from '@hugeicons/core-free-icons';
 import ElasticSlider from './ElasticSlider';
 import './music-player.css';
 
@@ -57,22 +57,20 @@ function MusicPlayer({ audio }) {
         onChange={seek} disabled={duration === null} ariaLabel="播放进度" formatValue={clock}
         leftIcon={<span className="player-time">{clock(position)}</span>}
         rightIcon={<span className="player-time">{duration === null ? '--:--' : clock(duration)}</span>}
-        valuePosition="bubble" thickness={4} activeThickness={8} maxStretch={18} />
+        valuePosition="bubble" thickness={4} activeThickness={8} maxStretch={18} bounce={0.65} />
     </div>
     <div className="player-row player-volume">
-      <button className="player-control player-mute" type="button" aria-label={muted ? '取消静音' : '静音'} aria-pressed={muted} onClick={() => { audio.muted = !audio.muted; }}>
-        <HugeiconsIcon icon={muted || volume === 0 ? VolumeOffIcon : VolumeHighIcon} size={19} strokeWidth={1.75} />
-      </button>
-      <ElasticSlider className="player-volume-slider" value={muted ? 0 : volume * 100} onChange={changeVolume}
-        ariaLabel="音量" formatValue={value => `${Math.round(value)}%`} valuePosition="bubble"
-        leftIcon={null} thickness={5} activeThickness={10} maxStretch={18} />
-      <output className="player-volume-value" aria-hidden="true">{muted ? 0 : Math.round(volume * 100)}%</output>
+      <ElasticSlider className="player-volume-slider" defaultValue={50} value={muted ? 0 : volume * 100}
+        leftIcon={<HugeiconsIcon icon={VolumeLowIcon} size={20} />}
+        rightIcon={<HugeiconsIcon icon={VolumeHighIcon} size={20} />}
+        onChange={changeVolume} bounce={0.65} ariaLabel="音量" />
     </div>
     {error !== null && <span className="player-error" role="alert">{error}</span>}
   </div>;
 }
 
 window.mountMusicPlayer = function (container, audio) {
+  audio.volume = 0.5;
   const root = createRoot(container);
   flushSync(() => root.render(<MusicPlayer audio={audio} />));
 };
