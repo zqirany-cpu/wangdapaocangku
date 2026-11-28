@@ -1,4 +1,4 @@
-# 弧形黑胶专辑墙
+# Day Miyoshi 工作室
 
 参考用户提供的 Curved VHS Archive，保留纸张背景、蓝色文字、立体实体封套和柔和投影，改为方形 LP 专辑。
 
@@ -10,15 +10,28 @@
 
 点击任一封面会居中、抽出黑胶并试听，再次点击该封面会收回并停止。试听期间暂停自动滑动，仍可点击其他封面或前后按钮换曲。下方按钮在试听期间显示“就这首了”，确认后从头正式播放，并显示原生音频暂停、音量与进度控制。正式播放不会因浏览封面中断；开始另一首试听时替换当前音频。始终只使用一个 HTMLAudioElement，快速收回、换曲会使旧播放请求失效，播放失败会显示重试提示。
 
-13 张封面与专辑名称为视觉示意，目前共用一首示例音频《Gymnopédie No. 1》，不代表用户真实收藏，尚未接入音乐平台或歌词。每张专辑的 `audio` 字段可在收到真实曲目后替换。本地 HTML 已内嵌音频，可直接打开试听。
+13 张封面与专辑名称为视觉示意，目前共用一首示例音频《Gymnopédie No. 1》，不代表用户真实收藏，尚未接入音乐平台或歌词。每张专辑的 `audio` 字段可在收到真实曲目后替换。
+
+## 工作室主页
+
+“就这首了”正式播放成功后，380ms 内通过 transform/opacity 将同一个播放器移到右上角，淡出唱片墙并进入主页。音频元素始终留在同一 DOM 位置，切换、读便签、上传和留言不会重建音频。隐藏的唱片墙停止帧循环与倾斜。可通过播放器的“换首音乐”返回；“返回工作室”保持当前歌曲进度。
+
+个人资料、便签、图片元数据和留言使用 D1；图片使用 R2。空站展示明确标注的示例便签与相册占位，不预置虚构作品或留言。站主可改头像/介绍、编辑便签、批量上传照片与删除内容。访客可阅读和留言。管理 API 通过 Sites 注入的身份邮箱与运行时秘密 `STUDIO_OWNER_EMAIL` 比较授权；不在前端保存身份凭据。发布保留原站的仅站主访问权限。
+
+JPG、PNG、WebP 上传上限每张 8 MB，并检查文件头。提交文本通过 textContent 渲染。动画尊重 reduced motion；手机输入 16px，操作目标至少 44px。
+
+本地运行：安装依赖后，`node node_modules/drizzle-kit/bin.cjs generate`（仅修改 schema 后运行），`node build.mjs`，`node --test test/server.test.mjs`，`node preview.mjs`。本地 Miniflare 数据保存在忽略的 `.preview/`，不会上传到正式站。预览地址为 http://127.0.0.1:5173，本地专用代理模拟站主身份。
+
+`node export-offline.mjs` 生成 `outputs/Day-Miyoshi-工作室样稿.html`。该文件内嵌音乐和图片，提供外观与选曲预览；编辑、上传和留言使用线上网站的共享存储。
 
 ## 开源来源与图片
 
 - 立体指针交互：[vanilla-tilt.js](https://github.com/micku7zu/vanilla-tilt.js)，MIT，本地 vendored；许可见 `dist/assets/LICENSE-vanilla-tilt.txt`。
 - 圆盘图标采用 [Lucide](https://github.com/lucide-icons/lucide) 的 disc-3 图形，ISC。
+- 后端基于 Sites Worker ESM 模板扩展，使用 [Cloudflare workers-sdk / Miniflare](https://github.com/cloudflare/workers-sdk) 验证 D1、R2 和 Worker 行为；数据库迁移由 Drizzle Kit 生成。
 - 示意海景：Unsplash，图片 URL 为 https://images.unsplash.com/photo-1475924156734-496f6cac6ec1 。
 - 其他示意照片同样来自 Unsplash，原始图片 ID 为 photo-1470252649378-9c29740c9fa8、photo-1470770841072-f978cf4d019e、photo-1441974231531-c6227db76b6e、photo-1490750967868-88aa4486c946、photo-1500530855697-b586d89ba3ee、photo-1519608487953-e999c86e7455、photo-1518837695005-2083093ee35b。
 - Cormorant Garamond 由 Google Fonts 加载，离线降级为 Georgia。
 - 示例音频：Erik Satie《Gymnopédie No. 1》，Teknopazzo 演奏，CC0 1.0。来源及许可：https://commons.wikimedia.org/wiki/File:Gymnopedie_No._1..ogg 。使用该页面提供的 MP3 转码文件，本地保存为 `dist/assets/gymnopedie-1.mp3`。
 
-用静态 HTTP 服务器提供 `dist` 目录即可预览。
+部署配置在 `.openai/hosting.json`，`build.mjs` 将现有静态资源嵌入 Worker 并输出 `dist/server/index.js`，同时复制托管配置与 schema-only 迁移。

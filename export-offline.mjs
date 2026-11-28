@@ -8,6 +8,8 @@ for (const name of await readdir('dist/assets')) {
   }
 }
 const css = await readFile('dist/style.css', 'utf8');
+const homeCss = await readFile('dist/home.css', 'utf8');
+const home = await readFile('dist/home.js', 'utf8');
 const tilt = await readFile('dist/assets/vanilla-tilt.min.js', 'utf8');
 const audioData = 'data:audio/mpeg;base64,' + (await readFile('dist/assets/gymnopedie-1.mp3')).toString('base64');
 const app = (await readFile('dist/app.js', 'utf8'))
@@ -15,10 +17,12 @@ const app = (await readFile('dist/app.js', 'utf8'))
   .replace("src: 'assets/gymnopedie-1.mp3'", 'src: ' + JSON.stringify(audioData));
 const html = (await readFile('dist/index.html', 'utf8'))
   .replace('<link rel="stylesheet" href="style.css">', '<style>' + css + '</style>')
+  .replace('<link rel="stylesheet" href="home.css">', '<style>' + homeCss + '</style>')
   .replace('<script src="assets/vanilla-tilt.min.js" defer></script>', '')
   .replace('<script src="app.js" defer></script>', '')
+  .replace('<script src="home.js" defer></script>', '')
   .replace('src="assets/ocean.jpg"', 'src="' + assets.ocean + '"')
-  .replace('</body>', '<script>' + tilt + '</script><script>const embeddedPhotos = ' + JSON.stringify(assets) + ';\n' + app + '</script></body>');
-const output = resolve('../../outputs/黑胶专辑墙样稿.html');
+  .replace('</body>', () => '<script>' + tilt + '</script><script>window.STUDIO_OFFLINE = true; const embeddedPhotos = ' + JSON.stringify(assets) + ';\n' + app + '\n' + home + '</script></body>');
+const output = resolve('../../outputs/Day-Miyoshi-工作室样稿.html');
 await writeFile(output, html);
 console.log(output);

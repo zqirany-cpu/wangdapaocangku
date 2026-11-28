@@ -1,0 +1,16 @@
+{
+  "name": "day-miyoshi-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node preview.mjs",
+    "test": "node --test test/server.test.mjs",
+    "db:generate": "drizzle-kit generate"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.31.8",
+    "drizzle-orm": "^0.44.7",
+    "miniflare": "^4.20260730.0"
+  }
+}

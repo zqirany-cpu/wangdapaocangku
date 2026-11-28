@@ -4,14 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f2ec">
-  <meta name="description" content="BJD 工作室音乐入口，弧形黑胶专辑墙交互样稿。">
-  <title>私藏唱片 · 我的音乐墙</title>
+  <meta name="description" content="Day Miyoshi 的 BJD 化妆工作室，作品、日常与喜欢的声音。">
+  <title>Day Miyoshi · BJD 工作室</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="home.css">
   <script src="assets/vanilla-tilt.min.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="home.js" defer></script>
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
+  <div id="music-screen">
   <header class="topbar enter">
     <a class="brand" href="./" aria-label="私藏唱片首页"><span class="brand-mark" aria-hidden="true"><i></i></span><span>我的工作室</span><span class="brand-line" aria-hidden="true"></span><span class="en">PERSONAL COLLECTION</span></a>
     <span class="edition">我的私藏音乐墙</span>
@@ -81,5 +84,40 @@
   </main>
 
   <footer class="footer enter"><span>MAKEUP, MEMORIES & MUSIC</span><span>封面与专辑名称为视觉示意</span></footer>
+  </div>
+
+  <div id="studio-home" hidden>
+    <header class="home-header">
+      <a href="#home" class="home-wordmark">Day Miyoshi<span>BJD MAKEUP STUDIO</span></a>
+      <nav aria-label="主页导航"><a href="#blackboard">小黑板</a><a href="#album">相册</a><a href="#guestbook">留言</a></nav>
+    </header>
+    <main class="home-main" id="home">
+      <section class="profile-section" aria-labelledby="profile-name">
+        <div class="avatar-wrap"><div class="avatar" id="avatar"><span>DM</span></div><button class="text-button owner-only" id="avatar-upload" hidden>更换头像</button></div>
+        <div class="profile-copy"><p class="section-kicker">A LITTLE WORLD OF MY OWN</p><h1 id="profile-name">Day Miyoshi</h1><p class="profile-role">BJD 化妆师 · 个人工作室</p><p id="profile-bio">我是 Day Miyoshi，一名 BJD 化妆师。<br>这里会慢慢收集我的作品、日常，以及一些想留下来的小事。</p><button class="text-button owner-only" id="profile-edit" hidden>编辑个人介绍</button></div>
+        <div class="profile-aside"><span class="tiny-flower" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5"/><circle cx="12" cy="12" r="4"/></svg></span><p>让喜欢的事<br>慢慢发生</p><span>MAKEUP, MEMORIES<br>& A LITTLE MUSIC</span></div>
+      </section>
+
+      <section class="home-section" id="blackboard" aria-labelledby="board-title">
+        <div class="section-heading"><div><p class="section-kicker">LITTLE NOTES</p><h2 id="board-title">我的小黑板<span>随手记下的事</span></h2></div><button class="outline-button owner-only" id="note-add" hidden><span aria-hidden="true">+</span> 贴一张便签</button></div>
+        <div class="blackboard"><div class="board-topline"><span>DAY MIYOSHI’S NOTEBOARD</span><span>点开一张，看看里面</span></div><div class="notes-grid" id="notes-grid"></div><p class="board-foot">一些灵感，一些日常，一些小小的念头。</p></div>
+      </section>
+
+      <section class="home-section" id="album" aria-labelledby="gallery-title">
+        <div class="section-heading"><div><p class="section-kicker">COLLECTED MOMENTS</p><h2 id="gallery-title">相册<span>把喜欢的瞬间留下来</span></h2></div><button class="outline-button owner-only" id="photo-add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v5h16v-5"/></svg> 上传照片</button></div>
+        <div id="photo-grid" class="photo-grid"></div>
+      </section>
+
+      <section class="home-section guestbook-section" id="guestbook" aria-labelledby="guestbook-title">
+        <div class="guestbook-intro"><p class="section-kicker">LEAVE A LITTLE WORD</p><h2 id="guestbook-title">来过，就留句话吧</h2><p>谢谢你走进我的小世界。<br>想说的话，都可以留在这里。</p><svg class="letter-drawing" viewBox="0 0 160 110" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="m24 31 105-13 10 71-105 13Z M24 31l58 33 47-46M34 102l39-43m66 30L91 55"/><path d="m132 7 7-5m3 12 10-1M13 75l-8 3"/></svg></div>
+        <div class="guestbook-content"><form id="message-form"><label for="guest-name">怎么称呼你</label><input id="guest-name" name="name" maxlength="40" placeholder="你的名字" required autocomplete="nickname"><label for="guest-message">留下一点声音</label><textarea id="guest-message" name="body" rows="3" maxlength="1000" placeholder="很高兴在这里遇见你…" required></textarea><div class="form-bottom"><p>留言会展示在这里</p><button class="solid-button" type="submit">留下留言</button></div><p class="form-error" role="alert"></p></form><div id="messages" class="messages" aria-live="polite"></div></div>
+      </section>
+    </main>
+    <footer class="home-footer"><span>Day Miyoshi</span><p>谢谢你的停留，愿你今天也有好心情。</p><a href="#home">回到顶部</a></footer>
+  </div>
+
+  <dialog id="studio-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><p class="section-kicker" id="dialog-kicker">STUDIO NOTE</p><button class="icon-button" id="dialog-close" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><h2 id="dialog-title"></h2><div id="dialog-content"></div><p class="form-error" id="dialog-error" role="alert"></p></dialog>
+  <p id="studio-status" class="studio-status" role="status" hidden></p>
+  <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp" hidden>
 </body>
 </html>

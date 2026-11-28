@@ -112,10 +112,10 @@ function updateRecord() {
     album.classList.toggle('is-sounding', index === audioAlbum && audioStatus === 'playing');
   });
   const chosen = audioMode === 'confirmed' && audioAlbum === selected && isExtracted;
-  extract.disabled = chosen && audioStatus !== 'error';
+  extract.disabled = false;
   label.textContent = audioStatus === 'error' && audioAlbum === selected
     ? audioMode === 'confirmed' ? '重试播放' : '重试试听'
-    : chosen ? '已选择这首' : isExtracted ? '就这首了' : '试听这首';
+    : chosen ? '返回工作室' : isExtracted ? '就这首了' : '试听这首';
   if (audioError !== null) note.textContent = audioError;
   else if (audioMode === 'preview') {
     note.textContent = audioStatus === 'loading' ? '正在载入试听…'
@@ -155,13 +155,14 @@ function startAudio(mode) {
   if (music.getAttribute('src') !== track.src) music.src = track.src;
   if (music.error !== null) music.load();
   music.currentTime = 0;
-  playback.hidden = mode !== 'confirmed';
+  playback.hidden = mode !== 'confirmed' || homeScreen.hidden;
   playbackTitle.textContent = `${albums[selected].title} · 示例音频 ${track.title}`;
   updateRecord();
   music.play().then(() => {
     if (request !== audioRequest) return;
     audioStatus = 'playing';
     updateRecord();
+    if (mode === 'confirmed') window.enterStudio();
   }).catch(error => {
     if (request !== audioRequest) return;
     audioStatus = 'error';
@@ -173,6 +174,7 @@ function startAudio(mode) {
 }
 
 function chooseTrack() {
+  if (audioMode === 'confirmed' && audioAlbum === selected && audioStatus !== 'error') { window.enterStudio(); return; }
   if (!isExtracted) { toggleRecord(); return; }
   if (audioStatus === 'error' && audioMode === 'preview') { startAudio('preview'); return; }
   velocity = 0;
@@ -206,7 +208,7 @@ music.addEventListener('error', () => {
 function configureTilt() {
   records.forEach((album, index) => {
     if (album.vanillaTilt) album.vanillaTilt.destroy();
-    if (index === selected && motionFrame === null && pointerPick === null && !reducedMotion.matches && finePointer.matches) {
+    if (!document.body.classList.contains('home-active') && index === selected && motionFrame === null && pointerPick === null && !reducedMotion.matches && finePointer.matches) {
       VanillaTilt.init(album, { max: 5, perspective: 1400, speed: 180, scale: 1, glare: false, gyroscope: false });
       const tilt = album.vanillaTilt;
       // A mouse-leave reset may still be queued after this instance is destroyed.
@@ -325,6 +327,7 @@ function animateShelf(time) {
 }
 
 function trackHover(event) {
+  if (document.body.classList.contains('home-active')) return;
   if (pointerPick !== null) {
     if (event.pointerId === pointerPick.id && Math.hypot(event.clientX - pointerPick.x, event.clientY - pointerPick.y) > 10) pointerPick.moved = true;
     return;
@@ -419,6 +422,7 @@ extract.addEventListener('click', chooseTrack);
 previous.addEventListener('click', () => selectAlbum(selected - 1));
 next.addEventListener('click', () => selectAlbum(selected + 1));
 document.addEventListener('keydown', event => {
+  if (document.body.classList.contains('home-active') || document.getElementById('studio-dialog').open) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     selectAlbum(selected + (event.key === 'ArrowRight' ? 1 : -1));

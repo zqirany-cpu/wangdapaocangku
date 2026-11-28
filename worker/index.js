@@ -1,0 +1,124 @@
+const initialProfile = { name: 'Day Miyoshi', bio: '我是 Day Miyoshi，一名 BJD 化妆师。\n这里会慢慢收集我的作品、日常，以及一些想留下来的小事。', avatar: null };
+class HttpError extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+const json = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+const canEdit = (request, env) => Boolean(env.STUDIO_OWNER_EMAIL && request.headers.get('oai-authenticated-user-email')?.toLowerCase() === env.STUDIO_OWNER_EMAIL.toLowerCase());
+function textField(data, key, max) {
+  if (typeof data[key] !== 'string' || !data[key].trim() || data[key].trim().length > max) throw new HttpError(400, `${key} 内容为空或超过长度限制`);
+  return data[key].trim();
+}
+async function bodyJSON(request) {
+  if (Number(request.headers.get('content-length')) > 20000) throw new HttpError(413, '内容太长了');
+  try { return await request.json(); } catch { throw new HttpError(400, '请求内容格式不正确'); }
+}
+async function studio(request, env) {
+  const [profile, notes, photos, messages] = await Promise.all([
+    env.DB.prepare('SELECT name, bio, avatar FROM profile WHERE id = 1').first(),
+    env.DB.prepare('SELECT * FROM notes ORDER BY created_at DESC').all(),
+    env.DB.prepare("SELECT * FROM images WHERE kind = 'photo' ORDER BY created_at DESC").all(),
+    env.DB.prepare('SELECT * FROM messages ORDER BY created_at DESC LIMIT 100').all()
+  ]);
+  return json({ profile: profile === null ? initialProfile : profile, notes: notes.results, photos: photos.results, messages: messages.results, canEdit: canEdit(request, env) });
+}
+async function api(request, env, path) {
+  if (request.method === 'GET' && path === '/api/studio') return studio(request, env);
+  if (request.method === 'GET') throw new HttpError(404, '没有找到内容');
+  if (!['POST', 'PUT', 'DELETE'].includes(request.method)) throw new HttpError(405, '不支持的操作');
+  const origin = request.headers.get('origin');
+  if (origin !== new URL(request.url).origin) throw new HttpError(403, '请从本站提交');
+  if (path !== '/api/messages' || request.method !== 'POST') {
+    if (!canEdit(request, env)) throw new HttpError(403, '只有站主可以管理内容');
+  }
+  if (path === '/api/profile' && request.method === 'PUT') {
+    const data = await bodyJSON(request);
+    const name = textField(data, 'name', 60), bio = textField(data, 'bio', 2000);
+    const current = await env.DB.prepare('SELECT avatar FROM profile WHERE id = 1').first();
+    await env.DB.prepare('INSERT INTO profile (id, name, bio, avatar) VALUES (1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET name=excluded.name, bio=excluded.bio').bind(name, bio, current === null ? null : current.avatar).run();
+    return json({ ok: true });
+  }
+  if (path === '/api/notes' && request.method === 'POST' || /^\/api\/notes\/[\w-]+$/.test(path) && request.method === 'PUT') {
+    const data = await bodyJSON(request);
+    const title = textField(data, 'title', 40), body = textField(data, 'body', 5000), tone = textField(data, 'tone', 12);
+    if (!['paper', 'blue', 'rose'].includes(tone)) throw new HttpError(400, '便签颜色不正确');
+    const id = request.method === 'POST' ? crypto.randomUUID() : path.split('/').pop();
+    await env.DB.prepare('INSERT INTO notes (id, title, body, tone, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET title=excluded.title, body=excluded.body, tone=excluded.tone').bind(id, title, body, tone, new Date().toISOString()).run();
+    return json({ id }, request.method === 'POST' ? 201 : 200);
+  }
+  if (path === '/api/messages' && request.method === 'POST') {
+    const data = await bodyJSON(request);
+    const name = textField(data, 'name', 40), body = textField(data, 'body', 1000);
+    const id = crypto.randomUUID();
+    await env.DB.prepare('INSERT INTO messages (id, name, body, created_at) VALUES (?, ?, ?, ?)').bind(id, name, body, new Date().toISOString()).run();
+    return json({ id }, 201);
+  }
+  if (path === '/api/images' && request.method === 'POST') {
+    if (Number(request.headers.get('content-length')) > 9 * 1024 * 1024) throw new HttpError(413, '图片不能超过 8 MB');
+    const form = await request.formData(), file = form.get('file'), kind = form.get('kind');
+    if (!(file instanceof File) || file.size === 0 || file.size > 8 * 1024 * 1024) throw new HttpError(400, '请选择 8 MB 以内的图片');
+    if (!['photo', 'avatar'].includes(kind)) throw new HttpError(400, '图片用途不正确');
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const isJpeg = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
+    const isPng = bytes.slice(0, 8).join(',') === '137,80,78,71,13,10,26,10';
+    const isWebp = String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP';
+    const mime = isJpeg ? 'image/jpeg' : isPng ? 'image/png' : isWebp ? 'image/webp' : null;
+    if (mime === null) throw new HttpError(400, '仅支持 JPG、PNG 或 WebP 图片');
+    const id = crypto.randomUUID(), captionValue = form.get('caption');
+    const caption = typeof captionValue === 'string' ? captionValue.trim().slice(0, 160) : '';
+    await env.BUCKET.put(id, bytes, { httpMetadata: { contentType: mime } });
+    await env.DB.prepare('INSERT INTO images (id, kind, mime, caption, created_at) VALUES (?, ?, ?, ?, ?)').bind(id, kind, mime, caption, new Date().toISOString()).run();
+    if (kind === 'avatar') {
+      const current = await env.DB.prepare('SELECT * FROM profile WHERE id = 1').first();
+      const profile = current === null ? initialProfile : current;
+      await env.DB.prepare('INSERT INTO profile (id, name, bio, avatar) VALUES (1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET avatar=excluded.avatar').bind(profile.name, profile.bio, id).run();
+    }
+    return json({ id }, 201);
+  }
+  const deletion = path.match(/^\/api\/(notes|images|messages)\/([\w-]+)$/);
+  if (deletion && request.method === 'DELETE') {
+    const [, table, id] = deletion;
+    if (table === 'images') await env.BUCKET.delete(id);
+    await env.DB.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(id).run();
+    return json({ ok: true });
+  }
+  throw new HttpError(404, '没有找到内容');
+}
+const assetCache = new Map();
+function staticAsset(request, path) {
+  const key = path === '/' ? '/index.html' : path;
+  const asset = embeddedAssets[key];
+  if (!asset) return new Response('Not found', { status: 404 });
+  let bytes = assetCache.get(key);
+  if (!bytes) { bytes = Uint8Array.from(atob(asset.data), c => c.charCodeAt(0)); assetCache.set(key, bytes); }
+  const headers = { 'Content-Type': asset.type, 'X-Content-Type-Options': 'nosniff', 'Accept-Ranges': 'bytes', 'Cache-Control': key.endsWith('.mp3') || key.endsWith('.jpg') ? 'public, max-age=86400' : 'no-cache' };
+  const range = request.headers.get('range')?.match(/^bytes=(\d+)-(\d*)$/);
+  if (range) {
+    const start = Number(range[1]), end = range[2] ? Math.min(Number(range[2]), bytes.length - 1) : bytes.length - 1;
+    if (start > end || start >= bytes.length) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${bytes.length}` } });
+    headers['Content-Range'] = `bytes ${start}-${end}/${bytes.length}`;
+    headers['Content-Length'] = String(end - start + 1);
+    return new Response(request.method === 'HEAD' ? null : bytes.slice(start, end + 1), { status: 206, headers });
+  }
+  headers['Content-Length'] = String(bytes.length);
+  return new Response(request.method === 'HEAD' ? null : bytes, { headers });
+}
+export default {
+  async fetch(request, env) {
+    try {
+      const path = new URL(request.url).pathname;
+      if (path.startsWith('/api/')) return await api(request, env, path);
+      if (path.startsWith('/media/')) {
+        const id = path.slice(7);
+        if (!/^[\w-]+$/.test(id)) throw new HttpError(404, '没有找到图片');
+        const file = await env.BUCKET.get(id);
+        if (!file) throw new HttpError(404, '没有找到图片');
+        return new Response(file.body, { headers: { 'Content-Type': file.httpMetadata.contentType, 'Cache-Control': 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff' } });
+      }
+      return staticAsset(request, path);
+    } catch (error) {
+      if (error instanceof HttpError) return json({ error: error.message }, error.status);
+      console.error('Studio request failed', error);
+      return json({ error: '保存服务暂时不可用，请稍后重试' }, 500);
+    }
+  }
+};
