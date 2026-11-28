@@ -1,5 +1,8 @@
 import { readFile, writeFile, mkdir, readdir, cp } from 'node:fs/promises';
 import { extname } from 'node:path';
+import { build } from 'esbuild';
+
+await build({ entryPoints: ['components/photo-gallery.jsx'], bundle: true, minify: true, format: 'iife', jsx: 'automatic', outfile: 'dist/photo-stack.js', define: { 'process.env.NODE_ENV': '"production"' }, legalComments: 'inline' });
 
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.txt': 'text/plain; charset=utf-8' };
 const assets = {};

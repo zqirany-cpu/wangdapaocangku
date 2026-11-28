@@ -5,7 +5,6 @@ const dialogContent = document.getElementById('dialog-content');
 const dialogError = document.getElementById('dialog-error');
 const statusToast = document.getElementById('studio-status');
 const trashIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg>';
-const imageIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1"/><circle cx="8" cy="8" r="2"/><path d="m3 17 5-5 4 4 4-6 5 7"/></svg>';
 let studioData = null;
 let toastTimer;
 let dialogOpener;
@@ -194,24 +193,26 @@ document.getElementById('avatar-file').addEventListener('change', async event =>
   catch (error) { toast(error.message); }
   finally { button.disabled = false; event.target.value = ''; }
 });
+let photoStack = null;
+let renderedPhotoData = null;
 function renderPhotos() {
-  const grid = document.getElementById('photo-grid'); grid.replaceChildren();
-  if (studioData.photos.length === 0) {
-    ['作品，等你来放', '日常，也值得记录', '慢慢填满这里'].forEach(text => {
-      const empty = element('div', 'photo-placeholder'); empty.innerHTML = imageIcon;
-      empty.append(element('span', '', text), element('small', '', 'YOUR MOMENTS GO HERE')); grid.append(empty);
-    }); return;
-  }
-  studioData.photos.forEach(photo => {
-    const card = element('figure', 'photo-card');
-    const button = actionButton('', () => showPhoto(photo), 'photo-open');
-    const image = element('img'); image.src = `/media/${photo.id}`; image.alt = photo.caption || '工作室相册照片'; image.loading = 'lazy'; button.append(image);
-    const caption = element('figcaption'); caption.append(element('span', '', photo.caption));
-    if (studioData.canEdit) {
-      const remove = actionButton('', () => { showPhoto(photo); }, 'icon-button'); remove.innerHTML = trashIcon; remove.setAttribute('aria-label', '管理这张照片'); caption.append(remove);
-    }
-    card.append(button, caption); grid.append(card);
-  });
+  const signature = JSON.stringify(studioData.photos);
+  if (signature === renderedPhotoData) return;
+  renderedPhotoData = signature;
+  if (photoStack !== null) photoStack.destroy();
+  const isDemo = studioData.photos.length === 0;
+  const items = isDemo ? [
+    { title: 'Blue hour', image: 'assets/ocean.jpg' },
+    { title: 'Moonrise', image: 'assets/night.jpg' },
+    { title: 'Pink drift', image: 'assets/flowers.jpg' },
+    { title: 'Sea breeze', image: 'assets/sea.jpg' }
+  ] : studioData.photos.map((photo, index) => ({ title: photo.caption === '' ? `照片 ${index + 1}` : photo.caption, image: `/media/${photo.id}`, photo }));
+  photoStack = createPhotoStack(document.getElementById('photo-grid'), items, item => {
+    if (isDemo) {
+      openDialog(item.title, '示意照片');
+      const image = element('img', 'dialog-photo'); image.src = item.image; image.alt = item.title; dialogContent.append(image);
+    } else showPhoto(item.photo);
+  }, isDemo);
 }
 function showPhoto(photo) {
   openDialog(photo.caption ? photo.caption : '相册里的一个瞬间', 'COLLECTED MOMENTS');

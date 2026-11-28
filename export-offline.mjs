@@ -10,6 +10,9 @@ for (const name of await readdir('dist/assets')) {
 const css = await readFile('dist/style.css', 'utf8');
 const homeCss = await readFile('dist/home.css', 'utf8');
 const home = await readFile('dist/home.js', 'utf8');
+const photoStackCss = await readFile('dist/photo-stack.css', 'utf8');
+const photoStack = await readFile('dist/photo-stack.js', 'utf8');
+const offlineHome = home;
 const tilt = await readFile('dist/assets/vanilla-tilt.min.js', 'utf8');
 const audioData = 'data:audio/mpeg;base64,' + (await readFile('dist/assets/gymnopedie-1.mp3')).toString('base64');
 const app = (await readFile('dist/app.js', 'utf8'))
@@ -18,11 +21,13 @@ const app = (await readFile('dist/app.js', 'utf8'))
 const html = (await readFile('dist/index.html', 'utf8'))
   .replace('<link rel="stylesheet" href="style.css">', '<style>' + css + '</style>')
   .replace('<link rel="stylesheet" href="home.css">', '<style>' + homeCss + '</style>')
+  .replace('<link rel="stylesheet" href="photo-stack.css">', '<style>' + photoStackCss + '</style>')
   .replace('<script src="assets/vanilla-tilt.min.js" defer></script>', '')
   .replace('<script src="app.js" defer></script>', '')
   .replace('<script src="home.js" defer></script>', '')
+  .replace('<script src="photo-stack.js" defer></script>', '')
   .replace('src="assets/ocean.jpg"', 'src="' + assets.ocean + '"')
-  .replace('</body>', () => '<script>' + tilt + '</script><script>window.STUDIO_OFFLINE = true; const embeddedPhotos = ' + JSON.stringify(assets) + ';\n' + app + '\n' + home + '</script></body>');
+  .replace('</body>', () => '<script>' + tilt + '</script><script>window.STUDIO_OFFLINE = true; const embeddedPhotos = ' + JSON.stringify(assets) + ';\n' + app + '\n' + photoStack + '\n' + offlineHome.replace("  photoStack = createPhotoStack(", "  items.forEach(item => { item.image = embeddedPhotos[item.image.slice(7, -4)]; });\n  photoStack = createPhotoStack(") + '</script></body>');
 const output = resolve('../../outputs/Day-Miyoshi-工作室样稿.html');
 await writeFile(output, html);
 console.log(output);
