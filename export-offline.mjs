@@ -9,7 +9,10 @@ for (const name of await readdir('dist/assets')) {
 }
 const css = await readFile('dist/style.css', 'utf8');
 const tilt = await readFile('dist/assets/vanilla-tilt.min.js', 'utf8');
-const app = (await readFile('dist/app.js', 'utf8')).replace('photo.src = `assets/${data.photo}.jpg`;', 'photo.src = embeddedPhotos[data.photo];');
+const audioData = 'data:audio/mpeg;base64,' + (await readFile('dist/assets/gymnopedie-1.mp3')).toString('base64');
+const app = (await readFile('dist/app.js', 'utf8'))
+  .replace('photo.src = `assets/${data.photo}.jpg`;', 'photo.src = embeddedPhotos[data.photo];')
+  .replace("src: 'assets/gymnopedie-1.mp3'", 'src: ' + JSON.stringify(audioData));
 const html = (await readFile('dist/index.html', 'utf8'))
   .replace('<link rel="stylesheet" href="style.css">', '<style>' + css + '</style>')
   .replace('<script src="assets/vanilla-tilt.min.js" defer></script>', '')

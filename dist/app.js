@@ -1,3 +1,4 @@
+const demoTrack = { src: 'assets/gymnopedie-1.mp3', title: 'Gymnopédie No. 1', artist: 'Teknopazzo' };
 const albums = [
   { title: 'Slow Morning', cn: '慢慢醒来', photo: 'morning', color: '#736843' },
   { title: 'Pink Noise', cn: '粉色回声', photo: 'flowers', color: '#744c67' },
@@ -12,7 +13,7 @@ const albums = [
   { title: 'Night Letters', cn: '写给深夜', photo: 'night', color: '#393654' },
   { title: 'Day Dream', cn: '白日梦游', photo: 'lake', color: '#526c7c' },
   { title: 'Ocean Eyes', cn: '海的眼睛', photo: 'sea', color: '#2b626e' }
-];
+].map(album => ({ ...album, audio: demoTrack }));
 
 const shelf = document.getElementById('shelf');
 const template = document.getElementById('album-template');
@@ -23,6 +24,9 @@ const label = document.getElementById('action-label');
 const note = document.getElementById('demo-note');
 const title = document.getElementById('album-title');
 const chineseTitle = document.getElementById('album-cn');
+const music = document.getElementById('music');
+const playback = document.getElementById('playback');
+const playbackTitle = document.getElementById('playback-title');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 let selected = 6;
@@ -36,6 +40,11 @@ let settling = null;
 let albumSize;
 let pointerPick = null;
 let selectionHold = null;
+let audioMode = 'idle';
+let audioAlbum = null;
+let audioStatus = 'idle';
+let audioRequest = 0;
+let audioError = null;
 
 const slots = albums.map((data, index) => {
   const slot = template.content.firstElementChild.cloneNode(true);
@@ -55,7 +64,7 @@ const slots = albums.map((data, index) => {
   cover.addEventListener('click', event => {
     if (event.detail !== 0) return;
     if (selected === index) toggleRecord();
-    else selectAlbum(index);
+    else auditionAlbum(index);
   });
   shelf.append(slot);
   return slot;
@@ -98,13 +107,101 @@ function updateCovers() {
 }
 
 function updateRecord() {
-  records.forEach((album, index) => album.classList.toggle('extracted', index === selected && isExtracted));
-  extract.setAttribute('aria-pressed', String(isExtracted));
-  label.textContent = isExtracted ? '收回唱片' : '抽出唱片';
-  note.textContent = isExtracted ? '黑胶旋转动效演示 · 暂未载入音乐'
-    : finePointer.matches && !reducedMotion.matches ? '鼠标越靠两侧，滑动越快 · 回到中央轻柔停靠 · 暂未载入音乐' : '点击两侧专辑切换 · 点击中央专辑抽出黑胶 · 暂未载入音乐';
+  records.forEach((album, index) => {
+    album.classList.toggle('extracted', index === selected && isExtracted);
+    album.classList.toggle('is-sounding', index === audioAlbum && audioStatus === 'playing');
+  });
+  const chosen = audioMode === 'confirmed' && audioAlbum === selected && isExtracted;
+  extract.disabled = chosen && audioStatus !== 'error';
+  label.textContent = audioStatus === 'error' && audioAlbum === selected
+    ? audioMode === 'confirmed' ? '重试播放' : '重试试听'
+    : chosen ? '已选择这首' : isExtracted ? '就这首了' : '试听这首';
+  if (audioError !== null) note.textContent = audioError;
+  else if (audioMode === 'preview') {
+    note.textContent = audioStatus === 'loading' ? '正在载入试听…'
+      : audioStatus === 'ended' ? '试听结束 · 喜欢的话，就选这首'
+      : audioStatus === 'paused' ? '试听已暂停 · 喜欢的话，就选这首'
+      : '试听中 · 再点专辑收回 · 喜欢的话，就选这首';
+  } else if (audioMode === 'confirmed') {
+    const status = audioStatus === 'loading' ? '正在载入' : audioStatus === 'paused' ? '已暂停' : audioStatus === 'ended' ? '播放结束' : '正在播放';
+    note.textContent = `${status} · ${albums[audioAlbum].title} · 示例音频`;
+  } else {
+    note.textContent = finePointer.matches && !reducedMotion.matches
+      ? '鼠标越靠两侧，滑动越快 · 点击中央专辑试听' : '点击两侧切换 · 点击中央专辑试听';
+  }
   updateCovers();
 }
+
+function stopAudio() {
+  audioRequest++;
+  audioMode = 'idle';
+  audioAlbum = null;
+  audioStatus = 'idle';
+  audioError = null;
+  music.pause();
+  music.removeAttribute('src');
+  music.load();
+  playback.hidden = true;
+}
+
+function startAudio(mode) {
+  const request = ++audioRequest;
+  const track = albums[selected].audio;
+  music.pause();
+  audioMode = mode;
+  audioAlbum = selected;
+  audioStatus = 'loading';
+  audioError = null;
+  if (music.getAttribute('src') !== track.src) music.src = track.src;
+  if (music.error !== null) music.load();
+  music.currentTime = 0;
+  playback.hidden = mode !== 'confirmed';
+  playbackTitle.textContent = `${albums[selected].title} · 示例音频 ${track.title}`;
+  updateRecord();
+  music.play().then(() => {
+    if (request !== audioRequest) return;
+    audioStatus = 'playing';
+    updateRecord();
+  }).catch(error => {
+    if (request !== audioRequest) return;
+    audioStatus = 'error';
+    audioError = error.name === 'NotAllowedError'
+      ? '浏览器还未开始播放，请再点一次按钮'
+      : '音频未能播放，请点击按钮重试';
+    updateRecord();
+  });
+}
+
+function chooseTrack() {
+  if (!isExtracted) { toggleRecord(); return; }
+  if (audioStatus === 'error' && audioMode === 'preview') { startAudio('preview'); return; }
+  velocity = 0;
+  settleAt(selected);
+  startAudio('confirmed');
+}
+
+music.addEventListener('playing', () => {
+  if (audioMode === 'idle') return;
+  audioStatus = 'playing';
+  audioError = null;
+  updateRecord();
+});
+music.addEventListener('pause', () => {
+  if (audioMode === 'idle' || !music.paused || audioStatus === 'loading') return;
+  audioStatus = 'paused';
+  updateRecord();
+});
+music.addEventListener('ended', () => {
+  if (audioMode === 'idle') return;
+  audioStatus = 'ended';
+  updateRecord();
+});
+music.addEventListener('error', () => {
+  if (audioMode === 'idle' || music.error === null) return;
+  audioStatus = 'error';
+  audioError = '音频未能载入，请点击按钮重试';
+  updateRecord();
+});
 
 function configureTilt() {
   records.forEach((album, index) => {
@@ -120,6 +217,7 @@ function configureTilt() {
 
 function updateSelection(index) {
   if (index === selected) return;
+  if (audioMode === 'preview') stopAudio();
   selected = index;
   isExtracted = false;
   title.textContent = albums[index].title;
@@ -135,11 +233,22 @@ function selectAlbum(index) {
   settleAt(index);
 }
 
+function auditionAlbum(index) {
+  selectAlbum(index);
+  updateSelection(index);
+  isExtracted = true;
+  startAudio('preview');
+}
+
 function toggleRecord() {
   velocity = 0;
   settleAt(selected);
   isExtracted = !isExtracted;
-  updateRecord();
+  if (isExtracted) startAudio('preview');
+  else {
+    if (audioAlbum === selected) stopAudio();
+    updateRecord();
+  }
   layoutAlbums();
 }
 
@@ -204,7 +313,7 @@ function animateShelf(time) {
       settling = null;
     }
   }
-  updateSelection(Math.round(position));
+  updateSelection(settling !== null && audioMode === 'preview' ? audioAlbum : Math.round(position));
   layoutAlbums();
   if (targetSpeed !== 0 || settling) {
     motionFrame = requestAnimationFrame(animateShelf);
@@ -220,6 +329,7 @@ function trackHover(event) {
     if (event.pointerId === pointerPick.id && Math.hypot(event.clientX - pointerPick.x, event.clientY - pointerPick.y) > 10) pointerPick.moved = true;
     return;
   }
+  if (isExtracted && audioMode === 'preview') return;
   if (selectionHold !== null) {
     if (event.type !== 'pointermove' || motionFrame !== null || Math.hypot(event.clientX - selectionHold.x, event.clientY - selectionHold.y) < 24) return;
     selectionHold = null;
@@ -241,7 +351,11 @@ function trackHover(event) {
   if ((position === 0 && direction < 0) || (position === albums.length - 1 && direction > 0)) return;
   targetSpeed = direction * (3 * strength + 4.5 * strength * strength);
   settling = null;
-  if (isExtracted) { isExtracted = false; updateRecord(); }
+  if (isExtracted) {
+    isExtracted = false;
+    if (audioMode === 'preview') stopAudio();
+    updateRecord();
+  }
   startMotion();
 }
 
@@ -252,7 +366,7 @@ function beginPick(event) {
   const index = slots.indexOf(slot);
   pointerPick = {
     id: event.pointerId, index, x: event.clientX, y: event.clientY, moved: false,
-    openRecord: index === selected && motionFrame === null && Math.abs(position - index) < 0.001
+    openRecord: index === selected && (isExtracted || (motionFrame === null && Math.abs(position - index) < 0.001))
   };
   cancelAnimationFrame(motionFrame);
   motionFrame = null;
@@ -280,7 +394,7 @@ function releasePick(event) {
   }
   selectionHold = { x: event.clientX, y: event.clientY };
   if (pick.openRecord) toggleRecord();
-  else selectAlbum(pick.index);
+  else auditionAlbum(pick.index);
 }
 
 function cancelPick(event) {
@@ -301,7 +415,7 @@ shelf.addEventListener('pointerleave', () => { selectionHold = null; if (pointer
 shelf.addEventListener('pointerdown', beginPick);
 window.addEventListener('blur', () => { cancelPick(); finishMotion(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelPick(); finishMotion(); } });
-extract.addEventListener('click', toggleRecord);
+extract.addEventListener('click', chooseTrack);
 previous.addEventListener('click', () => selectAlbum(selected - 1));
 next.addEventListener('click', () => selectAlbum(selected + 1));
 document.addEventListener('keydown', event => {
