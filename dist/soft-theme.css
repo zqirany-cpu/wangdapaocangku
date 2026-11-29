@@ -61,7 +61,7 @@ button:disabled { opacity: .5; cursor: wait; }
 .home-header nav { padding: 5px; gap: 4px; border-radius: 18px; background: #f2f3fc; }
 .home-header nav a { padding: 0 16px; min-height: 40px; color: #69708e; border-radius: 14px; font-size: 14px; }
 .home-header nav a:focus-visible { background: #fff; }
-.home-main { max-width: 1200px; padding: 0; }
+.home-main { max-width: 1200px; padding: 0; margin-top: 24px; }
 .profile-section { position: relative; display: grid; grid-template-columns: 176px minmax(0, 1fr) 196px; gap: 40px; align-items: center; padding: 48px; margin-bottom: 80px; border-radius: 32px; background: #fff; box-shadow: var(--soft-shadow); }
 .avatar-wrap { text-align: center; }
 .avatar { width: 160px; height: 160px; border: 0; outline: 0; background: linear-gradient(135deg, #e9e9ff, #f3e9f5); box-shadow: 0 16px 36px #8789d928; }

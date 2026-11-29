@@ -13,14 +13,15 @@ function clock(seconds) {
 }
 function MusicPlayer({ audio, dock, getTrack, getTracks, onSkip, onChoose }) {
   const [collapsed, setCollapsed] = useState(false);
-  const [listOpen, setListOpen] = useState(false);
-  const [listMounted, setListMounted] = useState(false);
   const [tracks] = useState(getTracks);
   useEffect(() => {
-    if (listOpen) return;
-    const timer = setTimeout(() => setListMounted(false), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160);
-    return () => clearTimeout(timer);
-  }, [listOpen]);
+    if (collapsed) return;
+    const dismiss = event => {
+      if (!dock.hidden && event.button === 0 && !event.composedPath().includes(dock)) setCollapsed(true);
+    };
+    document.addEventListener('pointerdown', dismiss, true);
+    return () => document.removeEventListener('pointerdown', dismiss, true);
+  }, [collapsed, dock]);
   useEffect(() => { dock.classList.toggle('is-collapsed', collapsed); }, [collapsed, dock]);
   const [track, setTrack] = useState(getTrack);
   const [paused, setPaused] = useState(audio.paused);
@@ -63,14 +64,16 @@ function MusicPlayer({ audio, dock, getTrack, getTracks, onSkip, onChoose }) {
     setVolume(value / 100); setMuted(false);
   }
   return <>
-    <button className="player-edge-toggle" type="button" aria-label={collapsed ? '展开播放器' : '收起播放器'} aria-expanded={!collapsed} aria-controls="player-details" onClick={() => { setCollapsed(!collapsed); setListOpen(false); }}>
+    <button className="player-edge-toggle" type="button" aria-label={collapsed ? '展开播放器' : '收起播放器'} aria-expanded={!collapsed} aria-controls="player-details" onClick={() => setCollapsed(!collapsed)}>
       <HugeiconsIcon icon={collapsed ? MusicNote01Icon : ArrowRight01Icon} size={19} />
       <span className="player-edge-label">{collapsed ? '展开播放器' : '收起播放器'}</span>
     </button>
-    <div className="studio-player" id="player-details" inert={collapsed} aria-hidden={collapsed}>
-    <button className="player-artwork" type="button" aria-label={listOpen ? '收起音乐列表' : '展开音乐列表'} title={listOpen ? '收起音乐列表' : '展开音乐列表'} aria-expanded={listOpen} aria-controls={listMounted ? 'player-playlist' : undefined} onClick={() => { setListMounted(true); setListOpen(!listOpen); }}>
+    <div className="studio-player" id="player-details" inert={collapsed} aria-hidden={collapsed} onKeyDown={event => {
+      if (event.key === 'Escape') { setCollapsed(true); dock.querySelector('.player-edge-toggle').focus(); }
+    }}>
+    <div className="player-artwork">
       <img key={track.cover} src={track.cover} alt={`${track.title} 专辑封面`} />
-    </button>
+    </div>
     <div className="player-content">
       <div className="player-info" aria-live="polite" aria-atomic="true">
         <strong className="player-title">{track.title}</strong>
@@ -105,15 +108,11 @@ function MusicPlayer({ audio, dock, getTrack, getTracks, onSkip, onChoose }) {
       </div>
     </div>
     {error !== null && <span className="player-error" role="alert">{error}</span>}
-    {listMounted && <div id="player-playlist" className={`player-playlist${listOpen ? '' : ' is-closing'}`} inert={!listOpen} aria-hidden={!listOpen} onKeyDown={event => {
-      if (event.key === 'Escape') { setListOpen(false); dock.querySelector('.player-artwork').focus(); }
-    }}>
-      <div className="player-playlist-heading"><span>我的音乐</span><small>示例歌单</small></div>
+    <div id="player-playlist" className="player-playlist">
       <AnimatedList items={playlistItems} onItemSelect={(_, index) => onChoose(index)}
-        animation="slide" theme="light" radius={18} gap={6} stagger={0.04} fadeSize={16} showGradients={false}
+        animation="slide" theme="light" frame={false} radius={18} gap={6} stagger={0.04} fadeSize={16} showGradients={false}
+        enableArrowNavigation={!collapsed}
         style={{
-          '--al-frame': '#eeedf8', '--al-frame-edge': '#ddddf0', '--al-frame-highlight': '#ffffffb3',
-          '--al-frame-shadow': '0 4px 12px #6366f108',
           '--al-tile': 'linear-gradient(160deg, #ffffff, #f7f6fd)',
           '--al-tile-edge': '#e0e0f0', '--al-tile-shadow': '0 3px 8px #6366f10a',
           '--al-well': '#e6e5f5', '--al-ink': 'var(--player-ink)', '--al-muted': 'var(--player-muted)',
@@ -122,7 +121,7 @@ function MusicPlayer({ audio, dock, getTrack, getTracks, onSkip, onChoose }) {
         }}
         initialSelectedIndex={track.index} selectedIndex={track.index} selectOnHover={false} width="100%"
         maxHeight="min(280px, 38dvh)" ariaLabel="音乐列表，使用上下方向键选曲，回车播放" />
-    </div>}
+    </div>
   </div></>;
 }
 
