@@ -11,13 +11,16 @@
   <link rel="stylesheet" href="photo-stack.css">
   <link rel="stylesheet" href="soft-theme.css">
   <link rel="stylesheet" href="studio-tools.css">
+  <link rel="stylesheet" href="weather.css">
   <script src="assets/vanilla-tilt.min.js" defer></script>
   <script src="app.js" defer></script>
   <script src="assets/motion.min.js" defer></script>
   <script src="photo-stack.js" defer></script>
   <script src="home.js" defer></script>
+  <script src="weather.js" defer></script>
 </head>
 <body>
+  <div id="weather-background" aria-hidden="true"><div id="weather-scene"></div></div>
   <div class="grain" aria-hidden="true"></div>
   <div id="music-screen">
   <main>
@@ -80,6 +83,15 @@
       <section class="profile-section" aria-labelledby="profile-name">
         <div class="profile-avatar-column"><div class="avatar-wrap"><div class="avatar" id="avatar"><span>DM</span></div></div><div class="social-links" id="social-links" role="group" aria-label="个人平台链接"></div><div class="profile-avatar-actions"><button class="text-button owner-only" id="avatar-upload" hidden>更换头像</button><button class="text-button owner-only" id="links-edit" hidden>管理链接</button></div></div>
         <div class="profile-copy"><p class="section-kicker">A LITTLE WORLD OF MY OWN</p><h1 id="profile-name">Day Miyoshi</h1><p class="profile-role">BJD 化妆师 · 个人工作室</p><p id="profile-bio">我是 Day Miyoshi，一名 BJD 化妆师。<br>这里会慢慢收集我的作品、日常，以及一些想留下来的小事。</p><button class="text-button owner-only" id="profile-edit" hidden>编辑个人介绍</button></div>
+        <aside class="weather-card" aria-labelledby="weather-title">
+          <div class="weather-heading"><h2 id="weather-title">此刻的天气</h2><button id="weather-toggle" class="text-button" type="button" aria-pressed="true" hidden>关闭背景</button></div>
+          <p id="weather-place">选一座城市，让天气走进工作室</p>
+          <div id="weather-reading" hidden><div class="weather-temperature"><strong id="weather-temperature"></strong><span id="weather-condition"></span></div><p id="weather-details"></p><p id="weather-updated"></p></div>
+          <form id="weather-search" role="search" aria-label="选择天气城市"><label class="sr-only" for="weather-city">城市或区县</label><input id="weather-city" type="search" maxlength="80" placeholder="搜索城市或区县" required autocomplete="off" aria-controls="weather-results"><button class="weather-search-button" type="submit">查找</button></form>
+          <div id="weather-results" aria-label="匹配的城市" hidden></div>
+          <p id="weather-status" role="status" aria-live="polite">选择的城市仅保存在当前浏览器</p>
+          <p class="weather-credit"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">天气数据 Open-Meteo</a><span> · </span><a href="https://github.com/g3sthousen/weather-animations" target="_blank" rel="noopener noreferrer">Weather Animations</a></p>
+        </aside>
       </section>
 
       <section class="home-section" id="blackboard" aria-labelledby="board-title">

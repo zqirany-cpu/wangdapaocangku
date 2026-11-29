@@ -66,6 +66,14 @@ JPG、PNG、WebP 上传上限每张 8 MB，并检查文件头。提交文本通�
 
 播放器平滑形变使用 [Motion](https://github.com/motiondivision/motion) 12.23.24，MIT，固定版本本地保存为 `dist/assets/motion.min.js`，许可见 `dist/assets/LICENSE-motion.txt`。形变仅使用 transform/opacity，320ms 完成，支持中断、尺寸变化及 reduced motion；同一个音频元素始终保留。主页顶部留白桌面 80px、手机 48px。
 
+## 天气背景试用
+
+主页接入 [Weather Animations](https://github.com/g3sthousen/weather-animations) 1.1.1（MIT），使用 npm 发布版原始核心模块 `vendor/weather-animations/core.esm.js`，许可保存在 `dist/assets/LICENSE-weather-animations.txt`。Canvas 背景不接收指针事件，内容卡片保留白底；桌面天气卡位于个人介绍右侧，窄屏排在介绍下方。天气代码与昼夜状态来自 Open-Meteo，覆盖晴、多云、雨雪、雾和雷雨，背景使用轻量视觉模式。UI 过渡仅使用 transform/opacity，最长 320ms。
+
+输入城市或区县名称后选择匹配结果，不使用 GPS；城市与背景开关仅保存在当前浏览器，首次访问没有默认地点。天气成功读取后每 15 分钟刷新，展示数据的当地时间；请求失败显示错误或标明上次数据，不虚构天气。主页隐藏、标签页不可见或用户关闭背景时停止绘制；手动模式限制 30fps，减少动态效果时绘制静态画面。该发布版早于上游 main 的 reduced-motion 支持，因此由本站控制静态模式。离线导出已包含背景组件，但城市查询和天气数据仍需要网络。
+
+Open-Meteo 免费接口用于当前原型评估，数据采用 CC BY 4.0 并在卡片注明来源；正式用于商业工作室时需按 [Open-Meteo 定价与许可](https://open-meteo.com/en/pricing) 配置商业服务。浏览器验证已覆盖真实中文城市查询、切换昼夜城市、无匹配提示、320px 和 1440px 布局、关闭背景、城市恢复与原有播放器/便签操作。数据映射测试：`node --test test/weather.test.mjs`。
+
 ## 开屏 DecryptedText
 
 选曲开屏的欢迎语、工作室名称和说明文字使用 [React Bits DecryptedText](https://github.com/DavidHDev/react-bits/tree/main/src/content/TextAnimations/DecryptedText)，保留原有文案、字号与配色。组件在进入视口时解密，鼠标经过时以 100px 范围局部扰动；50ms 一步、6 步完成，不循环。中文按字符分组以保留自然换行，字符占位保持宽度稳定，屏幕阅读器始终读取完整文案。沿用原组件的 reduced motion 支持，离开视口时暂停计时。组件使用 motion/react，已锁定依赖并打包到本地资源。

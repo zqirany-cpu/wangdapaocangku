@@ -11,6 +11,8 @@ const css = await readFile('dist/style.css', 'utf8');
 const homeCss = await readFile('dist/home.css', 'utf8');
 const softCss = await readFile('dist/soft-theme.css', 'utf8');
 const toolsCss = await readFile('dist/studio-tools.css', 'utf8');
+const weatherCss = await readFile('dist/weather.css', 'utf8');
+const weather = await readFile('dist/weather.js', 'utf8');
 const home = await readFile('dist/home.js', 'utf8');
 const photoStackCss = await readFile('dist/photo-stack.css', 'utf8');
 const photoStack = await readFile('dist/photo-stack.js', 'utf8');
@@ -27,13 +29,15 @@ const html = (await readFile('dist/index.html', 'utf8'))
   .replace('<link rel="stylesheet" href="photo-stack.css">', '<style>' + photoStackCss + '</style>')
   .replace('<link rel="stylesheet" href="soft-theme.css">', '<style>' + softCss + '</style>')
   .replace('<link rel="stylesheet" href="studio-tools.css">', '<style>' + toolsCss + '</style>')
+  .replace('<link rel="stylesheet" href="weather.css">', '<style>' + weatherCss + '</style>')
   .replace('<script src="assets/vanilla-tilt.min.js" defer></script>', '')
   .replace('<script src="app.js" defer></script>', '')
   .replace('<script src="home.js" defer></script>', '')
+  .replace('<script src="weather.js" defer></script>', '')
   .replace('<script src="photo-stack.js" defer></script>', '')
   .replace('<script src="assets/motion.min.js" defer></script>', '')
   .replace('src="assets/ocean.jpg"', 'src="' + assets.ocean + '"')
-  .replace('</body>', () => '<script>' + tilt + '</script><script>' + motion + '</script><script>window.STUDIO_OFFLINE = true; const embeddedPhotos = ' + JSON.stringify(assets) + ';\n' + app + '\n' + photoStack + '\n' + offlineHome + '</script></body>');
+  .replace('</body>', () => '<script>' + tilt + '</script><script>' + motion + '</script><script>window.STUDIO_OFFLINE = true; const embeddedPhotos = ' + JSON.stringify(assets) + ';\n' + app + '\n' + photoStack + '\n' + offlineHome + '\n' + weather + '</script></body>');
 const output = resolve('../../outputs/Day-Miyoshi-工作室样稿.html');
 await writeFile(output, html);
 console.log(output);
