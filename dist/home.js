@@ -38,13 +38,13 @@ changeMusic.addEventListener('click', () => {
   musicScreen.classList.add('screen-enter');
   window.scrollTo({ top: 0, behavior: 'instant' });
   finishMotion(selected);
-  extract.focus({ preventScroll: true });
+  covers[selected].focus({ preventScroll: true });
 });
 
 window.enterStudio = async function () {
   if (!homeScreen.hidden || screenTransition) return;
   screenTransition = true;
-  const start = extract.getBoundingClientRect();
+  const start = covers[audioAlbum].getBoundingClientRect();
   cancelPick();
   cancelAnimationFrame(motionFrame);
   motionFrame = null;
