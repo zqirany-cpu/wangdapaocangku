@@ -73,9 +73,10 @@ window.enterStudio = async function () {
   screenTransition = false;
 };
 
-function toast(message) {
+function toast(message, state = 'success') {
   clearTimeout(toastTimer);
   statusToast.textContent = message;
+  statusToast.dataset.state = state;
   statusToast.hidden = false;
   toastTimer = setTimeout(() => { statusToast.hidden = true; }, 4000);
 }
@@ -159,10 +160,12 @@ function formSubmit(form, handler) {
     event.preventDefault();
     const button = form.querySelector('[type="submit"]');
     const errorNode = form.querySelector('.form-error') || dialogError;
-    errorNode.textContent = ''; button.disabled = true;
+    const originalLabel = button.textContent;
+    errorNode.textContent = ''; button.disabled = true; form.setAttribute('aria-busy', 'true');
+    button.textContent = '正在保存…';
     try { await handler(new FormData(form)); }
     catch (error) { errorNode.textContent = error.message; }
-    finally { button.disabled = false; }
+    finally { button.disabled = false; button.textContent = originalLabel; form.removeAttribute('aria-busy'); }
   });
 }
 function editNote(note = null) {
@@ -205,7 +208,7 @@ document.getElementById('avatar-file').addEventListener('change', async event =>
   const file = event.target.files[0]; if (!file) return;
   const button = document.getElementById('avatar-upload'); button.disabled = true;
   try { await uploadImage(file, 'avatar', ''); await refreshStudio(); toast('头像已更新'); }
-  catch (error) { toast(error.message); }
+  catch (error) { toast(error.message, 'error'); }
   finally { button.disabled = false; event.target.value = ''; }
 });
 const photoStacks = new Map();
@@ -310,4 +313,4 @@ if (window.STUDIO_OFFLINE === true) {
   renderStudio();
   document.getElementById('message-form').hidden = true;
   document.getElementById('messages').textContent = '这是离线外观预览，上传、编辑和留言请在网站中使用。';
-} else refreshStudio().catch(error => { toast(`主页内容未能载入：${error.message}`); });
+} else refreshStudio().catch(error => { toast(`主页内容未能载入：${error.message}`, 'error'); });

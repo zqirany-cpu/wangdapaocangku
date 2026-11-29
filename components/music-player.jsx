@@ -62,7 +62,7 @@ function MusicPlayer({ audio, getTrack, onSkip, onChoose }) {
       <ElasticSlider className="player-seek" value={position} maxValue={duration === null ? 1 : duration}
         onChange={seek} disabled={duration === null} ariaLabel="播放进度" formatValue={clock}
         leftIcon={null} rightIcon={null} valuePosition="none" thickness={5} activeThickness={7}
-        trackColor="#343239" rangeColor="#bcbac1" restOpacity={1} maxStretch={18} bounce={0.65} />
+        trackColor="#e5e7fa" rangeColor="#6366f1" restOpacity={1} maxStretch={18} bounce={0.65} />
       <div className="player-times" aria-hidden="true">
         <span>{clock(position)}</span>
         <span>{duration === null ? '--:--' : `−${clock(duration - position)}`}</span>
@@ -84,7 +84,7 @@ function MusicPlayer({ audio, getTrack, onSkip, onChoose }) {
           rightIcon={<HugeiconsIcon icon={VolumeHighIcon} size={19} />}
           onChange={changeVolume} bounce={0.65} ariaLabel="音量" valuePosition="none"
           thickness={5} activeThickness={7} maxStretch={16} restOpacity={1}
-          trackColor="#343239" rangeColor="#aaa7b1" iconColor="#84808b" />
+          trackColor="#e5e7fa" rangeColor="#8183e8" iconColor="#737a98" />
       </div>
     </div>
     {error !== null && <span className="player-error" role="alert">{error}</span>}

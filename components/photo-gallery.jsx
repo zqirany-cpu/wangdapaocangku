@@ -29,7 +29,7 @@ function PhotoGallery({ items, onOpen }) {
   }, []);
   const cards = items.map((item, index) => ({ ...item, icon: <HugeiconsIcon icon={icons[index % icons.length]} size={14} strokeWidth={1.8} /> }));
   return <div ref={stage} className="photo-gallery-stage" onFocusCapture={() => setFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
-      {entered && <CardSwap key={reduce ? 'reduced' : 'motion'} items={cards} delay={4000}
+      {entered && <CardSwap key={reduce ? 'reduced' : 'motion'} items={cards} delay={4000} theme="light" cardRadius={24}
         autoplay={!reduce && !dialogOpen && !focused}
         onChange={index => { front.current = index; }}
         onCardClick={index => { if (index === front.current) onOpen(items[index]); }} />}

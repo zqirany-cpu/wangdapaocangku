@@ -9,6 +9,7 @@ for (const name of await readdir('dist/assets')) {
 }
 const css = await readFile('dist/style.css', 'utf8');
 const homeCss = await readFile('dist/home.css', 'utf8');
+const softCss = await readFile('dist/soft-theme.css', 'utf8');
 const home = await readFile('dist/home.js', 'utf8');
 const photoStackCss = await readFile('dist/photo-stack.css', 'utf8');
 const photoStack = await readFile('dist/photo-stack.js', 'utf8');
@@ -22,6 +23,7 @@ const html = (await readFile('dist/index.html', 'utf8'))
   .replace('<link rel="stylesheet" href="style.css">', '<style>' + css + '</style>')
   .replace('<link rel="stylesheet" href="home.css">', '<style>' + homeCss + '</style>')
   .replace('<link rel="stylesheet" href="photo-stack.css">', '<style>' + photoStackCss + '</style>')
+  .replace('<link rel="stylesheet" href="soft-theme.css">', '<style>' + softCss + '</style>')
   .replace('<script src="assets/vanilla-tilt.min.js" defer></script>', '')
   .replace('<script src="app.js" defer></script>', '')
   .replace('<script src="home.js" defer></script>', '')
