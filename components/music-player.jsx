@@ -1,17 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowRight01Icon, MusicNote01Icon, NextIcon, PauseIcon, PlayIcon, PreviousIcon, VolumeHighIcon, VolumeLowIcon } from '@hugeicons/core-free-icons';
 import ElasticSlider from './ElasticSlider';
+import AnimatedList from './AnimatedList';
 import './music-player.css';
 
 function clock(seconds) {
   const whole = Math.max(0, Math.floor(seconds));
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
-function MusicPlayer({ audio, dock, getTrack, onSkip, onChoose }) {
+function MusicPlayer({ audio, dock, getTrack, getTracks, onSkip, onChoose }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+  const [listMounted, setListMounted] = useState(false);
+  const [tracks] = useState(getTracks);
+  useEffect(() => {
+    if (listOpen) return;
+    const timer = setTimeout(() => setListMounted(false), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160);
+    return () => clearTimeout(timer);
+  }, [listOpen]);
   useEffect(() => { dock.classList.toggle('is-collapsed', collapsed); }, [collapsed, dock]);
   const [track, setTrack] = useState(getTrack);
   const [paused, setPaused] = useState(audio.paused);
@@ -20,6 +29,7 @@ function MusicPlayer({ audio, dock, getTrack, onSkip, onChoose }) {
   const [volume, setVolume] = useState(audio.volume);
   const [muted, setMuted] = useState(audio.muted);
   const [error, setError] = useState(null);
+  const playlistItems = useMemo(() => tracks.map(item => ({ ...item, meta: item.id === track.index ? (paused ? '已暂停' : '播放中') : undefined })), [tracks, track.index, paused]);
   useEffect(() => {
     const sync = () => {
       setPaused(audio.paused); setPosition(audio.currentTime);
@@ -53,12 +63,12 @@ function MusicPlayer({ audio, dock, getTrack, onSkip, onChoose }) {
     setVolume(value / 100); setMuted(false);
   }
   return <>
-    <button className="player-edge-toggle" type="button" aria-label={collapsed ? '展开播放器' : '收起播放器'} aria-expanded={!collapsed} aria-controls="player-details" onClick={() => setCollapsed(!collapsed)}>
+    <button className="player-edge-toggle" type="button" aria-label={collapsed ? '展开播放器' : '收起播放器'} aria-expanded={!collapsed} aria-controls="player-details" onClick={() => { setCollapsed(!collapsed); setListOpen(false); }}>
       <HugeiconsIcon icon={collapsed ? MusicNote01Icon : ArrowRight01Icon} size={19} />
       <span className="player-edge-label">{collapsed ? '展开播放器' : '收起播放器'}</span>
     </button>
     <div className="studio-player" id="player-details" inert={collapsed} aria-hidden={collapsed}>
-    <button className="player-artwork" type="button" aria-label="重新选择音乐" title="重新选择音乐" onClick={onChoose}>
+    <button className="player-artwork" type="button" aria-label={listOpen ? '收起音乐列表' : '展开音乐列表'} title={listOpen ? '收起音乐列表' : '展开音乐列表'} aria-expanded={listOpen} aria-controls={listMounted ? 'player-playlist' : undefined} onClick={() => { setListMounted(true); setListOpen(!listOpen); }}>
       <img key={track.cover} src={track.cover} alt={`${track.title} 专辑封面`} />
     </button>
     <div className="player-content">
@@ -95,6 +105,15 @@ function MusicPlayer({ audio, dock, getTrack, onSkip, onChoose }) {
       </div>
     </div>
     {error !== null && <span className="player-error" role="alert">{error}</span>}
+    {listMounted && <div id="player-playlist" className={`player-playlist${listOpen ? '' : ' is-closing'}`} inert={!listOpen} aria-hidden={!listOpen} onKeyDown={event => {
+      if (event.key === 'Escape') { setListOpen(false); dock.querySelector('.player-artwork').focus(); }
+    }}>
+      <div className="player-playlist-heading"><span>我的音乐</span><small>示例歌单</small></div>
+      <AnimatedList items={playlistItems} onItemSelect={(_, index) => onChoose(index)}
+        animation="slide" theme="dark" radius={18} gap={6} stagger={0.04} fadeSize={16} showGradients={false}
+        initialSelectedIndex={track.index} selectedIndex={track.index} selectOnHover={false} width="100%"
+        maxHeight="min(280px, 38dvh)" ariaLabel="音乐列表，使用上下方向键选曲，回车播放" />
+    </div>}
   </div></>;
 }
 

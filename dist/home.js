@@ -15,7 +15,7 @@ document.body.append(playback);
 window.mountMusicPlayer(document.getElementById('music-controls'), music, {
   getTrack: () => {
     const index = audioAlbum === null ? selected : audioAlbum;
-    return { title: albums[index].title, artist: albums[index].audio.artist, cover: slots[index].querySelector('.cover-photo').src };
+    return { index, title: albums[index].title, artist: albums[index].audio.artist, cover: slots[index].querySelector('.cover-photo').src };
   },
   onSkip: direction => {
     const index = ((audioAlbum === null ? selected : audioAlbum) + direction + albums.length) % albums.length;
@@ -24,21 +24,13 @@ window.mountMusicPlayer(document.getElementById('music-controls'), music, {
     isExtracted = true;
     startAudio('confirmed');
   },
-  onChoose: () => changeMusic.click()
-});
-const changeMusic = document.createElement('button');
-changeMusic.className = 'change-music';
-changeMusic.textContent = '换首音乐';
-playback.append(changeMusic);
-changeMusic.addEventListener('click', () => {
-  if (screenTransition) return;
-  homeScreen.hidden = true;
-  musicScreen.hidden = false;
-  document.body.classList.remove('home-active');
-  musicScreen.classList.add('screen-enter');
-  window.scrollTo({ top: 0, behavior: 'instant' });
-  finishMotion(selected);
-  covers[selected].focus({ preventScroll: true });
+  getTracks: () => albums.map((album, index) => ({ id: index, title: album.title, description: album.audio.artist, image: slots[index].querySelector('.cover-photo').src })),
+  onChoose: index => {
+    selectAlbum(index);
+    updateSelection(index);
+    isExtracted = true;
+    startAudio('confirmed');
+  }
 });
 
 window.enterStudio = async function () {
@@ -208,12 +200,16 @@ async function deleteItem(table, id) {
 }
 document.getElementById('note-add').addEventListener('click', () => editNote());
 
+function platformIcon(link) {
+  if (link.icon_image === null) return window.studioIcon(link.icon);
+  const image = element('img', 'platform-icon'); image.src = `/media/${link.icon_image}`; image.alt = ''; return image;
+}
 function renderLinks() {
   const container = document.getElementById('social-links'); container.replaceChildren();
   if (studioData.links.length === 0) { container.append(element('p', 'social-empty', studioData.canEdit ? '添加你的平台主页，让喜欢的作品在这里相遇。' : '平台链接尚未设置')); return; }
   studioData.links.forEach(link => {
     const anchor = element('a', 'social-link'); anchor.href = link.url; anchor.target = '_blank'; anchor.rel = 'noopener noreferrer';
-    anchor.append(window.studioIcon(link.icon), element('span', '', link.name)); container.append(anchor);
+    anchor.append(platformIcon(link), element('span', '', link.name)); container.append(anchor);
   });
 }
 function manageLinks() {
@@ -223,22 +219,40 @@ function manageLinks() {
   studioData.links.forEach(link => {
     const row = element('div', 'link-manager-row'), words = element('div');
     words.append(element('strong', '', link.name), element('small', '', link.url));
-    row.append(window.studioIcon(link.icon), words, actionButton('编辑', () => editLink(link), 'text-button'), actionButton('删除', () => deleteItem('links', link.id), 'text-button danger')); list.append(row);
+    row.append(platformIcon(link), words, actionButton('编辑', () => editLink(link), 'text-button'), actionButton('删除', () => deleteItem('links', link.id), 'text-button danger')); list.append(row);
   });
   list.append(actionButton('添加平台链接', () => editLink(), 'solid-button')); dialogContent.append(list);
 }
 function editLink(link = null) {
   openDialog(link === null ? '添加平台链接' : '编辑平台链接', 'FIND ME ELSEWHERE');
   const form = element('form');
-  form.innerHTML = '<label>显示名称<input name="name" maxlength="40" required placeholder="例如：我的小红书"></label><label>主页网址<input name="url" maxlength="2048" required placeholder="https://… 或 mailto:…" inputmode="url"></label><fieldset class="icon-picker"><legend>选择图标</legend></fieldset><button class="solid-button" type="submit">保存链接</button>';
+  form.innerHTML = '<label>显示名称<input name="name" maxlength="40" required placeholder="例如：我的小红书"></label><label>主页网址<input name="url" maxlength="2048" required placeholder="https://… 或 mailto:…" inputmode="url"></label><div class="icon-upload-preview" aria-label="平台图标预览"></div><label>上传平台图标<input name="icon_file" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="upload-help">支持 PNG、JPG、WebP，最大 8 MB。建议使用透明背景的正方形图片。</p><button class="solid-button" type="submit">保存链接</button>';
   if (link !== null) { form.elements.name.value = link.name; form.elements.url.value = link.url; }
-  const picker = form.querySelector('fieldset');
-  window.studioIconChoices.forEach(([id, label]) => {
-    const choice = element('label', 'icon-choice'), input = element('input'); input.type = 'radio'; input.name = 'icon'; input.value = id; input.required = true; input.checked = id === (link === null ? 'link' : link.icon);
-    choice.append(input, window.studioIcon(id), element('span', '', label)); picker.append(choice);
+  const input = form.elements.icon_file, preview = form.querySelector('.icon-upload-preview');
+  input.required = link === null;
+  preview.append(link === null ? window.studioIcon('link') : platformIcon(link));
+  input.addEventListener('change', () => {
+    dialogError.textContent = ''; input.setCustomValidity('');
+    const file = input.files[0];
+    if (!file) { preview.replaceChildren(link === null ? window.studioIcon('link') : platformIcon(link)); return; }
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) {
+      input.setCustomValidity('请选择 8 MB 以内的 PNG、JPG 或 WebP 图片'); input.reportValidity(); return;
+    }
+    const reader = new FileReader();
+    reader.addEventListener('load', () => {
+      if (input.files[0] !== file) return;
+      const image = element('img'); image.src = reader.result; image.alt = '待上传的图标'; preview.replaceChildren(image);
+    });
+    reader.addEventListener('error', () => { dialogError.textContent = '图片读取失败，请重新选择'; });
+    reader.readAsDataURL(file);
   });
+  let iconImage = link === null ? null : link.icon_image;
+  let uploadedFile = null;
   formSubmit(form, async data => {
-    await requestStudio(link === null ? '/api/links' : `/api/links/${link.id}`, jsonOptions(link === null ? 'POST' : 'PUT', Object.fromEntries(data)));
+    const file = input.files[0];
+    if (file && file !== uploadedFile) { iconImage = (await uploadImage(file, 'icon', '')).id; uploadedFile = file; }
+    const payload = { name: data.get('name'), url: data.get('url'), icon: link === null ? 'link' : link.icon, icon_image: iconImage };
+    await requestStudio(link === null ? '/api/links' : `/api/links/${link.id}`, jsonOptions(link === null ? 'POST' : 'PUT', payload));
     await refreshStudio(); closeDialog(); toast('平台链接已保存');
   });
   dialogContent.append(form);

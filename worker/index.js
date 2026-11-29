@@ -82,13 +82,16 @@ async function api(request, env, path) {
     return json({ ok: true });
   }
   if (path === '/api/links' && request.method === 'POST' || /^\/api\/links\/[\w-]+$/.test(path) && request.method === 'PUT') {
-    const data = linkFields(await bodyJSON(request));
+    const body = await bodyJSON(request), data = linkFields(body);
     const id = request.method === 'POST' ? crypto.randomUUID() : path.split('/').pop();
-    if (request.method === 'POST') await env.DB.prepare('INSERT INTO links (id, name, url, icon, created_at) VALUES (?, ?, ?, ?, ?)').bind(id, data.name, data.url, data.icon, new Date().toISOString()).run();
-    else {
-      const result = await env.DB.prepare('UPDATE links SET name = ?, url = ?, icon = ? WHERE id = ?').bind(data.name, data.url, data.icon, id).run();
-      if (result.meta.changes === 0) throw new HttpError(404, '这个链接不存在');
+    const previous = request.method === 'POST' ? null : await env.DB.prepare('SELECT * FROM links WHERE id = ?').bind(id).first();
+    if (request.method === 'PUT' && previous === null) throw new HttpError(404, '这个链接不存在');
+    const iconImage = body.icon_image === undefined ? (previous === null ? null : previous.icon_image) : body.icon_image;
+    if (iconImage !== null) {
+      if (typeof iconImage !== 'string' || !/^[\w-]+$/.test(iconImage) || await env.DB.prepare("SELECT id FROM images WHERE id = ? AND kind = 'icon'").bind(iconImage).first() === null) throw new HttpError(400, '请先上传有效的平台图标');
     }
+    if (request.method === 'POST') await env.DB.prepare('INSERT INTO links (id, name, url, icon, icon_image, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, data.name, data.url, data.icon, iconImage, new Date().toISOString()).run();
+    else await env.DB.prepare('UPDATE links SET name = ?, url = ?, icon = ?, icon_image = ? WHERE id = ?').bind(data.name, data.url, data.icon, iconImage, id).run();
     return json({ id }, request.method === 'POST' ? 201 : 200);
   }
   if (path === '/api/messages' && request.method === 'POST') {
@@ -102,7 +105,7 @@ async function api(request, env, path) {
     if (Number(request.headers.get('content-length')) > 9 * 1024 * 1024) throw new HttpError(413, '图片不能超过 8 MB');
     const form = await request.formData(), file = form.get('file'), kind = form.get('kind');
     if (!(file instanceof File) || file.size === 0 || file.size > 8 * 1024 * 1024) throw new HttpError(400, '请选择 8 MB 以内的图片');
-    if (!['photo', 'avatar'].includes(kind)) throw new HttpError(400, '图片用途不正确');
+    if (!['photo', 'avatar', 'icon'].includes(kind)) throw new HttpError(400, '图片用途不正确');
     const albumId = form.get('album_id');
     if (albumId !== null) {
       if (kind !== 'photo' || typeof albumId !== 'string' || await env.DB.prepare('SELECT id FROM albums WHERE id = ?').bind(albumId).first() === null) throw new HttpError(400, '指定的相册不存在');

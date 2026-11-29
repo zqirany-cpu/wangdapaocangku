@@ -13,6 +13,7 @@ for (const file of (await readdir('drizzle')).filter(name => name.endsWith('.sql
     const bucket = await runtime.getR2Bucket('BUCKET');
     await bucket.put('legacy-photo', await readFile('dist/assets/ocean.jpg'), { httpMetadata: { contentType: 'image/jpeg' } });
   }
+  if (file.startsWith('0002_')) await db.prepare('INSERT INTO links (id, name, url, icon, created_at) VALUES (?, ?, ?, ?, ?)').bind('legacy-link', '旧平台', 'https://example.com/old', 'book', '2026-11-01T00:00:00.000Z').run();
 }
 async function send(path, { method = 'GET', data, body, owner = true, origin = 'https://studio.test' } = {}) {
   const headers = { origin };
@@ -72,6 +73,33 @@ test('platform links validate destinations and icons, persist edits and restrict
   assert.equal((await send(`/api/links/${id}`, { method: 'DELETE' })).status, 200);
   assert.equal((await (await send('/api/studio')).json()).links.some(item => item.id === id), false);
 });
+test('uploaded platform icons persist, preserve legacy links and survive name-only edits', async () => {
+  const legacy = (await (await send('/api/studio')).json()).links.find(item => item.id === 'legacy-link');
+  assert.equal(legacy.name, '旧平台'); assert.equal(legacy.icon, 'book'); assert.equal(legacy.icon_image, null);
+  const bytes = await readFile('dist/assets/ocean.jpg');
+  const upload = () => { const form = new FormData(); form.set('file', new File([bytes], 'icon.jpg', { type: 'image/jpeg' })); form.set('kind', 'icon'); return form; };
+  assert.equal((await send('/api/images', { method: 'POST', owner: false, body: upload() })).status, 403);
+  const response = await send('/api/images', { method: 'POST', body: upload() }); assert.equal(response.status, 201);
+  const icon = await response.json();
+  const data = { name: '我的图标', url: 'https://example.com/studio', icon: 'link', icon_image: icon.id };
+  const created = await send('/api/links', { method: 'POST', data }); assert.equal(created.status, 201); const { id } = await created.json();
+  assert.equal((await send(`/api/links/${id}`, { method: 'PUT', data: { name: '改名', url: data.url, icon: 'link' } })).status, 200);
+  const studio = await (await send('/api/studio', { owner: false })).json();
+  assert.equal(studio.links.find(item => item.id === id).icon_image, icon.id);
+  assert.equal(studio.photos.some(item => item.id === icon.id), false);
+  const media = await send(`/media/${icon.id}`); assert.equal(media.status, 200); assert.equal(media.headers.get('content-type'), 'image/jpeg');
+  assert.deepEqual(Buffer.from(await media.arrayBuffer()), bytes);
+  await send(`/api/images/${icon.id}`, { method: 'DELETE' });
+  assert.equal((await (await send('/api/studio')).json()).links.find(item => item.id === id).icon_image, null);
+});
+
+test('platform icon references reject missing images, gallery photos and invalid formats', async () => {
+  const data = { name: '图标校验', url: 'https://example.com', icon: 'link' };
+  for (const icon_image of ['missing-icon', 'legacy-photo', 123, '<script>']) assert.equal((await send('/api/links', { method: 'POST', data: { ...data, icon_image } })).status, 400);
+  const invalid = new FormData(); invalid.set('file', new File(['<svg></svg>'], 'icon.svg', { type: 'image/svg+xml' })); invalid.set('kind', 'icon');
+  assert.equal((await send('/api/images', { method: 'POST', body: invalid })).status, 400);
+});
+
 test('profile and notes persist in D1, update and deletion work', async () => {
   assert.equal((await send('/api/profile', { method: 'PUT', data: { name: 'Day Miyoshi', bio: '测试个人介绍' } })).status, 200);
   const created = await (await send('/api/notes', { method: 'POST', data: { title: '灵感', body: '新的记录', tone: 'blue' } })).json();

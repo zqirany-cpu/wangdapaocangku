@@ -24,6 +24,7 @@ export const links = sqliteTable('links', {
   name: text('name').notNull(),
   url: text('url').notNull(),
   icon: text('icon').notNull(),
+  icon_image: text('icon_image').references(() => images.id, { onDelete: 'set null' }),
   created_at: text('created_at').notNull()
 });
 export const photoAlbums = sqliteTable('albums', {

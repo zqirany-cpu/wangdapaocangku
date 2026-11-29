@@ -34,13 +34,10 @@
 .link-manager-row small { display: block; font-size: 12px; color: #9097ac; overflow-wrap: anywhere; }
 .link-manager-row .text-button { flex-shrink: 0; padding-inline: 8px; }
 .danger { color: #b5536b; }
-.icon-picker { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; border: 0; padding: 0; margin: 0; }
-.icon-picker legend { margin-bottom: 12px; font-size: 14px; font-weight: 500; color: #68718a; }
-#dialog-content .icon-choice { position: relative; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; min-height: 76px; padding: 12px 6px; border-radius: 16px; background: #f4f5fc; cursor: pointer; color: #858bad; font-size: 12px; }
-#dialog-content .icon-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; padding: 0; margin: 0; }
-.icon-choice svg { width: 24px; height: 24px; }
-#dialog-content .icon-choice:has(input:checked) { color: #6669c4; background: #eaeaff; outline: 2px solid #9b9deb; }
-#dialog-content .icon-choice:has(input:focus-visible) { outline: 3px solid #6366f1; outline-offset: 3px; }
+.platform-icon { display: block; width: 24px; height: 24px; object-fit: contain; flex-shrink: 0; animation: player-cover-in 180ms ease-out; }
+.icon-upload-preview { display: grid; place-items: center; width: 80px; height: 80px; margin-bottom: 16px; border: 1px solid #e3e5f5; border-radius: 18px; background: #f4f5fc; color: #858bad; }
+.icon-upload-preview img, .icon-upload-preview svg { display: block; width: 52px; height: 52px; object-fit: contain; }
+@media(prefers-reduced-motion:reduce) { .platform-icon { animation: none; } }
 .playback.is-docked { top: 24px; right: 0; width: 300px; padding: 14px 14px 14px 38px; border: 0; border-radius: 24px 0 0 24px; transform-origin: 0 0; transition: transform 260ms var(--ease); }
 .playback.is-docked #music-controls { zoom: 1; }
 .playback.is-docked.is-collapsed { transform: translateX(calc(100% - 32px)); }

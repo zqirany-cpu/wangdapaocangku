@@ -1,7 +1,6 @@
 import { BookOpen01Icon, Tv01Icon, MusicNote01Icon, InstagramIcon, YoutubeIcon, TiktokIcon, Mail01Icon, Link01Icon, FavouriteIcon, DragDropIcon } from '@hugeicons/core-free-icons';
 
 const icons = { link: Link01Icon, book: BookOpen01Icon, video: Tv01Icon, music: MusicNote01Icon, instagram: InstagramIcon, youtube: YoutubeIcon, tiktok: TiktokIcon, mail: Mail01Icon, heart: FavouriteIcon, drag: DragDropIcon };
-window.studioIconChoices = [['link', '链接'], ['book', '笔记'], ['video', '视频'], ['music', '音乐'], ['instagram', 'Instagram'], ['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['mail', '邮箱'], ['heart', '喜欢']];
 window.studioIcon = function (name) {
   if (!(name in icons)) throw new Error('未知的平台图标');
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
