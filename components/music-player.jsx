@@ -16,6 +16,13 @@ function MusicPlayer({ audio, dock, getTrack, getTracks, onSkip, onChoose }) {
   const [tracks] = useState(getTracks);
   const panelRef = useRef(null), surfaceRef = useRef(null), coverRef = useRef(null), slotRef = useRef(null), contentRef = useRef(null);
   const expandedRef = useRef(false), animationsRef = useRef([]), generationRef = useRef(0);
+  const dragRef = useRef(null), suppressClickRef = useRef(false), positionRef = useRef(null);
+  const placeDock = useCallback(() => {
+    if (positionRef.current === null) return;
+    dock.style.right = 'auto'; dock.style.bottom = 'auto';
+    dock.style.left = `${8 + positionRef.current.x * Math.max(0, document.documentElement.clientWidth - 68)}px`;
+    dock.style.top = `${8 + positionRef.current.y * Math.max(0, window.innerHeight - 68)}px`;
+  }, [dock]);
   const setExpanded = useCallback((expanded, instant = false) => {
     if (dock.hidden) return;
     const generation = ++generationRef.current;
@@ -24,8 +31,13 @@ function MusicPlayer({ audio, dock, getTrack, getTracks, onSkip, onChoose }) {
     expandedRef.current = expanded; setCollapsed(!expanded);
     dock.classList.toggle('is-collapsed', !expanded);
     const panel = panelRef.current, surface = surfaceRef.current, cover = coverRef.current, content = contentRef.current;
-    const anchor = dock.getBoundingClientRect(), bounds = panel.getBoundingClientRect(), slot = slotRef.current.getBoundingClientRect();
-    const closedSurface = `scale(${anchor.width / bounds.width},${anchor.height / bounds.height})`;
+    const anchor = dock.getBoundingClientRect();
+    const left = Math.max(8, Math.min(anchor.left, document.documentElement.clientWidth - panel.offsetWidth - 8));
+    const top = Math.max(8, Math.min(anchor.top, window.innerHeight - panel.offsetHeight - 8));
+    panel.style.right = 'auto'; panel.style.bottom = 'auto';
+    panel.style.left = `${left - anchor.left}px`; panel.style.top = `${top - anchor.top}px`;
+    const bounds = panel.getBoundingClientRect(), slot = slotRef.current.getBoundingClientRect();
+    const closedSurface = `translate(${anchor.left - bounds.left}px,${anchor.top - bounds.top}px) scale(${anchor.width / bounds.width},${anchor.height / bounds.height})`;
     const coverTarget = expanded ? `translate(${slot.left - anchor.left}px,${slot.top - anchor.top}px) scale(${slot.width / anchor.width})` : 'translate(0px,0px) scale(1)';
     const surfaceTarget = expanded ? 'scale(1,1)' : closedSurface;
     if (instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -44,6 +56,20 @@ function MusicPlayer({ audio, dock, getTrack, getTracks, onSkip, onChoose }) {
     ];
     shape.then(() => { if (generation === generationRef.current && !expandedRef.current) panel.style.visibility = 'hidden'; });
   }, [dock]);
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('day-miyoshi-player-position');
+      if (saved !== null) {
+        const point = JSON.parse(saved);
+        if (![point.x, point.y].every(value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1)) throw new Error('保存的位置格式不正确');
+        positionRef.current = point;
+      }
+    } catch (error) { console.warn('无法恢复播放器位置', error); }
+    placeDock();
+    const resize = () => { placeDock(); setExpanded(expandedRef.current, true); };
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, [placeDock, setExpanded]);
   useEffect(() => {
     const observer = new ResizeObserver(() => setExpanded(expandedRef.current, true));
     observer.observe(panelRef.current);
@@ -98,9 +124,45 @@ function MusicPlayer({ audio, dock, getTrack, getTracks, onSkip, onChoose }) {
     audio.volume = value / 100; audio.muted = false;
     setVolume(value / 100); setMuted(false);
   }
+  function beginDrag(event) {
+    suppressClickRef.current = false;
+    if (expandedRef.current || !event.isPrimary || event.button !== 0) return;
+    dock.getAnimations().forEach(animation => animation.finish());
+    setExpanded(false, true);
+    const bounds = dock.getBoundingClientRect();
+    dragRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, left: bounds.left, top: bounds.top, moved: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function moveDrag(event) {
+    const drag = dragRef.current;
+    if (drag === null || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    drag.moved = true; event.preventDefault(); dock.classList.add('is-dragging');
+    const left = Math.max(8, Math.min(document.documentElement.clientWidth - 60, drag.left + dx));
+    const top = Math.max(8, Math.min(window.innerHeight - 60, drag.top + dy));
+    dock.style.transform = `translate3d(${left - drag.left}px,${top - drag.top}px,0)`;
+  }
+  function finishDrag(event) {
+    const drag = dragRef.current;
+    if (drag === null || drag.id !== event.pointerId) return;
+    if (drag.moved) {
+      const bounds = dock.getBoundingClientRect();
+      const roomX = document.documentElement.clientWidth - 68, roomY = window.innerHeight - 68;
+      positionRef.current = { x: roomX > 0 ? Math.max(0, Math.min(1, (bounds.left - 8) / roomX)) : 0, y: roomY > 0 ? Math.max(0, Math.min(1, (bounds.top - 8) / roomY)) : 0 };
+      placeDock(); suppressClickRef.current = true;
+      try { window.localStorage.setItem('day-miyoshi-player-position', JSON.stringify(positionRef.current)); }
+      catch (error) { console.warn('无法保存播放器位置', error); }
+    }
+    dragRef.current = null; dock.style.transform = ''; dock.classList.remove('is-dragging');
+    event.currentTarget.releasePointerCapture(event.pointerId);
+  }
+  function cancelDrag() { dragRef.current = null; dock.style.transform = ''; dock.classList.remove('is-dragging'); }
   return <>
-    <button ref={coverRef} className="player-cover-toggle" type="button" aria-label={collapsed ? `展开播放器：${track.title}` : '收起播放器：专辑封面'} aria-expanded={!collapsed} aria-controls="player-details" onClick={() => setExpanded(!expandedRef.current)}>
-      <img key={track.cover} src={track.cover} alt={`${track.title} 专辑封面`} />
+    <button ref={coverRef} className="player-cover-toggle" type="button" aria-label={collapsed ? `展开播放器：${track.title}` : '收起播放器：专辑封面'} title={collapsed ? '点击展开，拖动摆放' : '点击收起播放器'} aria-expanded={!collapsed} aria-controls="player-details"
+      onPointerDown={beginDrag} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={cancelDrag} onLostPointerCapture={cancelDrag}
+      onClick={event => { if (suppressClickRef.current && event.detail !== 0) { suppressClickRef.current = false; return; } setExpanded(!expandedRef.current); }}>
+      <img key={track.cover} src={track.cover} alt={`${track.title} 专辑封面`} draggable={false} />
     </button>
     <div ref={panelRef} className="player-panel" id="player-details" inert={collapsed} aria-hidden={collapsed} onKeyDown={event => {
       if (event.key === 'Escape') { setExpanded(false); coverRef.current.focus(); }

@@ -209,7 +209,8 @@ function renderLinks() {
   if (studioData.links.length === 0) { container.append(element('p', 'social-empty', studioData.canEdit ? '添加你的平台主页，让喜欢的作品在这里相遇。' : '平台链接尚未设置')); return; }
   studioData.links.forEach(link => {
     const anchor = element('a', 'social-link'); anchor.href = link.url; anchor.target = '_blank'; anchor.rel = 'noopener noreferrer';
-    anchor.append(platformIcon(link), element('span', '', link.name)); container.append(anchor);
+    anchor.setAttribute('aria-label', link.name); anchor.title = link.name;
+    anchor.append(platformIcon(link)); container.append(anchor);
   });
 }
 function manageLinks() {

@@ -22,7 +22,7 @@
 
 个人介绍旁的“管理链接”可添加、编辑、删除平台名称、网址和预设开源图标，配置持久保存到 D1。未设置真实链接时展示空状态，不虚构平台主页。仅允许 http、https 和 mailto 地址，外链使用 noopener/noreferrer。
 
-播放器调整为可读的侧边面板：默认收起为 52px 专辑封面小方块，点击后用 Motion 平滑形变展开，点击外部或按 Esc 收起；收起时不暂停音乐，并将隐藏控件设为 inert。小方块随页面滚动保持悬浮；手机面板位于右下侧。主页不显示顶部导航。窄屏将音量单独换行。
+播放器调整为可读的侧边面板：默认收起为 52px 专辑封面小方块，点击后用 Motion 平滑形变展开，点击外部或按 Esc 收起；收起时不暂停音乐，并将隐藏控件设为 inert。小方块可用鼠标或触屏拖动，随页面滚动保持悬浮，位置保存在当前浏览器；展开面板自动避开屏幕边缘。拖动超过 6px 不会触发点击。主页不显示顶部导航。窄屏将音量单独换行。
 
 第二次点击专辑正式播放成功后，380ms 内通过 transform/opacity 从该专辑位置将同一个播放器移到右上角，淡出唱片墙并进入主页。音频元素始终留在同一 DOM 位置，切换、读便签、上传和留言不会重建音频。隐藏的唱片墙停止帧循环与倾斜。播放器和歌单作为整体展开，在主页内直接选曲。
 
@@ -61,6 +61,8 @@ JPG、PNG、WebP 上传上限每张 8 MB，并检查文件头。提交文本通�
 部署配置在 `.openai/hosting.json`，`build.mjs` 将现有静态资源嵌入 Worker 并输出 `dist/server/index.js`，同时复制托管配置与 schema-only 迁移。
 
 平台链接支持上传 PNG、JPG、WebP 自定义图标（每张 8 MB 内），图标保存到 R2、引用保存到 D1。既有链接及旧图标保留，编辑时可上传替换。歌单使用 [React Bits AnimatedList](https://github.com/DavidHDev/react-bits/tree/main/src/content/Components/AnimatedList)，MIT + Commons Clause，沿用本地许可证。浅紫灰列表采用 slide、18px 圆角、6px 间距、0.04 秒交错入场且无渐变遮罩；支持滚动、方向键和回车选曲，Esc 收起整个播放器，当前曲目标记播放状态。歌单关闭原组件外框，去掉列表标题，保留曲目卡片。沿用原来的示例音源，未接入第三方音乐平台。
+
+平台链接位于头像下方，参考 [Fuwari Profile](https://github.com/saicaca/fuwari/blob/main/src/components/widget/Profile.astro) 的居中换行图标格子，使用 44px 方形按钮、10px 圆角和 8px 间距，配合本站浅紫色主题。保留链接名称作为可访问标签及悬浮提示，原有上传图标和网址编辑入口保持可用。
 
 播放器平滑形变使用 [Motion](https://github.com/motiondivision/motion) 12.23.24，MIT，固定版本本地保存为 `dist/assets/motion.min.js`，许可见 `dist/assets/LICENSE-motion.txt`。形变仅使用 transform/opacity，320ms 完成，支持中断、尺寸变化及 reduced motion；同一个音频元素始终保留。主页顶部留白桌面 80px、手机 48px。
 
