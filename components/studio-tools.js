@@ -1,6 +1,6 @@
-import { BookOpen01Icon, Tv01Icon, MusicNote01Icon, InstagramIcon, YoutubeIcon, TiktokIcon, Mail01Icon, Link01Icon, FavouriteIcon, DragDropIcon } from '@hugeicons/core-free-icons';
+import { BookOpen01Icon, Tv01Icon, MusicNote01Icon, InstagramIcon, YoutubeIcon, TiktokIcon, Mail01Icon, Link01Icon, FavouriteIcon } from '@hugeicons/core-free-icons';
 
-const icons = { link: Link01Icon, book: BookOpen01Icon, video: Tv01Icon, music: MusicNote01Icon, instagram: InstagramIcon, youtube: YoutubeIcon, tiktok: TiktokIcon, mail: Mail01Icon, heart: FavouriteIcon, drag: DragDropIcon };
+const icons = { link: Link01Icon, book: BookOpen01Icon, video: Tv01Icon, music: MusicNote01Icon, instagram: InstagramIcon, youtube: YoutubeIcon, tiktok: TiktokIcon, mail: Mail01Icon, heart: FavouriteIcon };
 window.studioIcon = function (name) {
   if (!(name in icons)) throw new Error('未知的平台图标');
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -40,8 +40,8 @@ window.mountNoteBoard = function (grid, notes, editable, { onRead, onSave, onErr
     placements.push(place); place();
     if (!editable || note.id === null) return;
     const handle = document.createElement('button'); handle.type = 'button'; handle.className = 'note-drag-handle';
-    handle.setAttribute('aria-label', `移动便签：${note.title}`); handle.title = '拖动调整位置，也可使用方向键'; handle.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown');
-    handle.append(window.studioIcon('drag')); wrapper.append(handle);
+    handle.setAttribute('aria-label', `移动便签：${note.title}`); handle.title = '拖动胶带调整位置，也可使用方向键'; handle.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown');
+    handle.style.setProperty('--tilt', `${note.rotation}deg`); wrapper.append(handle);
     async function save() {
       handle.disabled = true;
       try { await onSave(note, position); saved = { ...position }; }
