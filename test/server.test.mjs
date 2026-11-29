@@ -40,6 +40,29 @@ test('weather city is owner-managed, persists globally and rejects invalid repla
   assert.deepEqual((await (await send('/api/studio')).json()).weatherCity, city);
 });
 
+test('announcements support owner CRUD, public reading and preserve the existing profile', async () => {
+  const before = await (await send('/api/studio')).json();
+  assert.deepEqual(before.announcements, []);
+  const content = { title: '工作室公告', body: '第一段\n第二段 <b>保留原文</b>' };
+  assert.equal((await send('/api/announcements', { method: 'POST', owner: false, data: content })).status, 403);
+  assert.equal((await send('/api/announcements', { method: 'POST', origin: 'https://other.test', data: content })).status, 403);
+  for (const data of [null, { ...content, title: ' ' }, { ...content, title: 'x'.repeat(101) }, { ...content, body: '' }]) assert.equal((await send('/api/announcements', { method: 'POST', data })).status, 400);
+  const created = await send('/api/announcements', { method: 'POST', data: content }); assert.equal(created.status, 201);
+  const { id } = await created.json();
+  let notices = (await (await send('/api/studio', { owner: false })).json()).announcements;
+  assert.equal(notices[0].body, content.body);
+  const createdAt = notices[0].created_at;
+  assert.equal((await send(`/api/announcements/${id}`, { method: 'PUT', owner: false, data: content })).status, 403);
+  assert.equal((await send(`/api/announcements/${id}`, { method: 'DELETE', owner: false })).status, 403);
+  assert.equal((await send('/api/announcements/missing', { method: 'PUT', data: content })).status, 404);
+  assert.equal((await send(`/api/announcements/${id}`, { method: 'PUT', data: { title: '更新后的标题', body: '更新后的正文' } })).status, 200);
+  notices = (await (await send('/api/studio')).json()).announcements;
+  assert.equal(notices[0].title, '更新后的标题'); assert.equal(notices[0].body, '更新后的正文'); assert.equal(notices[0].created_at, createdAt);
+  assert.equal((await send(`/api/announcements/${id}`, { method: 'DELETE' })).status, 200);
+  const after = await (await send('/api/studio')).json();
+  assert.deepEqual(after.announcements, []); assert.deepEqual(after.profile, before.profile);
+});
+
 test('note migration preserves content and adds optional layout with appearance defaults', async () => {
   const studio = await (await send('/api/studio')).json();
   const note = studio.notes.find(item => item.id === 'legacy-note');

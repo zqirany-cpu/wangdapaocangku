@@ -10,6 +10,12 @@ export const weatherSettings = sqliteTable('weather_settings', {
   id: integer('id').primaryKey(),
   city: text('city').notNull()
 });
+export const announcements = sqliteTable('announcements', {
+  id: text('id').primaryKey(),
+  title: text('title').notNull(),
+  body: text('body').notNull(),
+  created_at: text('created_at').notNull()
+});
 export const notes = sqliteTable('notes', {
   id: text('id').primaryKey(),
   title: text('title').notNull(),

@@ -66,6 +66,12 @@ JPG、PNG、WebP 上传上限每张 8 MB，并检查文件头。提交文本通�
 
 播放器平滑形变使用 [Motion](https://github.com/motiondivision/motion) 12.23.24，MIT，固定版本本地保存为 `dist/assets/motion.min.js`，许可见 `dist/assets/LICENSE-motion.txt`。形变仅使用 transform/opacity，320ms 完成，支持中断、尺寸变化及 reduced motion；同一个音频元素始终保留。主页顶部留白桌面 80px、手机 48px。
 
+## 头像与工作室公告
+
+头像下方依次显示名字和平台链接，名字仍读取原有个人资料；点击名字通过现有原生 dialog 查看个人介绍，编辑入口保留。原个人介绍区域改为公告标题列表，点击大标题打开正文，正文保留换行并以纯文本渲染。站主通过“发布公告”添加标题与正文，在阅读弹窗里编辑或删除；不预置公告内容。
+
+公告保存到 D1 的 `announcements` 表，`/api/studio` 向访客返回公告；新增、修改和删除沿用现有站主权限及同源校验。新表通过追加 Drizzle migration 创建，原有个人介绍、名字、头像和链接不迁移、不覆盖。布局检查覆盖头像、名字、链接的垂直顺序，320px 长标题换行和公告读写；接口测试覆盖访客只读、空内容与长度校验、修改删除和个人资料保留。
+
 ## 天气背景试用
 
 主页接入 [Weather Animations](https://github.com/g3sthousen/weather-animations) 1.1.1（MIT），使用 npm 发布版原始核心模块 `vendor/weather-animations/core.esm.js`，许可保存在 `dist/assets/LICENSE-weather-animations.txt`。天空底色位于页面后方，Canvas 日月、云和雨雪位于内容上方的透明层，不接收指针事件，避免被白色内容卡片遮住。桌面紧凑天气区位于个人介绍右侧，窄屏排在介绍下方，只展示地点短名称、温度、体感与湿度；点击地点名称开关背景。天气代码与昼夜状态来自 Open-Meteo，覆盖晴、多云、雨雪、雾和雷雨，背景使用轻量视觉模式。UI 过渡仅使用 transform/opacity，最长 320ms。

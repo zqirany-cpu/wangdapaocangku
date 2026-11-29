@@ -125,7 +125,8 @@ const sampleNotes = [
 let noteBoard = null;
 function renderStudio() {
   const { profile, canEdit } = studioData;
-  document.getElementById('profile-name').textContent = profile.name;
+  document.getElementById('profile-about').textContent = profile.name;
+  document.getElementById('profile-about').setAttribute('aria-label', `查看个人介绍：${profile.name}`);
   document.getElementById('profile-bio').textContent = profile.bio;
   const avatar = document.getElementById('avatar');
   avatar.replaceChildren();
@@ -145,8 +146,44 @@ function renderStudio() {
     },
     onError: error => toast(error.message, 'error')
   });
-  renderLinks(); renderPhotos(); renderMessages();
+  renderLinks(); renderAnnouncements(); renderPhotos(); renderMessages();
 }
+function renderAnnouncements() {
+  const list = document.getElementById('announcement-list');
+  list.replaceChildren();
+  if (studioData.announcements.length === 0) { list.append(element('p', 'announcement-empty', '暂时没有公告')); return; }
+  studioData.announcements.forEach(announcement => {
+    const article = element('article', 'announcement'), heading = element('h3');
+    heading.append(actionButton(announcement.title, () => showAnnouncement(announcement), 'announcement-title'));
+    article.append(heading); list.append(article);
+  });
+}
+function showAnnouncement(announcement) {
+  openDialog(announcement.title, '工作室公告');
+  dialogContent.append(element('p', 'note-body', announcement.body));
+  if (studioData.canEdit) {
+    const actions = element('div', 'dialog-actions');
+    actions.append(actionButton('编辑公告', () => editAnnouncement(announcement)), actionButton('删除公告', () => deleteItem('announcements', announcement.id), 'text-button danger'));
+    dialogContent.append(actions);
+  }
+}
+function editAnnouncement(announcement = null) {
+  openDialog(announcement === null ? '发布公告' : '编辑公告', '工作室公告');
+  const form = element('form');
+  form.innerHTML = '<label>公告标题<input name="title" maxlength="100" required></label><label>公告正文<textarea name="body" rows="8" maxlength="5000" required></textarea></label><button class="solid-button" type="submit">保存公告</button>';
+  if (announcement !== null) { form.elements.title.value = announcement.title; form.elements.body.value = announcement.body; }
+  formSubmit(form, async data => {
+    await requestStudio(announcement === null ? '/api/announcements' : `/api/announcements/${announcement.id}`, jsonOptions(announcement === null ? 'POST' : 'PUT', Object.fromEntries(data)));
+    await refreshStudio(); closeDialog(); toast('公告已保存');
+  });
+  dialogContent.append(form);
+}
+document.getElementById('announcement-add').addEventListener('click', () => editAnnouncement());
+document.getElementById('profile-about').addEventListener('click', () => {
+  openDialog(studioData.profile.name, '关于我');
+  dialogContent.append(element('p', 'profile-role', 'BJD 化妆师 · 个人工作室'), element('p', 'note-body', studioData.profile.bio));
+  if (studioData.canEdit) dialogContent.append(actionButton('编辑个人介绍', editProfile));
+});
 function showNote(note) {
   openDialog(note.title);
   dialogContent.append(element('p', 'note-body', note.body));
@@ -265,14 +302,15 @@ function editLink(link = null) {
   dialogContent.append(form);
 }
 document.getElementById('links-edit').addEventListener('click', manageLinks);
-document.getElementById('profile-edit').addEventListener('click', () => {
+function editProfile() {
   openDialog('关于我', 'A LITTLE ABOUT ME');
   const form = element('form');
   form.innerHTML = '<label>名字<input name="name" maxlength="60" required></label><label>个人介绍<textarea name="bio" rows="6" maxlength="2000" required></textarea></label><button class="solid-button" type="submit">保存介绍</button>';
   form.elements.name.value = studioData.profile.name; form.elements.bio.value = studioData.profile.bio;
   formSubmit(form, async data => { await requestStudio('/api/profile', jsonOptions('PUT', Object.fromEntries(data))); await refreshStudio(); closeDialog(); toast('个人介绍已保存'); });
   dialogContent.append(form);
-});
+}
+document.getElementById('profile-edit').addEventListener('click', editProfile);
 async function uploadImage(file, kind, caption, albumId = null) {
   if (file.size > 8 * 1024 * 1024) throw new Error('请选择 8 MB 以内的图片');
   const form = new FormData(); form.set('file', file); form.set('kind', kind); form.set('caption', caption);
@@ -385,7 +423,7 @@ formSubmit(document.getElementById('message-form'), async data => {
   document.getElementById('message-form').reset(); await refreshStudio(); toast('留言已留下，谢谢你');
 });
 if (window.STUDIO_OFFLINE === true) {
-  studioData = { profile: { name: document.getElementById('profile-name').textContent, bio: document.getElementById('profile-bio').innerText, avatar: null }, notes: [], photos: [], albums: [], messages: [], links: [], weatherCity: null, canEdit: false };
+  studioData = { profile: { name: document.getElementById('profile-name').textContent, bio: document.getElementById('profile-bio').textContent, avatar: null }, notes: [], photos: [], albums: [], messages: [], links: [], announcements: [], weatherCity: null, canEdit: false };
   renderStudio();
   document.getElementById('message-form').hidden = true;
   document.getElementById('messages').textContent = '这是离线外观预览，上传、编辑和留言请在网站中使用。';
