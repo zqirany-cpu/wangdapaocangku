@@ -63,3 +63,7 @@ JPG、PNG、WebP 上传上限每张 8 MB，并检查文件头。提交文本通�
 平台链接支持上传 PNG、JPG、WebP 自定义图标（每张 8 MB 内），图标保存到 R2、引用保存到 D1。既有链接及旧图标保留，编辑时可上传替换。歌单使用 [React Bits AnimatedList](https://github.com/DavidHDev/react-bits/tree/main/src/content/Components/AnimatedList)，MIT + Commons Clause，沿用本地许可证。浅紫灰列表采用 slide、18px 圆角、6px 间距、0.04 秒交错入场且无渐变遮罩；支持滚动、方向键和回车选曲，Esc 收起整个播放器，当前曲目标记播放状态。歌单关闭原组件外框，去掉列表标题，保留曲目卡片。沿用原来的示例音源，未接入第三方音乐平台。
 
 播放器平滑形变使用 [Motion](https://github.com/motiondivision/motion) 12.23.24，MIT，固定版本本地保存为 `dist/assets/motion.min.js`，许可见 `dist/assets/LICENSE-motion.txt`。形变仅使用 transform/opacity，320ms 完成，支持中断、尺寸变化及 reduced motion；同一个音频元素始终保留。主页顶部留白桌面 80px、手机 48px。
+
+## 开屏 DecryptedText
+
+选曲开屏的欢迎语、工作室名称和说明文字使用 [React Bits DecryptedText](https://github.com/DavidHDev/react-bits/tree/main/src/content/TextAnimations/DecryptedText)，保留原有文案、字号与配色。组件在进入视口时解密，鼠标经过时以 100px 范围局部扰动；50ms 一步、6 步完成，不循环。中文按字符分组以保留自然换行，字符占位保持宽度稳定，屏幕阅读器始终读取完整文案。沿用原组件的 reduced motion 支持，离开视口时暂停计时。组件使用 motion/react，已锁定依赖并打包到本地资源。

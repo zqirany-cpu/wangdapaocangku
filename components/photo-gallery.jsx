@@ -7,6 +7,7 @@ import CardSwap from './CardSwap';
 import './photo-gallery.css';
 import './music-player';
 import './studio-tools';
+import './welcome-text';
 
 const icons = [SunsetIcon, BeachIcon, BridgeIcon, CloudIcon];
 function PhotoGallery({ items, onOpen }) {
