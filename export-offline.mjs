@@ -37,7 +37,7 @@ const html = (await readFile('dist/index.html', 'utf8'))
   .replace('<script src="photo-stack.js" defer></script>', '')
   .replace('<script src="assets/motion.min.js" defer></script>', '')
   .replace('src="assets/ocean.jpg"', 'src="' + assets.ocean + '"')
-  .replace('</body>', () => '<script>' + tilt + '</script><script>' + motion + '</script><script>window.STUDIO_OFFLINE = true; const embeddedPhotos = ' + JSON.stringify(assets) + ';\n' + app + '\n' + photoStack + '\n' + offlineHome + '\n' + weather + '</script></body>');
+  .replace('</body>', () => '<script>' + tilt + '</script><script>' + motion + '</script><script>window.STUDIO_OFFLINE = true; const embeddedPhotos = ' + JSON.stringify(assets) + ';\n' + app + '\n' + photoStack + '\n' + weather + '\n' + offlineHome + '</script></body>');
 const output = resolve('../../outputs/Day-Miyoshi-工作室样稿.html');
 await writeFile(output, html);
 console.log(output);

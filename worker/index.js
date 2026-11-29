@@ -37,15 +37,16 @@ function linkFields(data) {
   return { name, url: parsed.href, icon };
 }
 async function studio(request, env) {
-  const [profile, notes, photos, messages, albums, links] = await Promise.all([
+  const [profile, notes, photos, messages, albums, links, weather] = await Promise.all([
     env.DB.prepare('SELECT name, bio, avatar FROM profile WHERE id = 1').first(),
     env.DB.prepare('SELECT * FROM notes ORDER BY created_at DESC').all(),
     env.DB.prepare("SELECT * FROM images WHERE kind = 'photo' ORDER BY created_at DESC").all(),
     env.DB.prepare('SELECT * FROM messages ORDER BY created_at DESC LIMIT 100').all(),
     env.DB.prepare('SELECT * FROM albums ORDER BY created_at DESC').all(),
-    env.DB.prepare('SELECT * FROM links ORDER BY created_at ASC, id ASC').all()
+    env.DB.prepare('SELECT * FROM links ORDER BY created_at ASC, id ASC').all(),
+    env.DB.prepare('SELECT city FROM weather_settings WHERE id = 1').first()
   ]);
-  return json({ profile: profile === null ? initialProfile : profile, notes: notes.results, photos: photos.results, messages: messages.results, albums: albums.results, links: links.results, canEdit: canEdit(request, env) });
+  return json({ profile: profile === null ? initialProfile : profile, notes: notes.results, photos: photos.results, messages: messages.results, albums: albums.results, links: links.results, weatherCity: weather === null ? null : JSON.parse(weather.city), canEdit: canEdit(request, env) });
 }
 async function api(request, env, path) {
   if (request.method === 'GET' && path === '/api/studio') return studio(request, env);
@@ -55,6 +56,15 @@ async function api(request, env, path) {
   if (origin !== new URL(request.url).origin) throw new HttpError(403, '请从本站提交');
   if (path !== '/api/messages' || request.method !== 'POST') {
     if (!canEdit(request, env)) throw new HttpError(403, '只有站主可以管理内容');
+  }
+  if (path === '/api/weather-settings' && request.method === 'PUT') {
+    const data = await bodyJSON(request);
+    if (data === null || typeof data !== 'object' || Array.isArray(data)) throw new HttpError(400, '城市设置格式不正确');
+    const city = { name: textField(data, 'name', 100), latitude: data.latitude, longitude: data.longitude };
+    if (typeof city.latitude !== 'number' || !Number.isFinite(city.latitude) || Math.abs(city.latitude) > 90 || typeof city.longitude !== 'number' || !Number.isFinite(city.longitude) || Math.abs(city.longitude) > 180) throw new HttpError(400, '请选择有效的城市坐标');
+    for (const key of ['admin1', 'country']) if (data[key] !== undefined) city[key] = textField(data, key, 100);
+    await env.DB.prepare('INSERT INTO weather_settings (id, city) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET city=excluded.city').bind(JSON.stringify(city)).run();
+    return json({ city });
   }
   if (path === '/api/profile' && request.method === 'PUT') {
     const data = await bodyJSON(request);

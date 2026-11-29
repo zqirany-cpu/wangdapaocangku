@@ -6,6 +6,10 @@ export const profile = sqliteTable('profile', {
   bio: text('bio').notNull(),
   avatar: text('avatar')
 });
+export const weatherSettings = sqliteTable('weather_settings', {
+  id: integer('id').primaryKey(),
+  city: text('city').notNull()
+});
 export const notes = sqliteTable('notes', {
   id: text('id').primaryKey(),
   title: text('title').notNull(),

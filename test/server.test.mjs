@@ -29,6 +29,17 @@ test('owner identity and forbidden management writes', async () => {
   assert.equal((await send('/api/notes', { method: 'POST', origin: 'https://other.test', data: {} })).status, 403);
 });
 
+test('weather city is owner-managed, persists globally and rejects invalid replacement', async () => {
+  assert.equal((await (await send('/api/studio')).json()).weatherCity, null);
+  const city = { name: '佛山', latitude: 28.3, longitude: 98.6, admin1: '云南', country: '中国' };
+  assert.equal((await send('/api/weather-settings', { method: 'PUT', owner: false, data: city })).status, 403);
+  assert.equal((await send('/api/weather-settings', { method: 'PUT', origin: 'https://other.test', data: city })).status, 403);
+  assert.equal((await send('/api/weather-settings', { method: 'PUT', data: city })).status, 200);
+  assert.deepEqual((await (await send('/api/studio', { owner: false })).json()).weatherCity, city);
+  for (const data of [null, { ...city, latitude: null }, { ...city, longitude: 181 }, { ...city, name: '' }]) assert.equal((await send('/api/weather-settings', { method: 'PUT', data })).status, 400);
+  assert.deepEqual((await (await send('/api/studio')).json()).weatherCity, city);
+});
+
 test('note migration preserves content and adds optional layout with appearance defaults', async () => {
   const studio = await (await send('/api/studio')).json();
   const note = studio.notes.find(item => item.id === 'legacy-note');

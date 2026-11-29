@@ -16,11 +16,12 @@
   <script src="app.js" defer></script>
   <script src="assets/motion.min.js" defer></script>
   <script src="photo-stack.js" defer></script>
-  <script src="home.js" defer></script>
   <script src="weather.js" defer></script>
+  <script src="home.js" defer></script>
 </head>
 <body>
   <div id="weather-background" aria-hidden="true"><div id="weather-scene"></div></div>
+  <div id="weather-effects" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
   <div id="music-screen">
   <main>
@@ -81,16 +82,11 @@
   <div id="studio-home" hidden>
     <main class="home-main" id="home">
       <section class="profile-section" aria-labelledby="profile-name">
-        <div class="profile-avatar-column"><div class="avatar-wrap"><div class="avatar" id="avatar"><span>DM</span></div></div><div class="social-links" id="social-links" role="group" aria-label="个人平台链接"></div><div class="profile-avatar-actions"><button class="text-button owner-only" id="avatar-upload" hidden>更换头像</button><button class="text-button owner-only" id="links-edit" hidden>管理链接</button></div></div>
+        <div class="profile-avatar-column"><div class="avatar-wrap"><div class="avatar" id="avatar"><span>DM</span></div></div><div class="social-links" id="social-links" role="group" aria-label="个人平台链接"></div><div class="profile-avatar-actions"><button class="text-button owner-only" id="avatar-upload" hidden>更换头像</button><button class="text-button owner-only" id="links-edit" hidden>管理链接</button><button id="weather-settings" class="text-button owner-only" type="button" hidden>天气设置</button></div></div>
         <div class="profile-copy"><p class="section-kicker">A LITTLE WORLD OF MY OWN</p><h1 id="profile-name">Day Miyoshi</h1><p class="profile-role">BJD 化妆师 · 个人工作室</p><p id="profile-bio">我是 Day Miyoshi，一名 BJD 化妆师。<br>这里会慢慢收集我的作品、日常，以及一些想留下来的小事。</p><button class="text-button owner-only" id="profile-edit" hidden>编辑个人介绍</button></div>
-        <aside class="weather-card" aria-labelledby="weather-title">
-          <div class="weather-heading"><h2 id="weather-title">此刻的天气</h2><button id="weather-toggle" class="text-button" type="button" aria-pressed="true" hidden>关闭背景</button></div>
-          <p id="weather-place">选一座城市，让天气走进工作室</p>
-          <div id="weather-reading" hidden><div class="weather-temperature"><strong id="weather-temperature"></strong><span id="weather-condition"></span></div><p id="weather-details"></p><p id="weather-updated"></p></div>
-          <form id="weather-search" role="search" aria-label="选择天气城市"><label class="sr-only" for="weather-city">城市或区县</label><input id="weather-city" type="search" maxlength="80" placeholder="搜索城市或区县" required autocomplete="off" aria-controls="weather-results"><button class="weather-search-button" type="submit">查找</button></form>
-          <div id="weather-results" aria-label="匹配的城市" hidden></div>
-          <p id="weather-status" role="status" aria-live="polite">选择的城市仅保存在当前浏览器</p>
-          <p class="weather-credit"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">天气数据 Open-Meteo</a><span> · </span><a href="https://github.com/g3sthousen/weather-animations" target="_blank" rel="noopener noreferrer">Weather Animations</a></p>
+        <aside class="weather-card" aria-label="天气">
+          <div class="weather-summary"><button id="weather-toggle" type="button" aria-pressed="true" disabled><span id="weather-place">未设置</span></button><strong id="weather-temperature" hidden></strong></div>
+          <p id="weather-details" hidden></p><p id="weather-error" role="status" hidden></p>
         </aside>
       </section>
 
@@ -109,9 +105,10 @@
         <div class="guestbook-content"><form id="message-form"><label for="guest-name">怎么称呼你</label><input id="guest-name" name="name" maxlength="40" placeholder="你的名字" required autocomplete="nickname"><label for="guest-message">留下一点声音</label><textarea id="guest-message" name="body" rows="3" maxlength="1000" placeholder="很高兴在这里遇见你…" required></textarea><div class="form-bottom"><p>留言会展示在这里</p><button class="solid-button" type="submit">留下留言</button></div><p class="form-error" role="alert"></p></form><div id="messages" class="messages" aria-live="polite"></div></div>
       </section>
     </main>
-    <footer class="home-footer"><span>Day Miyoshi</span><p>谢谢你的停留，愿你今天也有好心情。</p><a href="#home">回到顶部</a></footer>
+    <footer class="home-footer"><span>Day Miyoshi</span><p>谢谢你的停留，愿你今天也有好心情。</p><p class="weather-credit"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">天气数据 Open-Meteo</a> · <a href="https://github.com/g3sthousen/weather-animations" target="_blank" rel="noopener noreferrer">Weather Animations</a></p><a href="#home">回到顶部</a></footer>
   </div>
 
+  <div id="weather-settings-content" hidden><p id="weather-settings-place">尚未设置城市</p><p id="weather-updated"></p><form id="weather-search" role="search" aria-label="选择天气城市"><label class="sr-only" for="weather-city">城市或区县</label><input id="weather-city" type="search" maxlength="80" placeholder="搜索城市或区县" required autocomplete="off" aria-controls="weather-results"><button class="weather-search-button" type="submit">查找</button></form><div id="weather-results" aria-label="匹配的城市" hidden></div><p id="weather-status" role="status" aria-live="polite">选择结果后会保存为网站的天气城市</p></div>
   <dialog id="studio-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><p class="section-kicker" id="dialog-kicker">STUDIO NOTE</p><button class="icon-button" id="dialog-close" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><h2 id="dialog-title"></h2><div id="dialog-content"></div><p class="form-error" id="dialog-error" role="alert"></p></dialog>
   <p id="studio-status" class="studio-status" role="status" hidden></p>
   <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp" hidden>

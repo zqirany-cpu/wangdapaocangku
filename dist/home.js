@@ -108,6 +108,11 @@ function closeDialog() {
   studioDialog.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(10px)' }], { duration: 150, easing: 'ease-out' }).finished.then(() => studioDialog.close());
 }
 document.getElementById('dialog-close').addEventListener('click', closeDialog);
+document.getElementById('weather-settings').addEventListener('click', () => {
+  if (!studioData.canEdit) return;
+  openDialog('天气设置');
+  window.studioWeather.openSettings(dialogContent);
+});
 studioDialog.addEventListener('cancel', event => { event.preventDefault(); closeDialog(); });
 studioDialog.addEventListener('close', () => { if (dialogOpener instanceof HTMLElement) dialogOpener.focus({ preventScroll: true }); });
 studioDialog.addEventListener('click', event => { if (event.target === studioDialog) { const r = studioDialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeDialog(); } });
@@ -128,6 +133,7 @@ function renderStudio() {
     const image = element('img'); image.src = `/media/${profile.avatar}`; image.alt = `${profile.name} 的头像`; avatar.append(image);
   } else avatar.append(element('span', '', 'DM'));
   document.querySelectorAll('.owner-only').forEach(node => { node.hidden = !canEdit; });
+  window.studioWeather.configure(studioData.weatherCity, canEdit);
   const notesGrid = document.getElementById('notes-grid');
   const notes = studioData.notes.length === 0 ? sampleNotes : studioData.notes;
   if (noteBoard !== null) noteBoard.destroy();
@@ -379,7 +385,7 @@ formSubmit(document.getElementById('message-form'), async data => {
   document.getElementById('message-form').reset(); await refreshStudio(); toast('留言已留下，谢谢你');
 });
 if (window.STUDIO_OFFLINE === true) {
-  studioData = { profile: { name: document.getElementById('profile-name').textContent, bio: document.getElementById('profile-bio').innerText, avatar: null }, notes: [], photos: [], albums: [], messages: [], links: [], canEdit: false };
+  studioData = { profile: { name: document.getElementById('profile-name').textContent, bio: document.getElementById('profile-bio').innerText, avatar: null }, notes: [], photos: [], albums: [], messages: [], links: [], weatherCity: null, canEdit: false };
   renderStudio();
   document.getElementById('message-form').hidden = true;
   document.getElementById('messages').textContent = '这是离线外观预览，上传、编辑和留言请在网站中使用。';

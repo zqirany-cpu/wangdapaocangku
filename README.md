@@ -68,11 +68,11 @@ JPG、PNG、WebP 上传上限每张 8 MB，并检查文件头。提交文本通�
 
 ## 天气背景试用
 
-主页接入 [Weather Animations](https://github.com/g3sthousen/weather-animations) 1.1.1（MIT），使用 npm 发布版原始核心模块 `vendor/weather-animations/core.esm.js`，许可保存在 `dist/assets/LICENSE-weather-animations.txt`。Canvas 背景不接收指针事件，内容卡片保留白底；桌面天气卡位于个人介绍右侧，窄屏排在介绍下方。天气代码与昼夜状态来自 Open-Meteo，覆盖晴、多云、雨雪、雾和雷雨，背景使用轻量视觉模式。UI 过渡仅使用 transform/opacity，最长 320ms。
+主页接入 [Weather Animations](https://github.com/g3sthousen/weather-animations) 1.1.1（MIT），使用 npm 发布版原始核心模块 `vendor/weather-animations/core.esm.js`，许可保存在 `dist/assets/LICENSE-weather-animations.txt`。天空底色位于页面后方，Canvas 日月、云和雨雪位于内容上方的透明层，不接收指针事件，避免被白色内容卡片遮住。桌面紧凑天气区位于个人介绍右侧，窄屏排在介绍下方，只展示地点短名称、温度、体感与湿度；点击地点名称开关背景。天气代码与昼夜状态来自 Open-Meteo，覆盖晴、多云、雨雪、雾和雷雨，背景使用轻量视觉模式。UI 过渡仅使用 transform/opacity，最长 320ms。
 
-输入城市或区县名称后选择匹配结果，不使用 GPS；城市与背景开关仅保存在当前浏览器，首次访问没有默认地点。天气成功读取后每 15 分钟刷新，展示数据的当地时间；请求失败显示错误或标明上次数据，不虚构天气。主页隐藏、标签页不可见或用户关闭背景时停止绘制；手动模式限制 30fps，减少动态效果时绘制静态画面。该发布版早于上游 main 的 reduced-motion 支持，因此由本站控制静态模式。离线导出已包含背景组件，但城市查询和天气数据仍需要网络。
+站主通过头像下方的“天气设置”弹窗搜索城市或区县并选择完整地区，不使用 GPS；`PUT /api/weather-settings` 使用现有站主权限与同源校验，地点保存到 D1 的 `weather_settings` 表，访客读取相同地点。访客没有搜索与编辑入口，背景开关仍仅保存在当前浏览器。旧浏览器地点只供站主预览，需在设置中选择一次写入网站，防止自动改变公开地点。天气成功读取后每 15 分钟刷新，更新时间只出现在设置里；请求失败显示错误或标明上次数据，不虚构天气。主页隐藏、标签页不可见或用户关闭背景时停止绘制；手动模式限制 30fps，减少动态效果时绘制静态画面。该发布版早于上游 main 的 reduced-motion 支持，因此由本站控制静态模式。离线导出不提供后台设置与天气地点。
 
-Open-Meteo 免费接口用于当前原型评估，数据采用 CC BY 4.0 并在卡片注明来源；正式用于商业工作室时需按 [Open-Meteo 定价与许可](https://open-meteo.com/en/pricing) 配置商业服务。浏览器验证已覆盖真实中文城市查询、切换昼夜城市、无匹配提示、320px 和 1440px 布局、关闭背景、城市恢复与原有播放器/便签操作。数据映射测试：`node --test test/weather.test.mjs`。
+Open-Meteo 免费接口用于当前原型评估，数据采用 CC BY 4.0 并在页脚注明来源；正式用于商业工作室时需按 [Open-Meteo 定价与许可](https://open-meteo.com/en/pricing) 配置商业服务。浏览器验证覆盖真实中文城市查询、320px 与 794px 布局、点击城市开关、刷新恢复、设置弹窗与便签弹窗交替使用。数据映射、后台地点持久化与权限测试：`node --test test/weather.test.mjs test/server.test.mjs`。
 
 ## 开屏 DecryptedText
 
