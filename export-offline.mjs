@@ -16,6 +16,7 @@ const photoStackCss = await readFile('dist/photo-stack.css', 'utf8');
 const photoStack = await readFile('dist/photo-stack.js', 'utf8');
 const offlineHome = home.replace('        stack = createPhotoStack(', '        items.forEach(item => { item.image = embeddedPhotos[item.image.slice(7, -4)]; });\n        stack = createPhotoStack(');
 const tilt = await readFile('dist/assets/vanilla-tilt.min.js', 'utf8');
+const motion = await readFile('dist/assets/motion.min.js', 'utf8');
 const audioData = 'data:audio/mpeg;base64,' + (await readFile('dist/assets/gymnopedie-1.mp3')).toString('base64');
 const app = (await readFile('dist/app.js', 'utf8'))
   .replace('photo.src = `assets/${data.photo}.jpg`;', 'photo.src = embeddedPhotos[data.photo];')
@@ -30,8 +31,9 @@ const html = (await readFile('dist/index.html', 'utf8'))
   .replace('<script src="app.js" defer></script>', '')
   .replace('<script src="home.js" defer></script>', '')
   .replace('<script src="photo-stack.js" defer></script>', '')
+  .replace('<script src="assets/motion.min.js" defer></script>', '')
   .replace('src="assets/ocean.jpg"', 'src="' + assets.ocean + '"')
-  .replace('</body>', () => '<script>' + tilt + '</script><script>window.STUDIO_OFFLINE = true; const embeddedPhotos = ' + JSON.stringify(assets) + ';\n' + app + '\n' + photoStack + '\n' + offlineHome + '</script></body>');
+  .replace('</body>', () => '<script>' + tilt + '</script><script>' + motion + '</script><script>window.STUDIO_OFFLINE = true; const embeddedPhotos = ' + JSON.stringify(assets) + ';\n' + app + '\n' + photoStack + '\n' + offlineHome + '</script></body>');
 const output = resolve('../../outputs/Day-Miyoshi-工作室样稿.html');
 await writeFile(output, html);
 console.log(output);

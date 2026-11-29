@@ -22,7 +22,7 @@
 
 个人介绍旁的“管理链接”可添加、编辑、删除平台名称、网址和预设开源图标，配置持久保存到 D1。未设置真实链接时展示空状态，不虚构平台主页。仅允许 http、https 和 mailto 地址，外链使用 noopener/noreferrer。
 
-播放器调整为可读的侧边面板：点击边侧把手收起，再点击展开，悬停提供提示；收起时不暂停音乐，并将隐藏控件设为 inert。桌面把手 32px，手机 44px；手机面板位于右下侧。主页不显示顶部导航。窄屏将音量单独换行。
+播放器调整为可读的侧边面板：默认收起为 52px 专辑封面小方块，点击后用 Motion 平滑形变展开，点击外部或按 Esc 收起；收起时不暂停音乐，并将隐藏控件设为 inert。小方块随页面滚动保持悬浮；手机面板位于右下侧。主页不显示顶部导航。窄屏将音量单独换行。
 
 第二次点击专辑正式播放成功后，380ms 内通过 transform/opacity 从该专辑位置将同一个播放器移到右上角，淡出唱片墙并进入主页。音频元素始终留在同一 DOM 位置，切换、读便签、上传和留言不会重建音频。隐藏的唱片墙停止帧循环与倾斜。播放器和歌单作为整体展开，在主页内直接选曲。
 
@@ -44,7 +44,7 @@ JPG、PNG、WebP 上传上限每张 8 MB，并检查文件头。提交文本通�
 
 ## ElasticSlider 音乐播放器
 
-`components/ElasticSlider.jsx`、CSS 使用用户提供的 React Bits 完整组件；进度填充与轨道增粗使用 transform 渲染，并尊重 reduced motion。播放器采用与全站配套的白色柔光横向卡片，左侧专辑封面，右侧标题、艺术家、靛蓝进度条、已播放与剩余时间，底部为上一首、播放暂停、下一首及双图标音量条。音量初始 50，两个滑条 `bounce=0.65`，支持拖动和键盘。点击侧边窗口一次展开播放器及浅紫灰 AnimatedList 歌单，点击网页其他位置整体收起；切歌同步所选专辑封面与标题，当前专辑仍共用原有示例音频。始终保留一个音频元素和右上角形变过渡，手机使用紧凑布局并保留至少 44px 的控制区。
+`components/ElasticSlider.jsx`、CSS 使用用户提供的 React Bits 完整组件；进度填充与轨道增粗使用 transform 渲染，并尊重 reduced motion。播放器采用与全站配套的白色柔光横向卡片，左侧专辑封面，右侧标题、艺术家、靛蓝进度条、已播放与剩余时间，底部为上一首、播放暂停、下一首及双图标音量条。音量初始 50，两个滑条 `bounce=0.65`，支持拖动和键盘。点击悬浮封面一次展开播放器及浅紫灰 AnimatedList 歌单，点击网页其他位置整体收起；切歌同步所选专辑封面与标题，当前专辑仍共用原有示例音频。始终保留一个音频元素和右上角形变过渡，手机使用紧凑布局并保留至少 44px 的控制区。
 
 ## 开源来源与图片
 
@@ -61,3 +61,5 @@ JPG、PNG、WebP 上传上限每张 8 MB，并检查文件头。提交文本通�
 部署配置在 `.openai/hosting.json`，`build.mjs` 将现有静态资源嵌入 Worker 并输出 `dist/server/index.js`，同时复制托管配置与 schema-only 迁移。
 
 平台链接支持上传 PNG、JPG、WebP 自定义图标（每张 8 MB 内），图标保存到 R2、引用保存到 D1。既有链接及旧图标保留，编辑时可上传替换。歌单使用 [React Bits AnimatedList](https://github.com/DavidHDev/react-bits/tree/main/src/content/Components/AnimatedList)，MIT + Commons Clause，沿用本地许可证。浅紫灰列表采用 slide、18px 圆角、6px 间距、0.04 秒交错入场且无渐变遮罩；支持滚动、方向键和回车选曲，Esc 收起整个播放器，当前曲目标记播放状态。歌单关闭原组件外框，去掉列表标题，保留曲目卡片。沿用原来的示例音源，未接入第三方音乐平台。
+
+播放器平滑形变使用 [Motion](https://github.com/motiondivision/motion) 12.23.24，MIT，固定版本本地保存为 `dist/assets/motion.min.js`，许可见 `dist/assets/LICENSE-motion.txt`。形变仅使用 transform/opacity，320ms 完成，支持中断、尺寸变化及 reduced motion；同一个音频元素始终保留。主页顶部留白桌面 80px、手机 48px。

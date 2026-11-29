@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowRight01Icon, MusicNote01Icon, NextIcon, PauseIcon, PlayIcon, PreviousIcon, VolumeHighIcon, VolumeLowIcon } from '@hugeicons/core-free-icons';
+import { Cancel01Icon, NextIcon, PauseIcon, PlayIcon, PreviousIcon, VolumeHighIcon, VolumeLowIcon } from '@hugeicons/core-free-icons';
 import ElasticSlider from './ElasticSlider';
 import AnimatedList from './AnimatedList';
 import './music-player.css';
@@ -12,16 +12,51 @@ function clock(seconds) {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
 function MusicPlayer({ audio, dock, getTrack, getTracks, onSkip, onChoose }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
   const [tracks] = useState(getTracks);
+  const panelRef = useRef(null), surfaceRef = useRef(null), coverRef = useRef(null), slotRef = useRef(null), contentRef = useRef(null);
+  const expandedRef = useRef(false), animationsRef = useRef([]), generationRef = useRef(0);
+  const setExpanded = useCallback((expanded, instant = false) => {
+    if (dock.hidden) return;
+    const generation = ++generationRef.current;
+    animationsRef.current.forEach(animation => animation.stop());
+    animationsRef.current = [];
+    expandedRef.current = expanded; setCollapsed(!expanded);
+    dock.classList.toggle('is-collapsed', !expanded);
+    const panel = panelRef.current, surface = surfaceRef.current, cover = coverRef.current, content = contentRef.current;
+    const anchor = dock.getBoundingClientRect(), bounds = panel.getBoundingClientRect(), slot = slotRef.current.getBoundingClientRect();
+    const closedSurface = `scale(${anchor.width / bounds.width},${anchor.height / bounds.height})`;
+    const coverTarget = expanded ? `translate(${slot.left - anchor.left}px,${slot.top - anchor.top}px) scale(${slot.width / anchor.width})` : 'translate(0px,0px) scale(1)';
+    const surfaceTarget = expanded ? 'scale(1,1)' : closedSurface;
+    if (instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      surface.style.transform = surfaceTarget; surface.style.opacity = expanded ? '1' : '0';
+      content.style.opacity = expanded ? '1' : '0'; cover.style.transform = coverTarget;
+      panel.style.visibility = expanded ? 'visible' : 'hidden';
+      return;
+    }
+    if (panel.style.visibility !== 'visible') { surface.style.transform = closedSurface; surface.style.opacity = '0'; content.style.opacity = '0'; }
+    panel.style.visibility = 'visible';
+    const transition = { duration: .32, ease: [.22, 1, .36, 1] };
+    const shape = window.Motion.animate(surface, { transform: [getComputedStyle(surface).transform, surfaceTarget], opacity: [Number(getComputedStyle(surface).opacity), expanded ? 1 : 0] }, transition);
+    animationsRef.current = [shape,
+      window.Motion.animate(cover, { transform: [getComputedStyle(cover).transform, coverTarget] }, transition),
+      window.Motion.animate(content, { opacity: [Number(getComputedStyle(content).opacity), expanded ? 1 : 0] }, { duration: .14, delay: expanded ? .08 : 0 })
+    ];
+    shape.then(() => { if (generation === generationRef.current && !expandedRef.current) panel.style.visibility = 'hidden'; });
+  }, [dock]);
+  useEffect(() => {
+    const observer = new ResizeObserver(() => setExpanded(expandedRef.current, true));
+    observer.observe(panelRef.current);
+    return () => { observer.disconnect(); animationsRef.current.forEach(animation => animation.stop()); };
+  }, [setExpanded]);
   useEffect(() => {
     if (collapsed) return;
     const dismiss = event => {
-      if (!dock.hidden && event.button === 0 && !event.composedPath().includes(dock)) setCollapsed(true);
+      if (!dock.hidden && event.button === 0 && !event.composedPath().includes(dock)) setExpanded(false);
     };
     document.addEventListener('pointerdown', dismiss, true);
     return () => document.removeEventListener('pointerdown', dismiss, true);
-  }, [collapsed, dock]);
+  }, [collapsed, dock, setExpanded]);
   useEffect(() => { dock.classList.toggle('is-collapsed', collapsed); }, [collapsed, dock]);
   const [track, setTrack] = useState(getTrack);
   const [paused, setPaused] = useState(audio.paused);
@@ -64,16 +99,16 @@ function MusicPlayer({ audio, dock, getTrack, getTracks, onSkip, onChoose }) {
     setVolume(value / 100); setMuted(false);
   }
   return <>
-    <button className="player-edge-toggle" type="button" aria-label={collapsed ? '展开播放器' : '收起播放器'} aria-expanded={!collapsed} aria-controls="player-details" onClick={() => setCollapsed(!collapsed)}>
-      <HugeiconsIcon icon={collapsed ? MusicNote01Icon : ArrowRight01Icon} size={19} />
-      <span className="player-edge-label">{collapsed ? '展开播放器' : '收起播放器'}</span>
-    </button>
-    <div className="studio-player" id="player-details" inert={collapsed} aria-hidden={collapsed} onKeyDown={event => {
-      if (event.key === 'Escape') { setCollapsed(true); dock.querySelector('.player-edge-toggle').focus(); }
-    }}>
-    <div className="player-artwork">
+    <button ref={coverRef} className="player-cover-toggle" type="button" aria-label={collapsed ? `展开播放器：${track.title}` : '收起播放器：专辑封面'} aria-expanded={!collapsed} aria-controls="player-details" onClick={() => setExpanded(!expandedRef.current)}>
       <img key={track.cover} src={track.cover} alt={`${track.title} 专辑封面`} />
-    </div>
+    </button>
+    <div ref={panelRef} className="player-panel" id="player-details" inert={collapsed} aria-hidden={collapsed} onKeyDown={event => {
+      if (event.key === 'Escape') { setExpanded(false); coverRef.current.focus(); }
+    }}>
+    <div ref={surfaceRef} className="player-surface" aria-hidden="true" />
+    <div ref={contentRef} className="studio-player">
+    <div ref={slotRef} className="player-artwork" aria-hidden="true" />
+    <button className="player-close" type="button" aria-label="收起播放器" onClick={() => { setExpanded(false); coverRef.current.focus(); }}><HugeiconsIcon icon={Cancel01Icon} size={17} /></button>
     <div className="player-content">
       <div className="player-info" aria-live="polite" aria-atomic="true">
         <strong className="player-title">{track.title}</strong>
@@ -120,9 +155,9 @@ function MusicPlayer({ audio, dock, getTrack, getTracks, onSkip, onChoose }) {
           '--al-ring': '#a6a4df', '--al-ring-fill': '#8e8cdd08'
         }}
         initialSelectedIndex={track.index} selectedIndex={track.index} selectOnHover={false} width="100%"
-        maxHeight="min(280px, 38dvh)" ariaLabel="音乐列表，使用上下方向键选曲，回车播放" />
+        maxHeight="min(280px, 38dvh, max(70px, calc(100dvh - 290px)))" ariaLabel="音乐列表，使用上下方向键选曲，回车播放" />
     </div>
-  </div></>;
+  </div></div></>;
 }
 
 window.mountMusicPlayer = function (container, audio, controls) {
