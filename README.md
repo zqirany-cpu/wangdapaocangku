@@ -44,7 +44,7 @@ JPG、PNG、WebP 上传上限每张 8 MB，并检查文件头。提交文本通�
 
 ## ElasticSlider 音乐播放器
 
-`components/ElasticSlider.jsx`、CSS 使用用户提供的 React Bits 完整组件；进度填充与轨道增粗使用 transform 渲染，并尊重 reduced motion。播放器采用与全站配套的白色柔光横向卡片，左侧专辑封面，右侧标题、艺术家、靛蓝进度条、已播放与剩余时间，底部为上一首、播放暂停、下一首及双图标音量条。音量初始 50，两个滑条 `bounce=0.65`，支持拖动和键盘。点击封面展开下方深色 AnimatedList 歌单，再次点击收起；切歌同步所选专辑封面与标题，当前专辑仍共用原有示例音频。始终保留一个音频元素和右上角形变过渡，手机使用紧凑布局并保留至少 44px 的控制区。
+`components/ElasticSlider.jsx`、CSS 使用用户提供的 React Bits 完整组件；进度填充与轨道增粗使用 transform 渲染，并尊重 reduced motion。播放器采用与全站配套的白色柔光横向卡片，左侧专辑封面，右侧标题、艺术家、靛蓝进度条、已播放与剩余时间，底部为上一首、播放暂停、下一首及双图标音量条。音量初始 50，两个滑条 `bounce=0.65`，支持拖动和键盘。点击封面展开下方浅紫灰 AnimatedList 歌单，再次点击收起；切歌同步所选专辑封面与标题，当前专辑仍共用原有示例音频。始终保留一个音频元素和右上角形变过渡，手机使用紧凑布局并保留至少 44px 的控制区。
 
 ## 开源来源与图片
 
@@ -60,4 +60,4 @@ JPG、PNG、WebP 上传上限每张 8 MB，并检查文件头。提交文本通�
 
 部署配置在 `.openai/hosting.json`，`build.mjs` 将现有静态资源嵌入 Worker 并输出 `dist/server/index.js`，同时复制托管配置与 schema-only 迁移。
 
-平台链接支持上传 PNG、JPG、WebP 自定义图标（每张 8 MB 内），图标保存到 R2、引用保存到 D1。既有链接及旧图标保留，编辑时可上传替换。歌单使用 [React Bits AnimatedList](https://github.com/DavidHDev/react-bits/tree/main/src/content/Components/AnimatedList)，MIT + Commons Clause，沿用本地许可证。深色列表采用 slide、18px 圆角、6px 间距、0.04 秒交错入场且无渐变遮罩；支持滚动、方向键和回车选曲，Esc 收起，当前曲目标记播放状态。沿用原来的示例音源，未接入第三方音乐平台。
+平台链接支持上传 PNG、JPG、WebP 自定义图标（每张 8 MB 内），图标保存到 R2、引用保存到 D1。既有链接及旧图标保留，编辑时可上传替换。歌单使用 [React Bits AnimatedList](https://github.com/DavidHDev/react-bits/tree/main/src/content/Components/AnimatedList)，MIT + Commons Clause，沿用本地许可证。浅紫灰列表采用 slide、18px 圆角、6px 间距、0.04 秒交错入场且无渐变遮罩；支持滚动、方向键和回车选曲，Esc 收起，当前曲目标记播放状态。沿用原来的示例音源，未接入第三方音乐平台。

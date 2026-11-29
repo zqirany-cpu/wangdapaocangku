@@ -79,7 +79,7 @@ function MusicPlayer({ audio, dock, getTrack, getTracks, onSkip, onChoose }) {
       <ElasticSlider className="player-seek" value={position} maxValue={duration === null ? 1 : duration}
         onChange={seek} disabled={duration === null} ariaLabel="播放进度" formatValue={clock}
         leftIcon={null} rightIcon={null} valuePosition="none" thickness={5} activeThickness={7}
-        trackColor="#e5e7fa" rangeColor="#6366f1" restOpacity={1} maxStretch={18} bounce={0.65} />
+        trackColor="var(--player-track)" rangeColor="var(--player-accent)" restOpacity={1} maxStretch={18} bounce={0.65} />
       <div className="player-times" aria-hidden="true">
         <span>{clock(position)}</span>
         <span>{duration === null ? '--:--' : `−${clock(duration - position)}`}</span>
@@ -101,7 +101,7 @@ function MusicPlayer({ audio, dock, getTrack, getTracks, onSkip, onChoose }) {
           rightIcon={<HugeiconsIcon icon={VolumeHighIcon} size={19} />}
           onChange={changeVolume} bounce={0.65} ariaLabel="音量" valuePosition="none"
           thickness={5} activeThickness={7} maxStretch={16} restOpacity={1}
-          trackColor="#e5e7fa" rangeColor="#8183e8" iconColor="#737a98" />
+          trackColor="var(--player-track)" rangeColor="var(--player-accent)" iconColor="var(--player-muted)" />
       </div>
     </div>
     {error !== null && <span className="player-error" role="alert">{error}</span>}
@@ -110,7 +110,16 @@ function MusicPlayer({ audio, dock, getTrack, getTracks, onSkip, onChoose }) {
     }}>
       <div className="player-playlist-heading"><span>我的音乐</span><small>示例歌单</small></div>
       <AnimatedList items={playlistItems} onItemSelect={(_, index) => onChoose(index)}
-        animation="slide" theme="dark" radius={18} gap={6} stagger={0.04} fadeSize={16} showGradients={false}
+        animation="slide" theme="light" radius={18} gap={6} stagger={0.04} fadeSize={16} showGradients={false}
+        style={{
+          '--al-frame': '#eeedf8', '--al-frame-edge': '#ddddf0', '--al-frame-highlight': '#ffffffb3',
+          '--al-frame-shadow': '0 4px 12px #6366f108',
+          '--al-tile': 'linear-gradient(160deg, #ffffff, #f7f6fd)',
+          '--al-tile-edge': '#e0e0f0', '--al-tile-shadow': '0 3px 8px #6366f10a',
+          '--al-well': '#e6e5f5', '--al-ink': 'var(--player-ink)', '--al-muted': 'var(--player-muted)',
+          '--al-thumb': '#c5c4e6', '--al-accent': 'var(--player-accent)',
+          '--al-ring': '#a6a4df', '--al-ring-fill': '#8e8cdd08'
+        }}
         initialSelectedIndex={track.index} selectedIndex={track.index} selectOnHover={false} width="100%"
         maxHeight="min(280px, 38dvh)" ariaLabel="音乐列表，使用上下方向键选曲，回车播放" />
     </div>}
