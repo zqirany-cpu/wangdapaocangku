@@ -8,6 +8,7 @@ const db = await runtime.getD1Database('DB');
 for (const file of (await readdir('drizzle')).filter(name => name.endsWith('.sql')).sort()) {
   for (const statement of (await readFile(`drizzle/${file}`, 'utf8')).split('--> statement-breakpoint')) if (statement.trim()) await db.prepare(statement).run();
   if (file.startsWith('0000_')) {
+    await db.prepare('INSERT INTO notes (id, title, body, tone, created_at) VALUES (?, ?, ?, ?, ?)').bind('legacy-note', '升级前的便签', '保留原来的记录', 'rose', '2026-11-01T00:00:00.000Z').run();
     await db.prepare('INSERT INTO images (id, kind, mime, caption, created_at) VALUES (?, ?, ?, ?, ?)').bind('legacy-photo', 'photo', 'image/jpeg', '升级前的照片', '2026-11-01T00:00:00.000Z').run();
     const bucket = await runtime.getR2Bucket('BUCKET');
     await bucket.put('legacy-photo', await readFile('dist/assets/ocean.jpg'), { httpMetadata: { contentType: 'image/jpeg' } });
@@ -25,6 +26,51 @@ test('owner identity and forbidden management writes', async () => {
   assert.equal((await (await send('/api/studio')).json()).canEdit, true);
   assert.equal((await send('/api/notes', { method: 'POST', owner: false, data: { title: 'x', body: 'y', tone: 'blue' } })).status, 403);
   assert.equal((await send('/api/notes', { method: 'POST', origin: 'https://other.test', data: {} })).status, 403);
+});
+
+test('note migration preserves content and adds optional layout with appearance defaults', async () => {
+  const studio = await (await send('/api/studio')).json();
+  const note = studio.notes.find(item => item.id === 'legacy-note');
+  assert.equal(note.title, '升级前的便签'); assert.equal(note.body, '保留原来的记录');
+  assert.equal(note.tone, 'rose'); assert.equal(note.x, null); assert.equal(note.y, null);
+  assert.equal(note.background, null); assert.equal(note.pattern, 'plain'); assert.equal(note.shape, 'rounded'); assert.equal(note.rotation, 0);
+});
+
+test('custom note positions and design persist and older edits preserve them', async () => {
+  const data = { title: '位置与外观', body: '记录', tone: 'blue', x: .25, y: .65, background: '#e1f4e8', pattern: 'grid', shape: 'ticket', rotation: -8 };
+  const created = await send('/api/notes', { method: 'POST', data }); assert.equal(created.status, 201);
+  const { id } = await created.json();
+  const moved = await send(`/api/notes/${id}/position`, { method: 'PUT', data: { x: .8, y: .12 } }); assert.equal(moved.status, 200);
+  await send(`/api/notes/${id}`, { method: 'PUT', data: { title: '改过标题', body: '记录', tone: 'blue' } });
+  const note = (await (await send('/api/studio')).json()).notes.find(item => item.id === id);
+  assert.equal(note.x, .8); assert.equal(note.y, .12); assert.equal(note.background, data.background);
+  assert.equal(note.pattern, 'grid'); assert.equal(note.shape, 'ticket'); assert.equal(note.rotation, -8);
+  assert.equal((await send(`/api/notes/${id}/position`, { method: 'PUT', owner: false, data: { x: 0, y: 0 } })).status, 403);
+  for (const x of [-.1, 1.1, '0.5', null]) assert.equal((await send(`/api/notes/${id}/position`, { method: 'PUT', data: { x, y: .5 } })).status, 400);
+  assert.equal((await send('/api/notes/does-not-exist/position', { method: 'PUT', data: { x: .1, y: .1 } })).status, 404);
+});
+
+test('invalid note decoration is rejected without corrupting saved notes', async () => {
+  const base = { title: '校验便签', body: '内容', tone: 'paper' };
+  for (const extra of [{ background: 'url(javascript:alert(1))' }, { pattern: 'unknown' }, { shape: 'unknown' }, { rotation: 30 }, { rotation: 1.5 }, { x: .5 }]) {
+    assert.equal((await send('/api/notes', { method: 'POST', data: { ...base, ...extra } })).status, 400);
+  }
+});
+
+test('platform links validate destinations and icons, persist edits and restrict management', async () => {
+  const data = { name: '我的平台', url: 'https://example.com/artist', icon: 'book' };
+  assert.equal((await send('/api/links', { method: 'POST', owner: false, data })).status, 403);
+  for (const url of ['javascript:alert(1)', 'data:text/html,test', 'file:///test', 'not-a-url', 'https://user:secret@example.com']) {
+    assert.equal((await send('/api/links', { method: 'POST', data: { ...data, url } })).status, 400);
+  }
+  assert.equal((await send('/api/links', { method: 'POST', data: { ...data, icon: '<svg>' } })).status, 400);
+  const created = await send('/api/links', { method: 'POST', data }); assert.equal(created.status, 201); const { id } = await created.json();
+  assert.equal((await send(`/api/links/${id}`, { method: 'PUT', data: { name: '联系我', url: 'mailto:artist@example.com', icon: 'mail' } })).status, 200);
+  const saved = (await (await send('/api/studio', { owner: false })).json()).links.find(item => item.id === id);
+  assert.equal(saved.url, 'mailto:artist@example.com'); assert.equal(saved.icon, 'mail'); assert.equal(saved.name, '联系我');
+  assert.equal((await send(`/api/links/${id}`, { method: 'DELETE', owner: false })).status, 403);
+  assert.equal((await send(`/api/links/${id}`, { method: 'DELETE' })).status, 200);
+  assert.equal((await (await send('/api/studio')).json()).links.some(item => item.id === id), false);
 });
 test('profile and notes persist in D1, update and deletion work', async () => {
   assert.equal((await send('/api/profile', { method: 'PUT', data: { name: 'Day Miyoshi', bio: '测试个人介绍' } })).status, 200);

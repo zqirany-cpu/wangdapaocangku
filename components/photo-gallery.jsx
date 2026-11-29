@@ -6,6 +6,7 @@ import { BeachIcon, BridgeIcon, CloudIcon, SunsetIcon } from '@hugeicons/core-fr
 import CardSwap from './CardSwap';
 import './photo-gallery.css';
 import './music-player';
+import './studio-tools';
 
 const icons = [SunsetIcon, BeachIcon, BridgeIcon, CloudIcon];
 function PhotoGallery({ items, onOpen }) {

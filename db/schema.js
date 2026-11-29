@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, real } from 'drizzle-orm/sqlite-core';
 
 export const profile = sqliteTable('profile', {
   id: integer('id').primaryKey(),
@@ -11,6 +11,19 @@ export const notes = sqliteTable('notes', {
   title: text('title').notNull(),
   body: text('body').notNull(),
   tone: text('tone').notNull(),
+  x: real('x'),
+  y: real('y'),
+  background: text('background'),
+  pattern: text('pattern').notNull().default('plain'),
+  shape: text('shape').notNull().default('rounded'),
+  rotation: integer('rotation').notNull().default(0),
+  created_at: text('created_at').notNull()
+});
+export const links = sqliteTable('links', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  url: text('url').notNull(),
+  icon: text('icon').notNull(),
   created_at: text('created_at').notNull()
 });
 export const photoAlbums = sqliteTable('albums', {

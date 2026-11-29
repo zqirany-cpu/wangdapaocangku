@@ -124,7 +124,8 @@ const sampleNotes = [
   { id: null, title: '工作室的小事', body: '这是一个示例便签。\n\n你可以在这里记录工作室近况、约妆安排，或任何想分享的事情。正式发布的内容由你来填写。', tone: 'paper' },
   { id: null, title: '灵感碎片', body: '这是一个示例便签。\n\n喜欢的色彩、突然想到的妆容灵感，都可以留在这里。', tone: 'blue' },
   { id: null, title: '最近的心情', body: '这是一个示例便签。\n\n点开标签就能读到完整记录。你可以把它替换成自己的日常。', tone: 'rose' }
-];
+].map((note, index) => ({ ...note, x: null, y: null, background: null, pattern: 'plain', shape: 'rounded', rotation: [-3, 2, -2][index] }));
+let noteBoard = null;
 function renderStudio() {
   const { profile, canEdit } = studioData;
   document.getElementById('profile-name').textContent = profile.name;
@@ -135,15 +136,18 @@ function renderStudio() {
     const image = element('img'); image.src = `/media/${profile.avatar}`; image.alt = `${profile.name} 的头像`; avatar.append(image);
   } else avatar.append(element('span', '', 'DM'));
   document.querySelectorAll('.owner-only').forEach(node => { node.hidden = !canEdit; });
-  const notesGrid = document.getElementById('notes-grid'); notesGrid.replaceChildren();
+  const notesGrid = document.getElementById('notes-grid');
   const notes = studioData.notes.length === 0 ? sampleNotes : studioData.notes;
-  notes.forEach((note, index) => {
-    const button = actionButton('', () => showNote(note), `sticky-note ${note.tone}`);
-    button.style.setProperty('--tilt', `${[-3, 2, -2, 3][index % 4]}deg`);
-    button.append(element('strong', '', note.title), element('span', 'note-line'), element('small', '', note.id === null ? '示例便签 · 点击展开' : '点击阅读'));
-    notesGrid.append(button);
+  if (noteBoard !== null) noteBoard.destroy();
+  noteBoard = window.mountNoteBoard(notesGrid, notes, canEdit, {
+    onRead: showNote,
+    onSave: async (note, position) => {
+      await requestStudio(`/api/notes/${note.id}/position`, jsonOptions('PUT', position));
+      note.x = position.x; note.y = position.y; toast('便签位置已保存');
+    },
+    onError: error => toast(error.message, 'error')
   });
-  renderPhotos(); renderMessages();
+  renderLinks(); renderPhotos(); renderMessages();
 }
 function showNote(note) {
   openDialog(note.title);
@@ -171,11 +175,25 @@ function formSubmit(form, handler) {
 function editNote(note = null) {
   openDialog(note === null ? '贴一张新便签' : '编辑便签');
   const form = element('form');
-  form.innerHTML = '<label>标签文字<input name="title" maxlength="40" required placeholder="给这段记录起个名字"></label><label>记录内容<textarea name="body" rows="7" maxlength="5000" required placeholder="写一点想留下的事…"></textarea></label><label>便签颜色<select name="tone"><option value="paper">纸白</option><option value="blue">浅蓝</option><option value="rose">浅粉</option></select></label><button class="solid-button" type="submit">贴到黑板上</button>';
-  if (note !== null) { form.elements.title.value = note.title; form.elements.body.value = note.body; form.elements.tone.value = note.tone; }
+  form.innerHTML = '<label>标签文字<input name="title" maxlength="40" required placeholder="给这段记录起个名字"></label><label>记录内容<textarea name="body" rows="4" maxlength="5000" required placeholder="写一点想留下的事…"></textarea></label><div class="note-design-fields"><label>基础配色<select name="tone"><option value="paper">纸白</option><option value="blue">浅蓝</option><option value="rose">浅粉</option></select></label><label>背景颜色<input name="background" type="color"></label><label>纸张图案<select name="pattern"><option value="plain">纯色</option><option value="dots">波点</option><option value="grid">方格</option><option value="lines">横线</option></select></label><label>便签形状<select name="shape"><option value="rounded">圆角纸片</option><option value="square">方形纸片</option><option value="ticket">标签纸片</option></select></label><label>水平位置（%）<input name="x" type="number" min="0" max="100" step="0.01" required></label><label>垂直位置（%）<input name="y" type="number" min="0" max="100" step="0.01" required></label></div><label>旋转角度<input name="rotation" type="range" min="-15" max="15" step="1"><output class="rotation-value"></output></label><div class="note-design-preview" aria-label="便签外观预览"><div class="sticky-note"><strong></strong><small>外观预览</small></div></div><p class="upload-help">保存后可拖动便签右上角的移动把手调整位置，也可聚焦把手使用方向键。</p><button class="solid-button" type="submit">贴到黑板上</button>';
+  const design = note === null ? { tone: 'paper', background: null, pattern: 'plain', shape: 'rounded', rotation: -2 } : note;
+  const position = note === null ? { x: .12, y: .12 } : window.notePosition(note, Math.max(0, studioData.notes.filter(item => item.x === null).findIndex(item => item.id === note.id)));
+  if (note !== null) { form.elements.title.value = note.title; form.elements.body.value = note.body; }
+  for (const key of ['tone', 'pattern', 'shape', 'rotation']) form.elements[key].value = design[key];
+  form.elements.background.value = design.background === null ? window.noteColors[design.tone] : design.background;
+  form.elements.x.value = Number((position.x * 100).toFixed(2)); form.elements.y.value = Number((position.y * 100).toFixed(2));
+  const preview = form.querySelector('.note-design-preview .sticky-note');
+  const paint = () => {
+    window.paintNote(preview, { tone: form.elements.tone.value, background: form.elements.background.value, pattern: form.elements.pattern.value, shape: form.elements.shape.value, rotation: Number(form.elements.rotation.value) });
+    preview.querySelector('strong').textContent = form.elements.title.value.trim() === '' ? '我的便签' : form.elements.title.value;
+    form.querySelector('.rotation-value').textContent = `${form.elements.rotation.value}°`;
+  };
+  form.elements.tone.addEventListener('change', () => { form.elements.background.value = window.noteColors[form.elements.tone.value]; paint(); });
+  form.addEventListener('input', paint); paint();
   formSubmit(form, async data => {
     const editing = note !== null && note.id !== null;
-    await requestStudio(editing ? `/api/notes/${note.id}` : '/api/notes', jsonOptions(editing ? 'PUT' : 'POST', Object.fromEntries(data)));
+    const payload = Object.fromEntries(data); payload.x = Number(payload.x) / 100; payload.y = Number(payload.y) / 100; payload.rotation = Number(payload.rotation);
+    await requestStudio(editing ? `/api/notes/${note.id}` : '/api/notes', jsonOptions(editing ? 'PUT' : 'POST', payload));
     await refreshStudio(); closeDialog(); toast('便签已保存');
   });
   dialogContent.append(form);
@@ -189,6 +207,43 @@ async function deleteItem(table, id) {
   } catch (error) { dialogError.textContent = error.message; controls.forEach(button => { button.disabled = false; }); }
 }
 document.getElementById('note-add').addEventListener('click', () => editNote());
+
+function renderLinks() {
+  const container = document.getElementById('social-links'); container.replaceChildren();
+  if (studioData.links.length === 0) { container.append(element('p', 'social-empty', studioData.canEdit ? '添加你的平台主页，让喜欢的作品在这里相遇。' : '平台链接尚未设置')); return; }
+  studioData.links.forEach(link => {
+    const anchor = element('a', 'social-link'); anchor.href = link.url; anchor.target = '_blank'; anchor.rel = 'noopener noreferrer';
+    anchor.append(window.studioIcon(link.icon), element('span', '', link.name)); container.append(anchor);
+  });
+}
+function manageLinks() {
+  openDialog('我的平台链接', 'FIND ME ELSEWHERE');
+  const list = element('div', 'link-manager');
+  if (studioData.links.length === 0) list.append(element('p', 'upload-help', '还没有设置链接，先添加一个平台主页。'));
+  studioData.links.forEach(link => {
+    const row = element('div', 'link-manager-row'), words = element('div');
+    words.append(element('strong', '', link.name), element('small', '', link.url));
+    row.append(window.studioIcon(link.icon), words, actionButton('编辑', () => editLink(link), 'text-button'), actionButton('删除', () => deleteItem('links', link.id), 'text-button danger')); list.append(row);
+  });
+  list.append(actionButton('添加平台链接', () => editLink(), 'solid-button')); dialogContent.append(list);
+}
+function editLink(link = null) {
+  openDialog(link === null ? '添加平台链接' : '编辑平台链接', 'FIND ME ELSEWHERE');
+  const form = element('form');
+  form.innerHTML = '<label>显示名称<input name="name" maxlength="40" required placeholder="例如：我的小红书"></label><label>主页网址<input name="url" maxlength="2048" required placeholder="https://… 或 mailto:…" inputmode="url"></label><fieldset class="icon-picker"><legend>选择图标</legend></fieldset><button class="solid-button" type="submit">保存链接</button>';
+  if (link !== null) { form.elements.name.value = link.name; form.elements.url.value = link.url; }
+  const picker = form.querySelector('fieldset');
+  window.studioIconChoices.forEach(([id, label]) => {
+    const choice = element('label', 'icon-choice'), input = element('input'); input.type = 'radio'; input.name = 'icon'; input.value = id; input.required = true; input.checked = id === (link === null ? 'link' : link.icon);
+    choice.append(input, window.studioIcon(id), element('span', '', label)); picker.append(choice);
+  });
+  formSubmit(form, async data => {
+    await requestStudio(link === null ? '/api/links' : `/api/links/${link.id}`, jsonOptions(link === null ? 'POST' : 'PUT', Object.fromEntries(data)));
+    await refreshStudio(); closeDialog(); toast('平台链接已保存');
+  });
+  dialogContent.append(form);
+}
+document.getElementById('links-edit').addEventListener('click', manageLinks);
 document.getElementById('profile-edit').addEventListener('click', () => {
   openDialog('关于我', 'A LITTLE ABOUT ME');
   const form = element('form');
@@ -309,7 +364,7 @@ formSubmit(document.getElementById('message-form'), async data => {
   document.getElementById('message-form').reset(); await refreshStudio(); toast('留言已留下，谢谢你');
 });
 if (window.STUDIO_OFFLINE === true) {
-  studioData = { profile: { name: document.getElementById('profile-name').textContent, bio: document.getElementById('profile-bio').innerText, avatar: null }, notes: [], photos: [], albums: [], messages: [], canEdit: false };
+  studioData = { profile: { name: document.getElementById('profile-name').textContent, bio: document.getElementById('profile-bio').innerText, avatar: null }, notes: [], photos: [], albums: [], messages: [], links: [], canEdit: false };
   renderStudio();
   document.getElementById('message-form').hidden = true;
   document.getElementById('messages').textContent = '这是离线外观预览，上传、编辑和留言请在网站中使用。';

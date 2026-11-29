@@ -12,15 +12,40 @@ async function bodyJSON(request) {
   if (Number(request.headers.get('content-length')) > 20000) throw new HttpError(413, '内容太长了');
   try { return await request.json(); } catch { throw new HttpError(400, '请求内容格式不正确'); }
 }
+function unitPosition(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) throw new HttpError(400, '便签位置必须在黑板范围内');
+  return value;
+}
+function noteDesign(data, previous) {
+  const defaults = previous === null ? { x: null, y: null, background: null, pattern: 'plain', shape: 'rounded', rotation: 0 } : previous;
+  const result = Object.fromEntries(['x', 'y', 'background', 'pattern', 'shape', 'rotation'].map(key => [key, data[key] === undefined ? defaults[key] : data[key]]));
+  if (result.x !== null) unitPosition(result.x);
+  if (result.y !== null) unitPosition(result.y);
+  if ((result.x === null) !== (result.y === null)) throw new HttpError(400, '请同时设置水平和垂直位置');
+  if (result.background !== null && (typeof result.background !== 'string' || !/^#[0-9a-f]{6}$/i.test(result.background))) throw new HttpError(400, '便签颜色格式不正确');
+  if (!['plain', 'dots', 'grid', 'lines'].includes(result.pattern)) throw new HttpError(400, '请选择有效的便签图案');
+  if (!['rounded', 'square', 'ticket'].includes(result.shape)) throw new HttpError(400, '请选择有效的便签形状');
+  if (!Number.isInteger(result.rotation) || result.rotation < -15 || result.rotation > 15) throw new HttpError(400, '旋转角度应在 -15 到 15 度之间');
+  return result;
+}
+function linkFields(data) {
+  const name = textField(data, 'name', 40), url = textField(data, 'url', 2048), icon = textField(data, 'icon', 20);
+  let parsed;
+  try { parsed = new URL(url); } catch { throw new HttpError(400, '请输入完整的平台主页网址'); }
+  if (!['https:', 'http:', 'mailto:'].includes(parsed.protocol) || parsed.username || parsed.password || (parsed.protocol === 'mailto:' && !parsed.pathname)) throw new HttpError(400, '链接仅支持 http、https 或邮箱地址');
+  if (!['link', 'book', 'video', 'music', 'instagram', 'youtube', 'tiktok', 'mail', 'heart'].includes(icon)) throw new HttpError(400, '请选择列表中的图标');
+  return { name, url: parsed.href, icon };
+}
 async function studio(request, env) {
-  const [profile, notes, photos, messages, albums] = await Promise.all([
+  const [profile, notes, photos, messages, albums, links] = await Promise.all([
     env.DB.prepare('SELECT name, bio, avatar FROM profile WHERE id = 1').first(),
     env.DB.prepare('SELECT * FROM notes ORDER BY created_at DESC').all(),
     env.DB.prepare("SELECT * FROM images WHERE kind = 'photo' ORDER BY created_at DESC").all(),
     env.DB.prepare('SELECT * FROM messages ORDER BY created_at DESC LIMIT 100').all(),
-    env.DB.prepare('SELECT * FROM albums ORDER BY created_at DESC').all()
+    env.DB.prepare('SELECT * FROM albums ORDER BY created_at DESC').all(),
+    env.DB.prepare('SELECT * FROM links ORDER BY created_at ASC, id ASC').all()
   ]);
-  return json({ profile: profile === null ? initialProfile : profile, notes: notes.results, photos: photos.results, messages: messages.results, albums: albums.results, canEdit: canEdit(request, env) });
+  return json({ profile: profile === null ? initialProfile : profile, notes: notes.results, photos: photos.results, messages: messages.results, albums: albums.results, links: links.results, canEdit: canEdit(request, env) });
 }
 async function api(request, env, path) {
   if (request.method === 'GET' && path === '/api/studio') return studio(request, env);
@@ -43,7 +68,27 @@ async function api(request, env, path) {
     const title = textField(data, 'title', 40), body = textField(data, 'body', 5000), tone = textField(data, 'tone', 12);
     if (!['paper', 'blue', 'rose'].includes(tone)) throw new HttpError(400, '便签颜色不正确');
     const id = request.method === 'POST' ? crypto.randomUUID() : path.split('/').pop();
-    await env.DB.prepare('INSERT INTO notes (id, title, body, tone, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET title=excluded.title, body=excluded.body, tone=excluded.tone').bind(id, title, body, tone, new Date().toISOString()).run();
+    const previous = request.method === 'POST' ? null : await env.DB.prepare('SELECT * FROM notes WHERE id = ?').bind(id).first();
+    if (request.method === 'PUT' && previous === null) throw new HttpError(404, '这张便签不存在');
+    const design = noteDesign(data, previous);
+    await env.DB.prepare('INSERT INTO notes (id, title, body, tone, x, y, background, pattern, shape, rotation, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET title=excluded.title, body=excluded.body, tone=excluded.tone, x=excluded.x, y=excluded.y, background=excluded.background, pattern=excluded.pattern, shape=excluded.shape, rotation=excluded.rotation').bind(id, title, body, tone, design.x, design.y, design.background, design.pattern, design.shape, design.rotation, new Date().toISOString()).run();
+    return json({ id }, request.method === 'POST' ? 201 : 200);
+  }
+  const positionUpdate = path.match(/^\/api\/notes\/([\w-]+)\/position$/);
+  if (positionUpdate && request.method === 'PUT') {
+    const data = await bodyJSON(request), x = unitPosition(data.x), y = unitPosition(data.y);
+    const result = await env.DB.prepare('UPDATE notes SET x = ?, y = ? WHERE id = ?').bind(x, y, positionUpdate[1]).run();
+    if (result.meta.changes === 0) throw new HttpError(404, '这张便签不存在');
+    return json({ ok: true });
+  }
+  if (path === '/api/links' && request.method === 'POST' || /^\/api\/links\/[\w-]+$/.test(path) && request.method === 'PUT') {
+    const data = linkFields(await bodyJSON(request));
+    const id = request.method === 'POST' ? crypto.randomUUID() : path.split('/').pop();
+    if (request.method === 'POST') await env.DB.prepare('INSERT INTO links (id, name, url, icon, created_at) VALUES (?, ?, ?, ?, ?)').bind(id, data.name, data.url, data.icon, new Date().toISOString()).run();
+    else {
+      const result = await env.DB.prepare('UPDATE links SET name = ?, url = ?, icon = ? WHERE id = ?').bind(data.name, data.url, data.icon, id).run();
+      if (result.meta.changes === 0) throw new HttpError(404, '这个链接不存在');
+    }
     return json({ id }, request.method === 'POST' ? 201 : 200);
   }
   if (path === '/api/messages' && request.method === 'POST') {
@@ -84,7 +129,7 @@ async function api(request, env, path) {
     await env.DB.prepare('INSERT INTO albums (id, name, created_at) VALUES (?, ?, ?)').bind(id, name, new Date().toISOString()).run();
     return json({ id }, 201);
   }
-  const deletion = path.match(/^\/api\/(notes|images|messages)\/([\w-]+)$/);
+  const deletion = path.match(/^\/api\/(notes|images|messages|links)\/([\w-]+)$/);
   if (deletion && request.method === 'DELETE') {
     const [, table, id] = deletion;
     if (table === 'images') await env.BUCKET.delete(id);

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { NextIcon, PauseIcon, PlayIcon, PreviousIcon, VolumeHighIcon, VolumeLowIcon } from '@hugeicons/core-free-icons';
+import { ArrowRight01Icon, MusicNote01Icon, NextIcon, PauseIcon, PlayIcon, PreviousIcon, VolumeHighIcon, VolumeLowIcon } from '@hugeicons/core-free-icons';
 import ElasticSlider from './ElasticSlider';
 import './music-player.css';
 
@@ -10,7 +10,9 @@ function clock(seconds) {
   const whole = Math.max(0, Math.floor(seconds));
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
-function MusicPlayer({ audio, getTrack, onSkip, onChoose }) {
+function MusicPlayer({ audio, dock, getTrack, onSkip, onChoose }) {
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => { dock.classList.toggle('is-collapsed', collapsed); }, [collapsed, dock]);
   const [track, setTrack] = useState(getTrack);
   const [paused, setPaused] = useState(audio.paused);
   const [position, setPosition] = useState(audio.currentTime);
@@ -50,7 +52,12 @@ function MusicPlayer({ audio, getTrack, onSkip, onChoose }) {
     audio.volume = value / 100; audio.muted = false;
     setVolume(value / 100); setMuted(false);
   }
-  return <div className="studio-player">
+  return <>
+    <button className="player-edge-toggle" type="button" aria-label={collapsed ? '展开播放器' : '收起播放器'} aria-expanded={!collapsed} aria-controls="player-details" onClick={() => setCollapsed(!collapsed)}>
+      <HugeiconsIcon icon={collapsed ? MusicNote01Icon : ArrowRight01Icon} size={19} />
+      <span className="player-edge-label">{collapsed ? '展开播放器' : '收起播放器'}</span>
+    </button>
+    <div className="studio-player" id="player-details" inert={collapsed} aria-hidden={collapsed}>
     <button className="player-artwork" type="button" aria-label="重新选择音乐" title="重新选择音乐" onClick={onChoose}>
       <img key={track.cover} src={track.cover} alt={`${track.title} 专辑封面`} />
     </button>
@@ -88,11 +95,11 @@ function MusicPlayer({ audio, getTrack, onSkip, onChoose }) {
       </div>
     </div>
     {error !== null && <span className="player-error" role="alert">{error}</span>}
-  </div>;
+  </div></>;
 }
 
 window.mountMusicPlayer = function (container, audio, controls) {
   audio.volume = 0.5;
   const root = createRoot(container);
-  flushSync(() => root.render(<MusicPlayer audio={audio} {...controls} />));
+  flushSync(() => root.render(<MusicPlayer audio={audio} dock={container.closest('.playback')} {...controls} />));
 };
