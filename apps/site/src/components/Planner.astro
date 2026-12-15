@@ -1,0 +1,13 @@
+---
+import type { PublicContent, ScheduleStyle } from "@folio/shared";
+import AvailabilityStrip from "./AvailabilityStrip";
+import { currentMonth } from "../lib/planner";
+interface Props { months: PublicContent["schedule"]; styleConfig?: ScheduleStyle }
+const { months, styleConfig } = Astro.props;
+const records = months.map(({ month, firstStatus, secondStatus }) => ({
+  month, firstStatus: firstStatus ?? "unset", secondStatus: secondStatus ?? "unset"
+} as const));
+---
+<div class="profile-planner" role="region" aria-label="半年排期">
+  <AvailabilityStrip records={records} initialMonth={currentMonth()} styleConfig={styleConfig} client:load/>
+</div>

@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-11",
+  "testCommand": "node --test apps/site/tests/pocket-camera-rig.test.ts",
+  "tests": 9,
+  "passed": 9,
+  "failed": 0,
+  "checkCommand": "npm run check --workspace @folio/site",
+  "checkFiles": 88,
+  "checkErrors": 0,
+  "checkWarnings": 0,
+  "checkHints": 7,
+  "hintsFile": "apps/site/src/components/DesignerDesk.tsx",
+  "calibratedSHA256": "8e2c5e03819f7523990c653ac87fdcdbff1ae62af297f2e5f7d47068e02dcbd2",
+  "readyPose": {"panDeg": 0, "rollDeg": 90, "tiltDeg": 0, "screenDeg": 90},
+  "shutdownPose": {"panDeg": 90, "rollDeg": 0, "tiltDeg": 0, "screenDeg": 0},
+  "scope": "Pure runtime binding and actual GLB tests; browser visuals handled by root agent."
+}

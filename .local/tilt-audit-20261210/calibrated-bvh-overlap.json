@@ -1,0 +1,62 @@
+[
+  {
+    "file": "head-faces.json",
+    "angle": -30,
+    "fixedBVHOverlap": 14,
+    "outerBVHOverlap": 0
+  },
+  {
+    "file": "head-faces.json",
+    "angle": -20,
+    "fixedBVHOverlap": 0,
+    "outerBVHOverlap": 0
+  },
+  {
+    "file": "head-faces.json",
+    "angle": 0,
+    "fixedBVHOverlap": 0,
+    "outerBVHOverlap": 0
+  },
+  {
+    "file": "head-faces.json",
+    "angle": 20,
+    "fixedBVHOverlap": 14,
+    "outerBVHOverlap": 0
+  },
+  {
+    "file": "head-faces.json",
+    "angle": 30,
+    "fixedBVHOverlap": 14,
+    "outerBVHOverlap": 0
+  },
+  {
+    "file": "calibrated-head-faces.json",
+    "angle": -30,
+    "fixedBVHOverlap": 0,
+    "outerBVHOverlap": 0
+  },
+  {
+    "file": "calibrated-head-faces.json",
+    "angle": -20,
+    "fixedBVHOverlap": 0,
+    "outerBVHOverlap": 0
+  },
+  {
+    "file": "calibrated-head-faces.json",
+    "angle": 0,
+    "fixedBVHOverlap": 0,
+    "outerBVHOverlap": 0
+  },
+  {
+    "file": "calibrated-head-faces.json",
+    "angle": 20,
+    "fixedBVHOverlap": 0,
+    "outerBVHOverlap": 0
+  },
+  {
+    "file": "calibrated-head-faces.json",
+    "angle": 30,
+    "fixedBVHOverlap": 0,
+    "outerBVHOverlap": 0
+  }
+]

@@ -1,0 +1,49 @@
+---
+import type { PublicContent } from "@folio/shared";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { ClientRouter } from "astro:transitions";
+import { sitePath } from "../lib/paths";
+import "../styles/tokens.css";
+import "../styles/global.css";
+
+// 整站桌面材质预设（仅改此值即可切换整站基底）：
+// "cotton"（美术馆棉纸，默认）| "drafting"（设计师绘图台）| "linen"（温润浅亚麻）| "stone"（哑光石灰岩）
+const SURFACE_PRESET: "cotton" | "drafting" | "linen" | "stone" = "cotton";
+
+interface Props {
+  data: PublicContent;
+  active: string;
+  title?: string;
+  viewer?: boolean;
+}
+
+const { data, active, title, viewer } = Astro.props;
+const { appearance } = data;
+const brandTitle = (appearance.siteTitle || "Day Miyoshi").replace(/\.$/, "");
+const pageTitle = title ? `${title} · ${brandTitle}` : brandTitle;
+const metaDescription = (data.profile?.introduction || brandTitle).replace(/\s+/g, " ").trim();
+---
+<!doctype html>
+<html lang="zh-CN" data-theme="system" data-surface={SURFACE_PRESET}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={metaDescription} />
+    <link rel="icon" href={sitePath("favicon.svg")} type="image/svg+xml" />
+    <title>{pageTitle}</title>
+    <ClientRouter />
+    <script is:inline>
+      try {
+        const preference = localStorage.getItem("folio.theme");
+        if (["light", "dark", "system"].includes(preference)) document.documentElement.dataset.theme = preference;
+      } catch { /* Use the configured default when storage is unavailable. */ }
+    </script>
+  </head>
+  <body style={{ "--measure": `${appearance.maxWidth}px` }}>
+    <a class="skip-link" href="#main-content">跳到正文</a>
+    {!viewer && <Header data={data} active={active} />}
+    <main class:list={[{ wrap: !viewer }]} id="main-content"><slot /></main>
+    {!viewer && <Footer data={data} />}
+  </body>
+</html>

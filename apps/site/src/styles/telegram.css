@@ -1,0 +1,6 @@
+.telegram { position:relative; white-space:pre-wrap; }
+.telegram-accessible { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:pre; }
+.telegram-token:not(.telegram-space) { display:inline-block; max-width:100%; white-space:normal; }
+.telegram-char { display:inline-block; white-space:pre; }
+.telegram-space,.telegram-space .telegram-char { display:inline; white-space:pre-wrap; }
+.immersive-profile[data-phase="transitioning"] .telegram[data-motion-enabled="true"][data-ready="false"] { opacity:0; }

@@ -1,0 +1,23 @@
+.profile-planner { max-width:588px; margin-top:22px; }
+.planner-window { width:100%; padding-block:2px; overflow:visible; }
+.planner-table { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:var(--planner-gap,6px); margin:0; padding:0; list-style:none; }
+.planner-month { position:relative; display:grid; place-items:center; min-width:0; min-height:40px; padding:5px 4px calc(var(--planner-bar-thickness,6px) + 5px); text-align:center; border-radius:5px; background:var(--planner-month-bg,#eef0f2); }
+:root[data-theme=dark] .planner-month { background:color-mix(in srgb,var(--planner-month-bg,#eef0f2) 10%,var(--surface)); }
+@media(prefers-color-scheme:dark) { :root[data-theme=system] .planner-month { background:color-mix(in srgb,var(--planner-month-bg,#eef0f2) 10%,var(--surface)); } }
+.planner-month time { font-size:.8125rem; line-height:1.4; font-weight:550; }
+.planner-start { position:relative; font-size:.8125rem; font-weight:550; cursor:pointer; }
+.planner-start input { position:absolute; inset:0; opacity:0; width:100%; min-width:0; cursor:pointer; }
+.planner-start:focus-within { outline:2px solid var(--accent); outline-offset:3px; }
+.planner-bar { position:absolute; inset:auto 0 0; display:flex; }
+.planner-window .availability { position:relative; display:block; flex:1; min-width:0; height:26px; padding:0; border:0; border-radius:0; background:transparent; color:var(--ink); cursor:pointer; }
+.planner-bar [data-status=free] { --state-color:light-dark(#49956d,#73b791); }
+.planner-bar [data-status=busy] { --state-color:light-dark(#c45858,#db8181); }
+.planner-bar [data-status=unset] { --state-color:light-dark(#d6dce1,#636d78); cursor:default; }
+.availability::after { content:''; position:absolute; inset:auto 0 0; height:var(--planner-bar-thickness,6px); background:var(--state-color); transform-origin:left; }
+.availability:first-child::after { border-bottom-left-radius:5px; }
+.availability:last-child::after { border-bottom-right-radius:5px; }
+.availability-tip { pointer-events:none; position:absolute; z-index:3; left:50%; bottom:calc(var(--planner-bar-thickness,6px) + 6px); transform:translate(-50%,3px); opacity:0; padding:2px 7px; border-radius:5px; background:var(--ink); color:var(--surface); font-size:.75rem; line-height:1.5; white-space:nowrap; transition:opacity 150ms,transform 150ms; }
+.availability:focus-visible .availability-tip,.availability[data-selected=true] .availability-tip { opacity:1; transform:translate(-50%,0); }
+@media(hover:hover) { .availability:hover .availability-tip { opacity:1; transform:translate(-50%,0); } }
+@media(max-width:600px) { .planner-window { overflow-x:auto; padding-top:24px; margin-top:-24px; } .planner-table { min-width:553px; } .planner-window .availability { min-width:44px; min-height:44px; } }
+@media(prefers-reduced-motion:reduce) { .availability-tip { transition:none; } }

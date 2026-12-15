@@ -1,0 +1,960 @@
+/* 首页第一区：1:1 自由排版设计师工作台 */
+.designer-desk {
+  padding-top: clamp(6px, 1vw, 12px);
+  padding-bottom: clamp(6px, 1vw, 12px);
+}
+
+.desk-canvas {
+  position: relative;
+  width: 100%;
+  height: var(--desk-height, 540px);
+}
+
+.desk-slot {
+  position: absolute;
+  left: var(--pos-x, 0%);
+  top: var(--pos-y, 0%);
+  width: var(--item-w, auto);
+  z-index: var(--layer, 1);
+  transform: rotate(var(--tilt, 0deg));
+  transform-origin: center center;
+}
+
+.designer-desk[data-editing="true"] .desk-canvas {
+  outline: 1px dashed var(--grid);
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+
+.designer-desk[data-editing="true"] .desk-slot {
+  cursor: grab;
+  user-select: none;
+}
+
+.designer-desk[data-editing="true"] .desk-slot:active {
+  cursor: grabbing;
+}
+
+.desk-slot[data-selected="true"] {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+  z-index: 60 !important;
+}
+
+/* 编辑模式工具栏与手柄 */
+.desk-editor-bar {
+  position: sticky;
+  top: 66px;
+  z-index: 95;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: var(--stroke);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.desk-editor-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.desk-editor-bar button,
+.desk-exit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: var(--stroke);
+  border-radius: 5px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.78rem;
+}
+
+.desk-editor-bar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.desk-editor-bar button[data-active="true"] {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.desk-coords-readout {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--stroke);
+  border-radius: 5px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+.desk-guides-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+}
+
+.desk-guide-center-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px dashed rgba(40, 100, 151, 0.72);
+}
+
+.desk-guide-center-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 1px dashed rgba(40, 100, 151, 0.72);
+}
+
+.desk-snap-line {
+  position: absolute;
+  pointer-events: none;
+}
+
+.desk-snap-vertical {
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed #286497;
+}
+
+.desk-snap-horizontal {
+  left: 0;
+  right: 0;
+  border-top: 1px dashed #286497;
+}
+
+.desk-save-btn {
+  background: var(--ink) !important;
+  color: var(--surface) !important;
+  border-color: var(--ink) !important;
+}
+
+.desk-restore-wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.desk-restore-chip {
+  border-style: dashed !important;
+  color: var(--muted) !important;
+}
+
+.desk-editor-status {
+  font-size: 0.75rem;
+  color: var(--muted);
+  padding-inline: 4px;
+}
+
+.desk-note-composer {
+  margin-bottom: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.desk-note-composer input {
+  flex: 1;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: var(--stroke);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+.desk-note-composer button {
+  padding: 6px 14px;
+  border: var(--stroke);
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.8125rem;
+}
+
+.desk-edit-actions {
+  position: absolute;
+  top: -34px;
+  right: 0;
+  display: flex;
+  gap: 4px;
+  z-index: 5;
+}
+
+.desk-edit-actions button,
+.desk-handle {
+  min-width: 26px;
+  height: 26px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: var(--stroke);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+}
+
+.desk-action-pill {
+  padding: 0 8px !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.desk-photo-trigger {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.desk-diary-editor {
+  display: grid;
+  gap: 14px;
+}
+
+.desk-diary-title-input,
+.desk-diary-body-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: var(--stroke);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.desk-diary-title-input {
+  font-weight: 600;
+  font-size: 1.125rem;
+}
+
+.desk-diary-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.desk-diary-prose p {
+  white-space: pre-line;
+}
+
+.desk-handle {
+  position: absolute;
+  z-index: 5;
+}
+
+.desk-handle-rotate {
+  top: -34px;
+  left: 0;
+  cursor: grab;
+}
+
+.desk-handle-resize {
+  right: -13px;
+  bottom: -13px;
+  cursor: nwse-resize;
+}
+
+.desk-card {
+  display: block;
+  background: var(--surface);
+  border: var(--stroke);
+  border-radius: 4px;
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  transition: transform var(--quick) var(--ease), opacity var(--quick) var(--ease);
+}
+
+/* 1. 个人名片：3D 物理挂绳工牌舞台（透明区域事件穿透，编辑选框紧贴名片实际边缘） */
+.desk-lanyard-slot {
+  height: 390px;
+  pointer-events: none;
+}
+
+.designer-desk[data-editing="true"] .desk-lanyard-slot {
+  pointer-events: none;
+  cursor: default;
+}
+
+.designer-desk[data-editing="true"] .desk-lanyard-stage {
+  pointer-events: none;
+}
+
+.desk-lanyard-stage {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.desk-lanyard-edit-box {
+  position: absolute;
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+  border-radius: 6px;
+}
+
+.desk-lanyard-edit-box:active {
+  cursor: grabbing;
+}
+
+.desk-lanyard-edit-box[data-selected="true"] {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.desk-business-card {
+  padding: 22px 24px 18px;
+  border-radius: 4px;
+}
+
+.desk-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.desk-owner-title {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.desk-owner-title h1 {
+  font-size: clamp(1.8rem, 2.2vw, 2.05rem);
+  line-height: 1.16;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.desk-owner-role {
+  font-size: var(--text-meta);
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+.desk-avatar {
+  width: 68px;
+  height: 68px;
+  object-fit: cover;
+  object-position: center 41%;
+  border: var(--stroke);
+  flex: none;
+}
+
+.desk-owner-bio {
+  margin-top: 14px;
+  max-width: 26em;
+  font-size: 0.875rem;
+  line-height: 1.68;
+  color: var(--muted);
+}
+
+.desk-card-contacts {
+  margin-top: 16px;
+  padding-top: 11px;
+  border-top: var(--divider);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.desk-mail-link,
+.desk-social-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  color: var(--muted);
+  font-size: var(--text-meta);
+}
+
+.desk-mail-link span {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.01em;
+}
+
+.desk-social-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 2. 相册样张：精印相纸质感、细白边、无胶带 */
+.desk-photo-card {
+  padding: 8px 8px 9px;
+  border-radius: 3px;
+}
+
+.desk-photo-frame {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--wash);
+}
+
+.desk-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--motion) var(--ease);
+}
+
+.desk-photo-caption {
+  padding: 9px 3px 1px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.desk-photo-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.desk-photo-count {
+  font-size: var(--text-meta);
+  color: var(--muted);
+}
+
+/* 3. 黑胶唱片：方形哑光封套 + 右侧探出黑胶纹唱片 */
+.desk-vinyl-card {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.desk-vinyl-stage {
+  position: relative;
+  width: 244px;
+  height: 166px;
+  cursor: pointer;
+}
+
+@keyframes desk-vinyl-spin {
+  from { transform: translateX(48%) rotate(0deg); }
+  to { transform: translateX(48%) rotate(360deg); }
+}
+
+.desk-vinyl-card[data-playing="true"] .desk-vinyl-disc {
+  animation: desk-vinyl-spin 12s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-vinyl-card[data-playing="true"] .desk-vinyl-disc {
+    animation: none;
+  }
+}
+
+.desk-vinyl-disc {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #2a2a2a 0%, #151515 62%, #0e0e0e 100%);
+  box-shadow: var(--shadow-card);
+  transform: translateX(48%);
+  display: grid;
+  place-items: center;
+  transition: transform var(--motion) var(--ease);
+}
+
+.desk-vinyl-grooves {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.065) 0 1px,
+    transparent 1px 4.5px
+  );
+  pointer-events: none;
+}
+
+.desk-vinyl-label {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #262626;
+  background: #2b2b2b;
+  display: grid;
+  place-items: center;
+  color: #d4d2cd;
+}
+
+.desk-vinyl-label::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #141414;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.22);
+}
+
+.desk-vinyl-label img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.desk-vinyl-sleeve {
+  position: relative;
+  z-index: 1;
+  width: 166px;
+  height: 166px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--surface);
+  padding: 5px;
+  border: var(--stroke);
+  box-shadow: var(--shadow-card);
+}
+
+.desk-vinyl-sleeve img {
+  width: 100%;
+  height: 100%;
+  border-radius: 1.5px;
+  object-fit: cover;
+}
+
+.desk-vinyl-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.desk-vinyl-play {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  background: #FCFBF8;
+  color: #1C1917;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.desk-vinyl-meta {
+  width: 166px;
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.desk-vinyl-meta strong {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.desk-vinyl-meta span {
+  font-size: var(--text-meta);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* 4. 城市与天气：极简小尺寸纸卡 */
+.desk-weather-card {
+  width: fit-content;
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.desk-weather-city,
+.desk-weather-reading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.desk-weather-city {
+  font-size: 0.84375rem;
+  font-weight: 600;
+}
+
+.desk-weather-reading {
+  font-size: var(--text-meta);
+  color: var(--muted);
+}
+
+/* 5. 通知栏卡：深炭色厚卡纸 */
+.desk-projects-card {
+  width: 100%;
+  text-align: left;
+  padding: 13px 18px;
+  background: #21201E;
+  color: #F4F2ED;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.desk-notice-body {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #E6E3DC;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+:root[data-theme="dark"] .desk-projects-card {
+  background: #27292C;
+  border-color: rgba(255, 255, 255, 0.11);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .desk-projects-card {
+    background: #27292C;
+    border-color: rgba(255, 255, 255, 0.11);
+  }
+}
+
+.desk-projects-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.desk-projects-label {
+  font-size: var(--text-meta);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #B8B3A9;
+}
+
+.desk-projects-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 24px;
+  font-size: var(--text-meta);
+  color: #B8B3A9;
+}
+
+.desk-projects-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.desk-project-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 26px;
+  padding-block: 2px;
+}
+
+.desk-project-num {
+  font: var(--text-meta)/1.4 var(--mono);
+  color: #8E8A81;
+}
+
+.desk-project-name {
+  font-size: 0.9375rem;
+  font-weight: 550;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.desk-project-date {
+  font: var(--text-meta)/1.4 var(--mono);
+  color: #8E8A81;
+}
+
+/* 6. 日记本卡：素色特种纸书签卡（非亮黄便签） */
+.desk-bookmark-card {
+  width: 100%;
+  text-align: left;
+  padding: 16px 20px;
+  background: #F2EFE7;
+  border-left: 2px solid var(--ink);
+  display: grid;
+  gap: 8px;
+}
+
+:root[data-theme="dark"] .desk-bookmark-card {
+  background: #232527;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .desk-bookmark-card {
+    background: #232527;
+  }
+}
+
+.desk-bookmark-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: var(--text-meta);
+}
+
+.desk-kicker {
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.desk-bookmark-head time {
+  font-family: var(--mono);
+}
+
+.desk-bookmark-title {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.desk-bookmark-excerpt {
+  font-size: 0.84375rem;
+  line-height: 1.7;
+  color: var(--muted);
+  max-width: 26em;
+}
+
+/* 7. 半年排期条：极简窄条纸卡 */
+.desk-schedule-card {
+  padding: 13px 18px;
+  display: grid;
+  gap: 10px;
+}
+
+.desk-schedule-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.desk-schedule-title {
+  font-size: var(--text-meta);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.desk-schedule-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: var(--text-meta);
+  color: var(--muted);
+}
+
+.desk-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.desk-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.desk-status-dot[data-status="free"],
+.desk-schedule-bar[data-status="free"] {
+  background: var(--accent);
+}
+
+.desk-status-dot[data-status="busy"],
+.desk-schedule-bar[data-status="busy"] {
+  background: var(--grid);
+}
+
+.desk-schedule-bar[data-status="unset"] {
+  background: var(--wash);
+}
+
+.desk-schedule-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.desk-schedule-month {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.desk-schedule-month time {
+  font-size: var(--text-meta);
+  color: var(--muted);
+}
+
+.desk-schedule-bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+
+.desk-schedule-bar {
+  display: block;
+  height: 6px;
+  border-radius: 2px;
+}
+
+/* 8. 桌面模切贴纸与自定义文字卡 */
+.desk-sticker {
+  width: 100%;
+  user-select: none;
+  filter: drop-shadow(0 1px 1.5px rgba(20, 18, 15, 0.14))
+    drop-shadow(0 8px 18px rgba(20, 18, 15, 0.11));
+  transition: transform var(--quick) var(--ease), opacity var(--quick) var(--ease);
+}
+
+.desk-sticker img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.desk-custom-note {
+  padding: 12px 16px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+@media (hover: hover) {
+  .designer-desk[data-editing="false"] .desk-sticker:hover {
+    transform: translateY(-4px) scale(1.02);
+  }
+
+  .designer-desk[data-editing="false"] .desk-photo-card:hover,
+  .designer-desk[data-editing="false"] .desk-bookmark-card:hover,
+  .designer-desk[data-editing="false"] .desk-projects-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .designer-desk[data-editing="false"] .desk-vinyl-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .designer-desk[data-editing="false"] .desk-vinyl-card:hover .desk-vinyl-sleeve {
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .designer-desk[data-editing="false"] .desk-vinyl-card:hover .desk-vinyl-disc {
+    transform: translateX(53%);
+  }
+
+  .designer-desk[data-editing="false"] .desk-photo-card:hover .desk-photo-frame img {
+    transform: scale(1.02);
+  }
+
+  .desk-mail-link:hover,
+  .desk-social-btn:hover {
+    color: var(--ink);
+  }
+
+  .desk-projects-all:hover,
+  .desk-project-row:hover {
+    color: #FFFFFF;
+  }
+}
+
+/* 移动端自适应降级（<= 768px 自动忽略自由坐标，排成整齐卡片流） */
+@media (max-width: 768px) {
+  .desk-canvas {
+    height: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .desk-slot {
+    position: static;
+    width: 100%;
+    transform: none;
+  }
+
+  .desk-slot[data-desk-id="business-card"] {
+    order: -1;
+  }
+
+  .desk-sticker-slot {
+    justify-self: center;
+    width: min(140px, 45vw);
+  }
+
+  .desk-schedule-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}

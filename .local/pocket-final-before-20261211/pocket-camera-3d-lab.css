@@ -1,0 +1,28 @@
+.pocket3-lab { width: 100%; box-sizing: border-box; }
+.pocket3-lab button, .pocket3-lab select { min-height: 32px; }
+.pocket3-lab button { transition: transform 120ms ease, opacity 120ms ease; }
+.pocket3-lab button:active:not(:disabled) { transform: scale(.97); }
+.pocket3-lab button:disabled { cursor: default !important; opacity: .45; }
+.pocket3-lab select { width: 100%; font: inherit; }
+.pocket3-lab-grid > * { min-width: 0; }
+@media (max-width: 760px) {
+  .pocket3-lab-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .pocket3-lab button, .pocket3-lab select { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pocket3-lab button { transition: none; }
+}
+
+.pocket3-handheld { display: grid; gap: 10px; padding: 14px; border: 1px solid rgba(128,128,128,.25); border-radius: 12px; font-size: .8rem; }
+.pocket3-handheld label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.pocket3-handheld p { margin: 0; opacity: .75; }
+.pocket3-handheld-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pocket3-stabilizer-readout { margin: 0; font-variant-numeric: tabular-nums; }
+.pocket3-stabilizer-readout > div { display: grid; gap: 2px; padding-block: 5px; }
+.pocket3-stabilizer-readout dt { opacity: .7; }
+.pocket3-stabilizer-readout dd { margin: 0; overflow-wrap: anywhere; }
+
+.pocket3-handheld, .pocket3-stabilizer-readout { animation: pocket3-control-enter 160ms ease-out; }
+@keyframes pocket3-control-enter { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 760px) { .pocket3-handheld label { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .pocket3-handheld, .pocket3-stabilizer-readout { animation: none; } }

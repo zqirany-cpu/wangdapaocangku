@@ -1,0 +1,12 @@
+---
+import { loadPublicContent } from "@folio/shared/server";
+import Shell from "../layouts/Shell.astro";
+import CatalogHeading from "../components/CatalogHeading.astro";
+import Entries from "../components/Entries";
+const data = await loadPublicContent();
+---
+<Shell data={data} active="articles" title="文章">
+  <div class="catalog"><CatalogHeading heading={data.headings["articles-page"]} count={data.articles.length} unit="篇文章"/>
+    <Entries client:load entries={data.articles} kind="articles"/>
+  </div>
+</Shell>

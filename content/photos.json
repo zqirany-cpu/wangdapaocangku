@@ -1,0 +1,84 @@
+{
+  "albums": [
+    {
+      "id": "album-011b3daad85a8287baf9",
+      "status": "published",
+      "name": "山野",
+      "coverPhotoId": "after-the-mist"
+    },
+    {
+      "id": "album-ebec2d567e5f41ca3cb2",
+      "status": "published",
+      "name": "海岸",
+      "coverPhotoId": "tide-line"
+    },
+    {
+      "id": "album-f648d6712cf804d1769f",
+      "status": "published",
+      "name": "日常",
+      "coverPhotoId": "contact-sheet"
+    }
+  ],
+  "photos": [
+    {
+      "id": "after-the-mist",
+      "status": "published",
+      "title": "雾落山脊",
+      "englishTitle": "After the Mist",
+      "image": "ridge.jpg",
+      "category": "山野",
+      "location": "山脊步道",
+      "date": "2026-11-14",
+      "alt": "薄雾浮在长满常青树的岩石山坡上",
+      "albumId": "album-011b3daad85a8287baf9"
+    },
+    {
+      "id": "tide-line",
+      "status": "published",
+      "title": "潮汐的边缘",
+      "englishTitle": "Tide Line",
+      "image": "coast.jpg",
+      "category": "海岸",
+      "location": "礁石海岸",
+      "date": "2026-08-09",
+      "alt": "海浪沿着岩石海岸起伏",
+      "albumId": "album-ebec2d567e5f41ca3cb2"
+    },
+    {
+      "id": "contact-sheet",
+      "status": "published",
+      "title": "工作台一角",
+      "englishTitle": "At the Desk",
+      "image": "studio.jpg",
+      "category": "日常",
+      "location": "工作台",
+      "date": "2026-07-26",
+      "alt": "摆着胶片相机和笔记本的桌面",
+      "albumId": "album-f648d6712cf804d1769f"
+    },
+    {
+      "id": "quiet-water",
+      "status": "hidden",
+      "title": "青色湖面",
+      "englishTitle": "Quiet Water",
+      "image": "lake.jpg",
+      "category": "山野",
+      "location": "高山湖畔",
+      "date": "2026-10-23",
+      "alt": "雪峰倒映在青绿色的山间湖面",
+      "albumId": "album-011b3daad85a8287baf9"
+    },
+    {
+      "id": "trees-in-cloud",
+      "status": "hidden",
+      "title": "林间的低云",
+      "englishTitle": "Low Clouds",
+      "image": "forest.jpg",
+      "category": "山野",
+      "location": "针叶林",
+      "date": "2026-09-19",
+      "alt": "深绿色森林的树冠之间飘着山雾",
+      "albumId": "album-011b3daad85a8287baf9"
+    }
+  ]
+}

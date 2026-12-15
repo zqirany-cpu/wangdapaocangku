@@ -1,0 +1,79 @@
+[
+  {
+    "angle": -30,
+    "rotorFixed": [
+      0,
+      0
+    ],
+    "rotorOuter": [
+      0,
+      0
+    ]
+  },
+  {
+    "angle": -20,
+    "rotorFixed": [
+      0,
+      0
+    ],
+    "rotorOuter": [
+      0,
+      0
+    ]
+  },
+  {
+    "angle": -10,
+    "rotorFixed": [
+      0,
+      0
+    ],
+    "rotorOuter": [
+      0,
+      0
+    ]
+  },
+  {
+    "angle": 0,
+    "rotorFixed": [
+      0,
+      0
+    ],
+    "rotorOuter": [
+      0,
+      0
+    ]
+  },
+  {
+    "angle": 10,
+    "rotorFixed": [
+      0,
+      0
+    ],
+    "rotorOuter": [
+      0,
+      0
+    ]
+  },
+  {
+    "angle": 20,
+    "rotorFixed": [
+      0,
+      0
+    ],
+    "rotorOuter": [
+      0,
+      0
+    ]
+  },
+  {
+    "angle": 30,
+    "rotorFixed": [
+      0,
+      0
+    ],
+    "rotorOuter": [
+      0,
+      0
+    ]
+  }
+]

@@ -1,0 +1,134 @@
+[
+  {
+    "requested": {
+      "width": 1366,
+      "height": 768
+    },
+    "controlsVisible": true,
+    "fit": "contain",
+    "layout": [
+      1351,
+      1351,
+      769,
+      769
+    ],
+    "natural": [
+      1920,
+      1280
+    ],
+    "viewport": [
+      1366,
+      769
+    ]
+  },
+  {
+    "requested": {
+      "width": 1920,
+      "height": 1080
+    },
+    "controlsVisible": true,
+    "fit": "contain",
+    "layout": [
+      1905,
+      1905,
+      1080,
+      1080
+    ],
+    "natural": [
+      1920,
+      1280
+    ],
+    "viewport": [
+      1921,
+      1080
+    ]
+  },
+  {
+    "requested": {
+      "width": 2560,
+      "height": 1440
+    },
+    "controlsVisible": true,
+    "fit": "contain",
+    "layout": [
+      2545,
+      2545,
+      1440,
+      1440
+    ],
+    "natural": [
+      1920,
+      1280
+    ],
+    "viewport": [
+      2560,
+      1440
+    ]
+  },
+  {
+    "requested": {
+      "width": 3840,
+      "height": 2160
+    },
+    "controlsVisible": true,
+    "fit": "contain",
+    "layout": [
+      3825,
+      3825,
+      2160,
+      2160
+    ],
+    "natural": [
+      1920,
+      1280
+    ],
+    "viewport": [
+      3840,
+      2160
+    ]
+  },
+  {
+    "requested": {
+      "width": 683,
+      "height": 768
+    },
+    "controlsVisible": true,
+    "fit": "contain",
+    "layout": [
+      668,
+      668,
+      769,
+      769
+    ],
+    "natural": [
+      1920,
+      1280
+    ],
+    "viewport": [
+      683,
+      769
+    ]
+  },
+  {
+    "requested": {
+      "width": 390,
+      "height": 844
+    },
+    "controlsVisible": true,
+    "fit": "contain",
+    "layout": [
+      375,
+      375,
+      844,
+      844
+    ],
+    "natural": [
+      1920,
+      1280
+    ],
+    "viewport": [
+      390,
+      844
+    ]
+  }
+]

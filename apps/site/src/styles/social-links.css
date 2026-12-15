@@ -1,0 +1,16 @@
+.socials .social-link { display:grid; place-items:center start; min-width:28px; min-height:30px; padding:0; border:0; color:var(--muted); background:transparent; cursor:pointer; }
+.social-icon { width:17px; height:17px; object-fit:contain; }
+.social-dialog { width:min(380px,calc(100% - 32px)); max-height:85dvh; padding:28px; border:var(--stroke); border-radius:12px; color:var(--ink); background:var(--surface); }
+.social-dialog[open] { animation:social-reveal 180ms var(--ease); }
+.social-dialog::backdrop { background:rgb(15 25 35 / .5); }
+.social-dialog h2 { font-size:1.25rem; margin:0 32px 18px 0; }
+.social-close { position:absolute; top:12px; right:12px; width:36px; height:36px; display:grid; place-items:center; border:0; background:transparent; color:var(--ink); }
+.social-qr { width:100%; max-height:330px; object-fit:contain; margin-block:16px; background:white; }
+.social-handle { display:grid; justify-items:start; gap:12px; overflow-wrap:anywhere; }
+.social-handle button { display:inline-flex; align-items:center; gap:7px; min-height:38px; padding:7px 12px; border:var(--stroke); border-radius:5px; background:var(--surface); color:var(--ink); }
+.social-destination { display:inline-flex; padding-block:12px; text-decoration:underline; text-underline-offset:4px; }
+.social-dialog > p { color:var(--muted); font-size:.875rem; }
+html:has(.social-dialog[open]) { overflow:hidden; }
+@keyframes social-reveal { from { opacity:0; transform:translateY(5px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media(max-width:700px) { .socials .social-link,.social-close,.social-handle button { min-width:44px; min-height:44px; } }
+@media(prefers-reduced-motion:reduce) { .social-dialog[open] { animation:none; } }

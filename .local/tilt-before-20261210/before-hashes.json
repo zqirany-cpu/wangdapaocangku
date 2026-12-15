@@ -1,0 +1,27 @@
+[
+  {
+    "Algorithm": "SHA256",
+    "Hash": "46CCF1D41120A1F8AF6ED33800D7473AF5CF0C8E0D1B299C33A38EEA7CA93C2C",
+    "Path": "G:\\112211\\Gemini\\网站\\miyoshi-redesign\\apps\\site\\src\\components\\pocket-camera\\PocketCamera3DLab.tsx"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "6C68194D7847DB2586803ABE7BD179BBA12668525E693C92D0280E577CEA184D",
+    "Path": "G:\\112211\\Gemini\\网站\\miyoshi-redesign\\content\\media\\models\\pocket3.glb"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "89BCA327D9D2BEBD91F679969C624001EC0DF8B77E72EBC7593CE9628DC81602",
+    "Path": "G:\\112211\\Gemini\\网站\\miyoshi-redesign\\content\\media\\models\\pocket3-rigged.glb"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "6C68194D7847DB2586803ABE7BD179BBA12668525E693C92D0280E577CEA184D",
+    "Path": "G:\\112211\\Gemini\\网站\\miyoshi-redesign\\apps\\site\\public\\local-models\\pocket3.glb"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "89BCA327D9D2BEBD91F679969C624001EC0DF8B77E72EBC7593CE9628DC81602",
+    "Path": "G:\\112211\\Gemini\\网站\\miyoshi-redesign\\apps\\site\\public\\local-models\\pocket3-rigged.glb"
+  }
+]

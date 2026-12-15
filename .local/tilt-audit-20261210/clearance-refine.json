@@ -1,0 +1,1559 @@
+[
+  {
+    "radius": 0.1,
+    "changedUniqueVertices": 4,
+    "maxWorldDisplacement": 0.00037767088026259197,
+    "fiveAngles": [
+      {
+        "angle": -30,
+        "rotorFixed": [
+          8,
+          4
+        ]
+      },
+      {
+        "angle": -20,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 0,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 20,
+        "rotorFixed": [
+          2,
+          4
+        ]
+      },
+      {
+        "angle": 30,
+        "rotorFixed": [
+          6,
+          5
+        ]
+      }
+    ]
+  },
+  {
+    "radius": 0.1001,
+    "changedUniqueVertices": 6,
+    "maxWorldDisplacement": 0.00047767343055482196,
+    "fiveAngles": [
+      {
+        "angle": -30,
+        "rotorFixed": [
+          2,
+          4
+        ]
+      },
+      {
+        "angle": -20,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 0,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 20,
+        "rotorFixed": [
+          2,
+          2
+        ]
+      },
+      {
+        "angle": 30,
+        "rotorFixed": [
+          2,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "radius": 0.1002,
+    "changedUniqueVertices": 8,
+    "maxWorldDisplacement": 0.0005776759664706231,
+    "fiveAngles": [
+      {
+        "angle": -30,
+        "rotorFixed": [
+          2,
+          2
+        ]
+      },
+      {
+        "angle": -20,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 0,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 20,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 30,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "radius": 0.1003,
+    "changedUniqueVertices": 8,
+    "maxWorldDisplacement": 0.0006776758416760526,
+    "fiveAngles": [
+      {
+        "angle": -30,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -20,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 0,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 20,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 30,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      }
+    ],
+    "denseOneDegree": [
+      {
+        "angle": -30,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -29,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -28,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -27,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -26,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -25,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -24,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -23,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -22,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -21,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -20,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -19,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -18,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -17,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -16,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -15,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -14,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -13,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -12,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -11,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -10,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -9,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -8,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -7,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -6,
+        "rotorFixed": [
+          1,
+          1
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -5,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -4,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -3,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -2,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -1,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 0,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 1,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 2,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 3,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 4,
+        "rotorFixed": [
+          2,
+          2
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 5,
+        "rotorFixed": [
+          1,
+          1
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 6,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 7,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 8,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 9,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 10,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 11,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 12,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 13,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 14,
+        "rotorFixed": [
+          1,
+          1
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 15,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 16,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 17,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 18,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 19,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 20,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 21,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 22,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 23,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 24,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 25,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 26,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 27,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 28,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 29,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 30,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "radius": 0.1004,
+    "changedUniqueVertices": 8,
+    "maxWorldDisplacement": 0.0007776731643356657,
+    "fiveAngles": [
+      {
+        "angle": -30,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -20,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 0,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 20,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 30,
+        "rotorFixed": [
+          0,
+          0
+        ]
+      }
+    ],
+    "denseOneDegree": [
+      {
+        "angle": -30,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -29,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -28,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -27,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -26,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -25,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -24,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -23,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -22,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -21,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -20,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -19,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -18,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -17,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -16,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -15,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -14,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -13,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -12,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -11,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -10,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -9,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -8,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -7,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -6,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -5,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -4,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -3,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -2,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": -1,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 0,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 1,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 2,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 3,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 4,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 5,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 6,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 7,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 8,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 9,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 10,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 11,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 12,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 13,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 14,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 15,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 16,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 17,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 18,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 19,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 20,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 21,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 22,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 23,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 24,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 25,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 26,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 27,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 28,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 29,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      },
+      {
+        "angle": 30,
+        "rotorFixed": [
+          0,
+          0
+        ],
+        "rotorOuter": [
+          0,
+          0
+        ]
+      }
+    ],
+    "selected": true
+  }
+]

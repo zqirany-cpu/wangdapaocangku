@@ -1,0 +1,12 @@
+[
+  {
+    "Algorithm": "SHA256",
+    "Hash": "1E393FBED09A4F8E69DB53A998B67F2AED83148F86B64A2890FB4CE77DBAA592",
+    "Path": "G:\\112211\\Gemini\\网站\\miyoshi-redesign\\content\\media\\models\\pocket3-tilt-calibrated.glb"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "03E6E323C2B41C7BBAADFC359111782B2D24BEB257EA505C15E8EE03D3A0D915",
+    "Path": "G:\\112211\\Gemini\\网站\\miyoshi-redesign\\apps\\site\\src\\components\\pocket-camera\\PocketCameraRig.ts"
+  }
+]

@@ -1,0 +1,14 @@
+---
+import { defaultBoard, type Board, type GuestInteraction, type PublicContent, type SectionHeading } from "@folio/shared";
+import { Pin } from "lucide-react";
+import SectionTitle from "./SectionTitle.astro";
+import BoardCanvas from "./BoardCanvas";
+interface Props { notes: PublicContent["notes"]; board?: Board; heading: SectionHeading; interactions?: GuestInteraction }
+const { notes, board = defaultBoard, heading, interactions } = Astro.props;
+---
+<section class="home-section" aria-label="灵感板">
+  <SectionTitle heading={heading} id="board-title">
+    <span class="section-meta"><Pin size={14} strokeWidth={1.6}/>{notes.length} 枚灵感</span>
+  </SectionTitle>
+  <BoardCanvas notes={notes} board={board} interactions={interactions} client:load />
+</section>

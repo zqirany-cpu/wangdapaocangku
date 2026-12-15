@@ -1,0 +1,24 @@
+---
+import { loadPublicContent } from "@folio/shared/server";
+import Shell from "../layouts/Shell.astro";
+import DesignerDesk from "../components/DesignerDesk";
+
+const data = await loadPublicContent();
+---
+<Shell data={data} active="home">
+  <DesignerDesk
+    client:load
+    desk={data.desk}
+    profile={data.profile}
+    socials={data.socials}
+    weather={data.weather}
+    albums={data.albums}
+    photos={data.photos}
+    articles={data.articles}
+    projects={data.projects}
+    schedule={data.schedule}
+    tracks={data.music}
+    musicAlbums={data.musicAlbums}
+    experience={data.experience}
+  />
+</Shell>

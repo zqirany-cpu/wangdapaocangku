@@ -1,0 +1,179 @@
+[
+  {
+    "roll": 30,
+    "tilt": 0,
+    "pairs": [
+      {
+        "branch": "Object_8",
+        "outer": "Object_45",
+        "triPairs": 33,
+        "crossings": [
+          17,
+          10
+        ]
+      }
+    ]
+  },
+  {
+    "roll": 60,
+    "tilt": 0,
+    "pairs": [
+      {
+        "branch": "Object_8",
+        "outer": "Object_45",
+        "triPairs": 31,
+        "crossings": [
+          19,
+          13
+        ]
+      }
+    ]
+  },
+  {
+    "roll": 90,
+    "tilt": 0,
+    "pairs": [
+      {
+        "branch": "Object_8",
+        "outer": "Object_45",
+        "triPairs": 29,
+        "crossings": [
+          14,
+          16
+        ]
+      },
+      {
+        "branch": "Object_8",
+        "outer": "Object_5",
+        "triPairs": 22,
+        "crossings": [
+          12,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "roll": -30,
+    "tilt": 0,
+    "pairs": [
+      {
+        "branch": "Object_8",
+        "outer": "Object_5",
+        "triPairs": 5,
+        "crossings": [
+          4,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "roll": -60,
+    "tilt": 0,
+    "pairs": [
+      {
+        "branch": "Object_8",
+        "outer": "Object_5",
+        "triPairs": 52,
+        "crossings": [
+          26,
+          15
+        ]
+      }
+    ]
+  },
+  {
+    "roll": -90,
+    "tilt": 0,
+    "pairs": [
+      {
+        "branch": "Object_8",
+        "outer": "Object_5",
+        "triPairs": 55,
+        "crossings": [
+          29,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "roll": 90,
+    "tilt": -30,
+    "pairs": [
+      {
+        "branch": "Object_8",
+        "outer": "Object_45",
+        "triPairs": 29,
+        "crossings": [
+          14,
+          16
+        ]
+      },
+      {
+        "branch": "Object_8",
+        "outer": "Object_5",
+        "triPairs": 22,
+        "crossings": [
+          12,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "roll": 90,
+    "tilt": 30,
+    "pairs": [
+      {
+        "branch": "Object_8",
+        "outer": "Object_45",
+        "triPairs": 29,
+        "crossings": [
+          14,
+          16
+        ]
+      },
+      {
+        "branch": "Object_8",
+        "outer": "Object_5",
+        "triPairs": 22,
+        "crossings": [
+          12,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "roll": -90,
+    "tilt": -30,
+    "pairs": [
+      {
+        "branch": "Object_8",
+        "outer": "Object_5",
+        "triPairs": 55,
+        "crossings": [
+          29,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "roll": -90,
+    "tilt": 30,
+    "pairs": [
+      {
+        "branch": "Object_8",
+        "outer": "Object_5",
+        "triPairs": 55,
+        "crossings": [
+          29,
+          19
+        ]
+      }
+    ]
+  }
+]

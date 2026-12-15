@@ -1,0 +1,12 @@
+[
+  {
+    "id": "mountain-air",
+    "status": "published",
+    "durationSeconds": 12,
+    "title": "Mountain Air",
+    "artist": "Day Miyoshi",
+    "audio": "ambient.wav",
+    "cover": "forest.jpg",
+    "lyrics": []
+  }
+]

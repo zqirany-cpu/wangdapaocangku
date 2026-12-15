@@ -1,0 +1,752 @@
+[
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      0,
+      0
+    ],
+    "bodyRoll": 0,
+    "bodyPitch": 0,
+    "error": 1.7075472925031877e-06,
+    "roll": 90.00000000000018,
+    "tilt": 181.1825448902182,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      0,
+      0
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.829673078902933e-06,
+    "roll": 75.00002240707583,
+    "tilt": 173.18254643488902,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      0,
+      0
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.182619578303746e-06,
+    "roll": 75.00002112612773,
+    "tilt": 189.1825233984835,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      0,
+      0
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.829673078902933e-06,
+    "roll": 104.99997682736394,
+    "tilt": 173.182564581506,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      0,
+      0
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.182619578303746e-06,
+    "roll": 104.99997358781594,
+    "tilt": 189.18254353699047,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      -20,
+      -15
+    ],
+    "bodyRoll": 0,
+    "bodyPitch": 0,
+    "error": 2.4148365394514667e-06,
+    "roll": 90.00000000000018,
+    "tilt": 166.1825448902182,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      -20,
+      -15
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.182619578303746e-06,
+    "roll": 78.62485849117066,
+    "tilt": 153.52344513043863,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      -20,
+      -15
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.829673078902933e-06,
+    "roll": 73.19064990860943,
+    "tilt": 168.4457054689901,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      -20,
+      -15
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.182619578303746e-06,
+    "roll": 106.80934770323863,
+    "tilt": 163.91938113542886,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      -20,
+      -15
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.182619578303746e-06,
+    "roll": 101.37513715107073,
+    "tilt": 178.84164562958065,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      -20,
+      15
+    ],
+    "bodyRoll": 0,
+    "bodyPitch": 0,
+    "error": 1.7075472925031877e-06,
+    "roll": 90.00000000000018,
+    "tilt": 196.1825448902182,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      -20,
+      15
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.829673078902933e-06,
+    "roll": 78.62486742301962,
+    "tilt": 183.5234464996577,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      -20,
+      15
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.182619578303746e-06,
+    "roll": 73.19065176110854,
+    "tilt": 198.44570771848961,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      -20,
+      15
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.517745487845101e-06,
+    "roll": 106.80934616584224,
+    "tilt": 193.9193819823318,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      -20,
+      15
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.517745487845101e-06,
+    "roll": 101.37512746217607,
+    "tilt": 208.84164455146154,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      20,
+      -15
+    ],
+    "bodyRoll": 0,
+    "bodyPitch": 0,
+    "error": 0,
+    "roll": 90.00000000000018,
+    "tilt": 166.1825448902182,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      20,
+      -15
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.182619578303746e-06,
+    "roll": 73.19065011059591,
+    "tilt": 163.91935843205195,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      20,
+      -15
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.517745487845101e-06,
+    "roll": 78.62486159435792,
+    "tilt": 178.84162588692521,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      20,
+      -15
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 3.4150945850063755e-06,
+    "roll": 101.37513727027721,
+    "tilt": 153.5234625766375,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      20,
+      -15
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.182619578303746e-06,
+    "roll": 106.80934837801333,
+    "tilt": 168.44572893975788,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      20,
+      15
+    ],
+    "bodyRoll": 0,
+    "bodyPitch": 0,
+    "error": 2.4148365394514667e-06,
+    "roll": 90.00000000000018,
+    "tilt": 196.1825448902182,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      20,
+      15
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.182619578303746e-06,
+    "roll": 73.19065180414132,
+    "tilt": 193.91935993679755,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      20,
+      15
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.182619578303746e-06,
+    "roll": 78.6248589437268,
+    "tilt": 208.84162694150754,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      20,
+      15
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.517745487845101e-06,
+    "roll": 101.3751403372084,
+    "tilt": 183.52346275860046,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "ReadyPose",
+    "aim": [
+      20,
+      15
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.182619578303746e-06,
+    "roll": 106.80934673004897,
+    "tilt": 198.44572963108396,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      0,
+      0
+    ],
+    "bodyRoll": 0,
+    "bodyPitch": 0,
+    "error": 2.4148365394514667e-06,
+    "roll": 90.00000000000018,
+    "tilt": 181.1825448902182,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      0,
+      0
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.517745487845101e-06,
+    "roll": 104.99998503033724,
+    "tilt": 189.1825130219621,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      0,
+      0
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.182619578303746e-06,
+    "roll": 104.99997388957462,
+    "tilt": 173.18254358047943,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      0,
+      0
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.182619578303746e-06,
+    "roll": 75.00002803866026,
+    "tilt": 189.1825472875782,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      0,
+      0
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.517745487845101e-06,
+    "roll": 75.00001885648061,
+    "tilt": 173.18257235502412,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      -20,
+      -15
+    ],
+    "bodyRoll": 0,
+    "bodyPitch": 0,
+    "error": 3.4150945850063755e-06,
+    "roll": 90.00000000000018,
+    "tilt": 166.1825448902182,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      -20,
+      -15
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.829673078902933e-06,
+    "roll": 101.37514557661952,
+    "tilt": 178.84161682655778,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      -20,
+      -15
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 5.122641877509564e-06,
+    "roll": 106.80934803950451,
+    "tilt": 163.91935232858307,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      -20,
+      -15
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.517745487845101e-06,
+    "roll": 73.19065239783679,
+    "tilt": 168.44573568041747,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      -20,
+      -15
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.829673078902933e-06,
+    "roll": 78.62485710639038,
+    "tilt": 153.52346896572197,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      -20,
+      15
+    ],
+    "bodyRoll": 0,
+    "bodyPitch": 0,
+    "error": 2.9575586669421963e-06,
+    "roll": 90.00000000000018,
+    "tilt": 196.1825448902182,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      -20,
+      15
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.517745487845101e-06,
+    "roll": 101.37514987216248,
+    "tilt": 208.84161824156038,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      -20,
+      15
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.829673078902933e-06,
+    "roll": 106.80934917950476,
+    "tilt": 193.9193533655283,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      -20,
+      15
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.517745487845101e-06,
+    "roll": 73.1906514057997,
+    "tilt": 198.44573607743547,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      -20,
+      15
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.829673078902933e-06,
+    "roll": 78.62485300948602,
+    "tilt": 183.52346927158945,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      20,
+      -15
+    ],
+    "bodyRoll": 0,
+    "bodyPitch": 0,
+    "error": 2.4148365394514667e-06,
+    "roll": 90.00000000000018,
+    "tilt": 166.1825448902182,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      20,
+      -15
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.829673078902933e-06,
+    "roll": 106.80935061311088,
+    "tilt": 168.4456968213639,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      20,
+      -15
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.829673078902933e-06,
+    "roll": 101.3751351458255,
+    "tilt": 153.5234478429832,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      20,
+      -15
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.182619578303746e-06,
+    "roll": 78.62486867139573,
+    "tilt": 178.84164455871152,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      20,
+      -15
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.517745487845101e-06,
+    "roll": 73.19065127545608,
+    "tilt": 163.91938913540866,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      20,
+      15
+    ],
+    "bodyRoll": 0,
+    "bodyPitch": 0,
+    "error": 0,
+    "roll": 90.00000000000018,
+    "tilt": 196.1825448902182,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      20,
+      15
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 3.818191820832845e-06,
+    "roll": 106.80935466631898,
+    "tilt": 198.44569866050773,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      20,
+      15
+    ],
+    "bodyRoll": -14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 4.182619578303746e-06,
+    "roll": 101.3751286276799,
+    "tilt": 183.52344866339365,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      20,
+      15
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": -7.999989504872661,
+    "error": 4.182619578303746e-06,
+    "roll": 78.62487438820993,
+    "tilt": 208.84164346070048,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  },
+  {
+    "mode": "SelfiePose",
+    "aim": [
+      20,
+      15
+    ],
+    "bodyRoll": 14.999980321636246,
+    "bodyPitch": 7.999989504872661,
+    "error": 3.818191820832845e-06,
+    "roll": 73.19064772262445,
+    "tilt": 193.91938927916686,
+    "rotorFixed": 0,
+    "rotorOuter": 0,
+    "forkOuter": 0
+  }
+]

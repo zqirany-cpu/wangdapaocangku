@@ -1,0 +1,87 @@
+{
+  "profile": {
+    "id": "lin-yu",
+    "status": "published",
+    "name": "吉三吉",
+    "englishName": "Day Miyoshi",
+    "role": "画师",
+    "signature": "在日常与山海之间，整理一些视觉与影像记录。",
+    "bio": "这里收着近期的设计项目、胶片样张与随笔。",
+    "avatar": "image-b45f61ec-3035-471a-a5ee-1b11c1e5b920.jpg",
+    "heroImage": "ridge.jpg",
+    "heroTitle": "Field Notes",
+    "heroCaption": "山野之间"
+  },
+  "socials": [
+    {
+      "id": "github",
+      "status": "published",
+      "platform": "instagram",
+      "label": "小红书",
+      "url": "https://xhslink.cn/o/AAk8OIzgmHT"
+    },
+    {
+      "id": "email",
+      "status": "published",
+      "platform": "mail",
+      "label": "邮件",
+      "url": "mailto:linyu@example.com"
+    }
+  ],
+  "weather": {
+    "id": "hangzhou",
+    "status": "published",
+    "city": "广州",
+    "cityEnglish": "zhongshan",
+    "condition": "多云",
+    "temperatureC": 18,
+    "regionId": "442000",
+    "latitude": 22.519713,
+    "longitude": 113.387035
+  },
+  "layout": {
+    "id": "home-layout",
+    "status": "published",
+    "sections": [
+      "profile",
+      "schedule",
+      "board",
+      "photos",
+      "articles"
+    ],
+    "version": 21
+  },
+  "appearance": {
+    "id": "site-appearance",
+    "status": "published",
+    "theme": "system",
+    "siteTitle": "Day Miyoshi",
+    "navTitle": "Day Miyoshi"
+  },
+  "background": {
+    "id": "site-background",
+    "status": "published",
+    "type": "solid",
+    "color": "#F6F4EF",
+    "effects": {
+      "enabled": false,
+      "type": "lines",
+      "intensity": 4,
+      "speed": 1
+    }
+  },
+  "components": {
+    "id": "site-components",
+    "status": "published",
+    "musicPlayer": true,
+    "articleLimit": 3,
+    "photoLimit": 4,
+    "board": {
+      "width": 1200,
+      "height": 520,
+      "background": {
+        "type": "dots"
+      }
+    }
+  }
+}

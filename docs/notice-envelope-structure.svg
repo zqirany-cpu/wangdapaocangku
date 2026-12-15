@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1120" viewBox="0 0 1500 1120">
+ <defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#306880"/></marker>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#e5e8e9" stroke-width="1"/></pattern>
+ </defs>
+ <rect width="1500" height="1120" fill="#faf9f6"/>
+ <g font-family="Microsoft YaHei,PingFang SC,sans-serif" fill="#263740">
+  <text x="46" y="58" font-size="30" font-weight="700">公告信封分层与坐标规范</text>
+  <text x="46" y="91" font-size="16" fill="#687984">工程结构示意，非最终美术。所有 E 图层共用 1600×1600 透明画布，禁止自动裁边或各自改变透视。</text>
+
+  <rect x="35" y="125" width="445" height="490" rx="8" fill="url(#grid)" stroke="#d2dadd"/>
+  <text x="55" y="157" font-size="21" font-weight="600">E：正视叠加注册关系</text>
+  <g transform="translate(0 60)">
+  <rect x="72" y="338" width="308" height="203.5" fill="#b8cad9" stroke="#7d96aa" stroke-width="2"/>
+  <path d="M72 338H380L226 214.8Z" fill="#dce5ec" stroke="#7d96aa" stroke-width="2"/>
+  <rect x="160" y="342.4" width="132" height="198" fill="#f7f2e8" stroke="#b48a50" stroke-width="2"/>
+  <path d="M72 338L226 460.1L380 338V541.5H72Z" fill="#b8cad9" stroke="#7d96aa" stroke-width="2"/>
+  <path d="M72 338H380L226 461.2Z" fill="none" stroke="#7793aa" stroke-width="2" stroke-dasharray="7 5"/>
+  <rect x="160" y="131.2" width="132" height="198" fill="#f7f2e8" fill-opacity=".65" stroke="#b48a50" stroke-width="2" stroke-dasharray="7 5"/>
+  <ellipse cx="226" cy="452.4" rx="33" ry="30.25" fill="#d8a6b2" fill-opacity=".8" stroke="#a56e7d" stroke-width="2"/>
+  <path d="M313 375V211" fill="none" stroke="#306880" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="58" y1="338" x2="414" y2="338" stroke="#af5a4d" stroke-width="2" stroke-dasharray="8 5"/>
+  <circle cx="226" cy="338" r="4" fill="#af5a4d"/>
+  <text x="320" y="202" font-size="15">抽纸 Y=-960</text>
+  <text x="306" y="328" font-size="14" fill="#9c4a41">折线 Y=620</text>
+  </g>
+
+  <text x="520" y="154" font-size="21" font-weight="600">局部层级与遮挡</text>
+  <g font-size="18">
+   <rect x="520" y="181" width="375" height="47" rx="4" fill="#edf0f2"/><text x="539" y="212">10　背板（最后）</text>
+   <rect x="532" y="237" width="375" height="47" rx="4" fill="#dce6ed"/><text x="551" y="268">20　内衬</text>
+   <rect x="544" y="293" width="375" height="47" rx="4" fill="#d3e0e9"/><text x="563" y="324">25　打开封盖（在纸后）</text>
+   <rect x="556" y="349" width="375" height="47" rx="4" fill="#f7f2e8" stroke="#b48a50"/><text x="575" y="380">30　信纸：600×900，2:3</text>
+   <rect x="568" y="405" width="375" height="47" rx="4" fill="#b8cad9"/><text x="587" y="436">40　前袋遮住纸的袋内部分</text>
+   <rect x="580" y="461" width="375" height="47" rx="4" fill="#c5d4df"/><text x="599" y="492">50　闭合封盖（在纸前）</text>
+   <rect x="592" y="517" width="375" height="47" rx="4" fill="#e8c7cf"/><text x="611" y="548">60 / 61　完整火漆＋原徽章</text>
+  </g>
+  <text x="520" y="598" font-size="15" fill="#687984">封盖侧视时切换 25 / 50；素材不预做打开姿态。</text>
+
+  <rect x="1003" y="125" width="452" height="490" rx="8" fill="#fff" stroke="#d2dadd"/>
+  <text x="1023" y="157" font-size="21" font-weight="600">必须共用的注册点</text>
+  <g font-size="17">
+   <text x="1023" y="199">① 母版：1600×1600，原点不变</text>
+   <text x="1023" y="241">② 封盖轴：(800,620)</text>
+   <text x="1023" y="283">③ 闭合尖端：(800,1180)</text>
+   <text x="1023" y="325">④ 打开尖端：(800,60)</text>
+   <text x="1023" y="367">⑤ 纸初始：(500,640)，600×900</text>
+   <text x="1023" y="409">⑥ 抽出后：(500,-320)</text>
+   <text x="1023" y="451">⑦ 前袋 V 口中心：(800,1175)</text>
+   <text x="1023" y="493">⑧ 透明区域不接收点击</text>
+  </g>
+  <text x="1023" y="551" font-size="16" fill="#9c4a41">不允许：修补旧蜡、拉伸图案、</text>
+  <text x="1023" y="577" font-size="16" fill="#9c4a41">随机 AI 视角、裁闭合图伪造开盖。</text>
+
+  <text x="45" y="667" font-size="22" font-weight="600">信纸分层：底纹 → 九宫格直边框 → 独立角饰 / 原徽章 / 底饰 → HTML 内容</text>
+  <g transform="translate(60 696)">
+   <rect width="220" height="330" fill="#f7f2e8" stroke="#b48a50"/>
+   <rect x="7" y="7" width="206" height="316" fill="none" stroke="#b48a50"/>
+   <rect x="26.4" y="55" width="167.2" height="225.5" fill="#e5eef3" fill-opacity=".72" stroke="#7a9aaf" stroke-dasharray="5 4"/>
+   <rect x="99" y="20" width="22" height="14.7" fill="none" stroke="#b48a50"/>
+   <text x="110" y="46" text-anchor="middle" font-size="7">NOTICE</text>
+   <path d="M12 45V12H45M175 12H208V45M12 285V318H45M175 318H208V285" fill="none" stroke="#c2b6a4" stroke-width="5"/>
+   <text x="110" y="166" text-anchor="middle" font-size="18">公告列表 HTML</text>
+   <text x="110" y="195" text-anchor="middle" font-size="14">只滚内容，不拉纸图</text>
+   <text x="110" y="309" text-anchor="middle" font-size="11" fill="#687984">文字安全区 Y=300..1530</text>
+   <text x="110" y="357" text-anchor="middle" font-size="17">P 1200×1800 / 2:3</text>
+  </g>
+  <g transform="translate(350 730)">
+   <rect width="420" height="280" fill="#f7f2e8" stroke="#b48a50"/>
+   <rect x="8.4" y="8.4" width="403.2" height="263.2" fill="none" stroke="#b48a50"/>
+   <rect x="37.8" y="44.3" width="344.4" height="193.7" fill="#e5eef3" fill-opacity=".72" stroke="#7a9aaf" stroke-dasharray="5 4"/>
+   <rect x="197.4" y="14" width="25.2" height="16.8" fill="none" stroke="#b48a50"/>
+   <text x="210" y="39" text-anchor="middle" font-size="7">NOTICE</text>
+   <path d="M13 38V13H38M382 13H407V38M13 242V267H38M382 267H407V242" fill="none" stroke="#c2b6a4" stroke-width="3"/>
+   <text x="210" y="132" text-anchor="middle" font-size="19">标题 / 日期 / 正文 HTML</text>
+   <text x="210" y="162" text-anchor="middle" font-size="15">内部滚动，字号保持可读</text>
+   <text x="210" y="316" text-anchor="middle" font-size="17">R 1800×1200 / 3:2 桌面版</text>
+  </g>
+  <g transform="translate(850 696)">
+   <rect width="176" height="330" fill="#f7f2e8" stroke="#b48a50"/>
+   <rect x="8" y="8" width="160" height="314" fill="none" stroke="#b48a50"/>
+   <rect x="20" y="54" width="136" height="234" fill="#e5eef3" fill-opacity=".72" stroke="#7a9aaf" stroke-dasharray="5 4"/>
+   <text x="88" y="170" text-anchor="middle" font-size="17">小屏正文</text>
+   <text x="88" y="196" text-anchor="middle" font-size="14">纸面可加高</text>
+   <text x="88" y="357" text-anchor="middle" font-size="17">直边延展，图案不变形</text>
+  </g>
+  <g transform="translate(1080 718)" font-size="17">
+   <rect width="94" height="94" fill="none" stroke="#b48a50" stroke-width="3"/>
+   <path d="M0 26H94M26 0V94M68 0V94M0 68H94" stroke="#7a9aaf" stroke-dasharray="4 3"/>
+   <text x="116" y="29">四边 slice=80px</text>
+   <text x="116" y="61">角块等比保形</text>
+   <text x="0" y="139">只延展无图案的直线边</text>
+   <text x="0" y="178">植物 / 徽章 / 底饰独立</text>
+   <text x="0" y="217">按钮在纸外，内容在纸内</text>
+   <text x="0" y="256">公告数据继续来自现有后台</text>
+  </g>
+  <text x="46" y="1090" font-size="16" fill="#687984">原徽章必须使用用户原始透明源图；当前占位框不是重新设计的徽章。正式素材必须通过尺寸、Alpha、折线及叠层套准检查。</text>
+ </g>
+</svg>

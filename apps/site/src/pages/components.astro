@@ -1,0 +1,37 @@
+---
+import { loadPublicContent } from '@folio/shared/server';
+import { defaultBoard } from '@folio/shared';
+import Shell from '../layouts/Shell.astro';
+import Planner from '../components/Planner.astro';
+import BoardCanvas from '../components/BoardCanvas';
+import AlbumPhotos from '../components/AlbumPhotos';
+import MusicPlayer from '../components/MusicPlayer';
+import WeatherWidget from '../components/WeatherWidget';
+import BackgroundEffects from '../components/BackgroundEffects';
+import PocketCamera from '../components/pocket-camera/PocketCamera';
+const data = await loadPublicContent();
+---
+<Shell data={data} active="components" title="组件预览">
+  <header class="component-intro"><h1>组件预览</h1><p>第二阶段独立验证区域 · 保存本地内容后刷新预览</p>
+    <nav aria-label="组件导航"><a href="#schedule-demo">排期</a><a href="#board-demo">灵感板</a><a href="#albums-demo">相册</a><a href="#music-demo">音乐</a><a href="#weather-demo">天气</a><a href="#background-demo">背景</a></nav></header>
+  <section id="schedule-demo" class="component-demo"><h2>半年排期</h2><Planner months={data.schedule} styleConfig={data.experience.schedule}/></section>
+  <section id="board-demo" class="component-demo"><h2>灵感板</h2><BoardCanvas client:load notes={data.notes} board={data.components.board ?? defaultBoard} interactions={data.experience.pinboard}/></section>
+  <section id="albums-demo" class="component-demo"><h2>多相册 Card Swap</h2><AlbumPhotos client:load albums={data.albums} photos={data.photos}/></section>
+  <section id="music-demo" class="component-demo"><h2>悬浮音乐播放器</h2><MusicPlayer client:load tracks={data.music} config={data.experience.player} motion={data.experience.motion.player}/></section>
+  <section id="weather-demo" class="component-demo"><h2>天气</h2>{data.weather ? <WeatherWidget client:load config={data.weather}/> : <p>天气未启用</p>}</section>
+  <section id="background-demo" class="component-demo"><h2>网站背景动效</h2><p>在后台背景设置中开启后，此处显示保存效果。</p><div class="effect-sample"><BackgroundEffects client:load config={data.background.effects} contained/></div></section>
+  <section id="pocket-camera-demo" class="component-demo">
+    <h2>DJI Osmo Pocket 3 第一阶段外观与分层结构预览</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:48px;align-items:center;padding:28px 0;">
+      <figure style="margin:0;text-align:center;"><div style="width:140px;margin:0 auto;"><PocketCamera editMode={false} orientation="portrait" staticPreview/></div><figcaption style="margin-top:14px;font-size:0.85rem;color:var(--muted);">独立放大 · 竖屏待机状态</figcaption></figure>
+      <figure style="margin:0;text-align:center;"><div style="width:140px;margin:0 auto;"><PocketCamera editMode={false} orientation="landscape" staticPreview/></div><figcaption style="margin-top:14px;font-size:0.85rem;color:var(--muted);">横屏静态结构预览（无重影）</figcaption></figure>
+    </div>
+  </section>
+</Shell>
+<style>
+  .component-intro { margin-block:50px; } .component-intro h1 { font-size:2rem; } .component-intro p { color:var(--muted); }
+  .component-intro nav { display:flex; gap:20px; flex-wrap:wrap; margin-top:20px; } .component-intro a { min-height:24px; }
+  .component-demo { margin-block:60px; scroll-margin-top:100px; } .component-demo h2 { margin-bottom:24px; font-size:1.5rem; }
+  .effect-sample { position:relative; min-height:220px; border:var(--stroke); border-radius:8px; overflow:hidden; }
+  @media(max-width:700px) { .component-intro a { display:inline-flex; align-items:center; min-height:44px; } }
+</style>

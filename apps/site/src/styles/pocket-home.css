@@ -1,0 +1,21 @@
+.pocket-home-trigger { display:block; position:relative; width:100%; aspect-ratio:238/930; border:0; padding:0; background:none; cursor:pointer; clip-path:polygon(8% 0,92% 0,100% 26%,93% 98%,75% 100%,15% 100%,6% 97%,0 28%); transition:transform 160ms ease,opacity 160ms ease; filter:drop-shadow(0 5px 5px #18161426); }
+.pocket-home-trigger img { width:100%;height:100%;object-fit:contain;user-select:none;pointer-events:none; }
+.pocket-home-trigger:hover:not(:disabled) { transform:translateY(-2px); }
+.pocket-home-trigger:active:not(:disabled) { transform:scale(.98); }
+.pocket-home-trigger:disabled { pointer-events:none; }
+.pocket-home-trigger[data-active=true] { opacity:0; }
+.pocket-home-dialog { position:fixed;inset:0; width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:var(--ink); }
+.pocket-home-dialog::backdrop { background:rgba(20,22,25,.34);animation:pocket-home-backdrop 300ms ease both; }
+.pocket-home-canvas,.pocket3-production,.pocket3-production-canvas { position:absolute;inset:0;width:100%;height:100%; }
+.pocket3-production-message { position:absolute;bottom:3%;left:50%;transform:translateX(-50%);margin:0;text-align:center;font-size:13px;color:var(--ink);background:var(--paper);padding:8px 14px;pointer-events:none;animation:pocket-home-backdrop 160ms ease; }
+.pocket3-production-message a,.pocket3-production-message button { pointer-events:auto; }
+.pocket-home-hero { position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;transform-origin:50% 50%; }
+.pocket-home-loading { position:absolute;bottom:3%;left:50%;transform:translateX(-50%);display:grid;gap:8px;text-align:center;background:var(--paper);padding:12px 20px;max-width:calc(100% - 32px);box-sizing:border-box; }
+.pocket-home-loading button,.pocket-home-loading a { min-height:44px; }
+@keyframes pocket-home-backdrop { from { opacity:0; } to { opacity:1; } }
+@media(prefers-reduced-motion:reduce) { .pocket-home-trigger{transition:none}.pocket-home-dialog::backdrop,.pocket3-production-message{animation:none} }
+
+.pocket-home-dialog:not([open]) { display:block;visibility:hidden;pointer-events:none; }
+
+.pocket-home-dialog[data-modal-state=CLOSING]::backdrop { animation:pocket-home-backdrop 540ms ease reverse both; }
+@media(prefers-reduced-motion:reduce) { .pocket-home-dialog[data-modal-state=CLOSING]::backdrop { animation:none; } }

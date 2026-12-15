@@ -1,0 +1,16 @@
+[
+  {
+    "id": "walk-slowly",
+    "status": "published",
+    "placement": {
+      "x": 24,
+      "y": 44,
+      "width": 212,
+      "rotation": -2,
+      "z": 0
+    },
+    "kind": "text",
+    "text": "下次进山，把相机先收起来，好好走一段路。",
+    "signature": "十一月"
+  }
+]

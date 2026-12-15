@@ -1,0 +1,44 @@
+[
+  {
+    "radius": 0.101,
+    "changedWeldedVertices": 12,
+    "maxWorldDisplacement": 0.0013776751827443642,
+    "angles": [
+      {
+        "tilt": -30,
+        "cross": [
+          0,
+          0
+        ]
+      },
+      {
+        "tilt": -20,
+        "cross": [
+          0,
+          0
+        ]
+      },
+      {
+        "tilt": 0,
+        "cross": [
+          0,
+          0
+        ]
+      },
+      {
+        "tilt": 20,
+        "cross": [
+          0,
+          0
+        ]
+      },
+      {
+        "tilt": 30,
+        "cross": [
+          0,
+          0
+        ]
+      }
+    ]
+  }
+]

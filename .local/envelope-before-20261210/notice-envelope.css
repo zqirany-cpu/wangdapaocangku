@@ -1,0 +1,675 @@
+/* 首页左上角：浅灰蓝浮雕火漆信封与复古象牙白金边信纸（三阶段拆信交互） */
+
+/* 1. 桌面槽位内的闭合信封触发器（严格按 824:545 实拍原图比例，无多余透明区） */
+.ne-desk-trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 824 / 545;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  user-select: none;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+.ne-desk-trigger[data-hidden-by-portal="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ne-desk-trigger:hover:not(:disabled) {
+  transform: translateY(-3px);
+}
+
+.ne-desk-trigger:hover:not(:disabled) .ne-envelope-hover-shadow {
+  opacity: 1;
+}
+
+.ne-desk-trigger:active:not(:disabled) {
+  transform: translateY(-1px) scale(0.985);
+}
+
+.ne-desk-trigger[data-edit-mode="true"] {
+  pointer-events: none;
+}
+
+/* 信封实体机身（纯纸张自然投影，无书本厚边） */
+.ne-envelope-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  perspective: 1200px;
+  filter: drop-shadow(0 10px 20px rgba(24, 35, 48, 0.22));
+  transition: filter 180ms ease;
+}
+
+.ne-desk-trigger:hover:not(:disabled) .ne-envelope-body {
+  filter: drop-shadow(0 15px 28px rgba(20, 31, 44, 0.28));
+}
+
+.ne-envelope-shadow,
+.ne-envelope-hover-shadow {
+  display: none;
+}
+
+/* 信封内部衬底（翻开封盖后露出的深灰蓝内衬） */
+.ne-back-liner {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #8b9fb3 0%, #7d92a7 48%, #73889d 100%);
+  box-shadow: inset 0 2px 6px rgba(24, 35, 48, 0.28);
+  overflow: hidden;
+}
+
+/* 信纸抽出口袋遮罩区：信纸底部位于信封内，向上延伸供信纸充分抽出 */
+.ne-pocket-slot {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 8%;
+  height: 196%;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ne-pocket-slot[data-interactive="true"] {
+  pointer-events: auto;
+}
+
+/* 状态二：从信封内部半抽出的实拍奶白金边信纸（与参考图完全一致） */
+.ne-preview-letter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 92%;
+  border-radius: 5px;
+  background-color: #f6efe3;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: 0 -2px 12px rgba(25, 34, 45, 0.16);
+  padding: 36% 12% 36%;
+  box-sizing: border-box;
+  color: #3a2e23;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ne-preview-gold-frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.ne-preview-gold-frame::before {
+  display: none;
+}
+
+.ne-preview-header {
+  text-align: center;
+  display: grid;
+  gap: 1px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(193, 155, 86, 0.28);
+}
+
+.ne-preview-main-title {
+  margin: 0;
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #3c2b1c;
+}
+
+.ne-preview-list {
+  list-style: none;
+  margin: 0;
+  padding: 2px 0 0;
+  display: grid;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.ne-preview-item-btn {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 24px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: rgba(193, 155, 86, 0.07);
+  color: #3b2c1e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.7rem;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.ne-preview-item-btn:hover {
+  border-color: rgba(185, 146, 78, 0.48);
+  background: rgba(193, 155, 86, 0.15);
+}
+
+.ne-preview-item-btn:active {
+  transform: scale(0.98);
+}
+
+.ne-preview-item-left {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ne-preview-num {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #94713b;
+  flex: none;
+}
+
+.ne-preview-item-title {
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ne-preview-pin {
+  flex: none;
+  font-size: 0.58rem;
+  padding: 1px 4px;
+  border-radius: 2px;
+  border: 1px solid rgba(181, 122, 128, 0.48);
+  background: rgba(214, 149, 157, 0.16);
+  color: #8c4c55;
+}
+
+.ne-preview-empty {
+  margin: auto 0;
+  text-align: center;
+  font-size: 0.72rem;
+  color: #85725c;
+}
+
+.ne-photo-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 前袋层：精确裁剪出实拍信封的左/右/底三面折叠前袋（遮挡信纸下半部，不含顶部三角盖） */
+.ne-front-pocket-photo {
+  clip-path: polygon(0% 0%, 50% 54%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+/* 顶部三角翻盖层：精确裁剪出实拍信封的顶部三角盖 */
+.ne-top-flap-photo {
+  clip-path: polygon(0% 0%, 100% 0%, 50% 54%);
+}
+.ne-front-pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.ne-front-pocket svg,
+.ne-top-flap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 信封顶部三角翻盖（绕顶部折痕 3D 翻转，翻转过 90 度后切换至信纸后方层级） */
+.ne-top-flap {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  transform-origin: 50% 0%;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.ne-top-flap[data-opened="true"] {
+  z-index: 2;
+}
+
+/* 粉色立体火漆印章（立体不规则边缘 + 内圈压痕高光 + 玫瑰金浮雕纹章） */
+.ne-wax-seal {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 25.5%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 7px rgba(42, 26, 32, 0.28));
+}
+
+.ne-wax-seal svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 2. 全屏交互舞台层（状态二半抽出预览 + 状态三完整阅读，绝不裁切信纸） */
+.ne-portal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1150;
+  pointer-events: auto;
+}
+
+.ne-portal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 17, 16, 0.54);
+  opacity: 0;
+}
+
+.ne-portal-envelope-anchor {
+  position: fixed;
+  transform-origin: center center;
+}
+
+/* 纸张微颗粒纹理叠加（SVG data-uri，轻量化无网络请求） */
+.ne-front-pocket::after,
+.ne-reading-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* 3. 状态三：完整象牙白复古金边信纸阅读器（严格参考图二右侧信纸美学） */
+.ne-reading-stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(14px, 3vw, 32px);
+  pointer-events: none;
+}
+
+.ne-reading-sheet {
+  position: relative;
+  pointer-events: auto;
+  width: min(740px, 94vw);
+  aspect-ratio: 819 / 687;
+  max-height: min(88vh, 650px);
+  border-radius: 6px;
+  background-color: #f6efe3;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  color: #36291e;
+  box-shadow:
+    0 26px 64px rgba(15, 12, 9, 0.46),
+    0 8px 20px rgba(15, 12, 9, 0.22);
+  padding: clamp(14px, 2.2vw, 24px) clamp(20px, 3.6vw, 42px) clamp(14px, 2.2vw, 24px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 信纸细金复古双线内凹圆弧角边框 */
+.ne-stationery-frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 2% 6% 2%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ne-stationery-frame::before {
+  display: none;
+}
+
+/* 四角同色系象牙白浅浮雕花纹装饰 */
+.ne-corner-flourish {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  pointer-events: none;
+  opacity: 0.88;
+}
+
+.ne-corner-tl {
+  top: 7px;
+  left: 7px;
+}
+
+.ne-corner-tr {
+  top: 7px;
+  right: 7px;
+  transform: scaleX(-1);
+}
+
+.ne-corner-bl {
+  bottom: 7px;
+  left: 7px;
+  transform: scaleY(-1);
+}
+
+.ne-corner-br {
+  bottom: 7px;
+  right: 7px;
+  transform: scale(-1, -1);
+}
+
+/* 顶部返回与收信操作栏 */
+.ne-stationery-topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ne-stationery-btn {
+  min-height: 30px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(186, 149, 82, 0.45);
+  background: rgba(252, 248, 239, 0.86);
+  color: #5c4427;
+  font-size: 0.76rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+
+.ne-stationery-btn:hover:not(:disabled) {
+  border-color: #b78f46;
+  background: rgba(198, 161, 91, 0.14);
+}
+
+.ne-stationery-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.ne-stationery-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+/* 信纸正文区（无原生滚动条，超长公告通过底部翻页阅读） */
+.ne-stationery-scroll {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding-inline: clamp(4px, 1.2vw, 12px);
+  display: flex;
+  flex-direction: column;
+}
+
+.ne-stationery-masthead {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(198, 161, 91, 0.3);
+}
+
+.ne-gold-crest {
+  width: 68px;
+  height: 46px;
+}
+
+.ne-masthead-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.34em;
+  color: #8c6a34;
+}
+
+.ne-masthead-kicker::before,
+.ne-masthead-kicker::after {
+  content: "";
+  width: 34px;
+  height: 0.85px;
+  background: rgba(190, 152, 82, 0.72);
+}
+
+.ne-masthead-title {
+  margin: 0;
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+  font-size: clamp(1.06rem, 1.8vw, 1.28rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.06em;
+  color: #352416;
+}
+
+.ne-masthead-meta {
+  margin-top: 4px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ne-date-cartouche {
+  padding: 3px 16px;
+  border: 1px solid rgba(189, 151, 82, 0.68);
+  border-radius: 999px;
+  font-family: Georgia, "Times New Roman", var(--mono), serif;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  color: #6b4f26;
+  background: rgba(255, 251, 243, 0.7);
+}
+
+.ne-pinned-tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 118, 126, 0.5);
+  background: rgba(214, 149, 157, 0.16);
+  color: #8b4952;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+}
+
+/* 信纸印刷感正文排版（紧凑精致字号） */
+.ne-stationery-prose {
+  font-size: 0.8rem;
+  line-height: 1.62;
+  color: #3a2d21;
+}
+
+.ne-stationery-prose h1,
+.ne-stationery-prose h2,
+.ne-stationery-prose h3,
+.ne-stationery-prose h4 {
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+  color: #2f2013;
+  margin: 0.7em 0 0.3em;
+  line-height: 1.32;
+}
+
+.ne-stationery-prose h3 {
+  font-size: 0.88rem;
+  padding-left: 8px;
+  border-left: 2px solid #c59f58;
+}
+
+.ne-stationery-prose p {
+  margin: 0.38em 0;
+  white-space: pre-line;
+}
+
+.ne-stationery-prose ul,
+.ne-stationery-prose ol {
+  margin: 0.35em 0;
+  padding-left: 1.25em;
+}
+
+.ne-stationery-prose li {
+  margin: 0.16em 0;
+}
+
+.ne-stationery-prose a {
+  color: #7d5822;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ne-stationery-prose img,
+.ne-extra-gallery img {
+  display: block;
+  max-width: 100%;
+  margin: 14px auto;
+  border-radius: 4px;
+  border: 1px solid rgba(193, 156, 88, 0.42);
+  box-shadow: 0 4px 14px rgba(38, 26, 14, 0.12);
+}
+
+.ne-extra-gallery {
+  margin-top: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.ne-link-cta-wrap {
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+}
+
+.ne-link-cta {
+  min-height: 36px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  border: 1px solid #b89047;
+  background: linear-gradient(180deg, #fdf8ed 0%, #efe2c8 100%);
+  color: #4d3618;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 150ms ease;
+}
+
+.ne-link-cta:hover {
+  transform: translateY(-1px);
+}
+
+.ne-link-cta:active {
+  transform: scale(0.97);
+}
+
+.ne-stationery-footer {
+  position: relative;
+  z-index: 2;
+  padding-top: 10px;
+  margin-top: 6px;
+  border-top: 1px solid rgba(198, 161, 91, 0.26);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ne-footer-ornament {
+  color: #b7914a;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: Georgia, serif;
+  font-size: 0.74rem;
+}
+
+/* 移动端响应式（<= 768px：点击目标 >= 44px，不溢出视口） */
+@media (max-width: 768px) {
+  .ne-preview-item-btn,
+  .ne-stationery-btn,
+  .ne-link-cta {
+    min-height: 44px;
+  }
+
+  .ne-reading-stage {
+    padding: 10px;
+  }
+
+  .ne-reading-sheet {
+    width: 96vw;
+    max-height: 88vh;
+    padding: 12px;
+  }
+
+  .ne-stationery-frame {
+    padding: 14px 14px 12px;
+  }
+
+  .ne-corner-flourish {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* 尊重 prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .ne-desk-trigger,
+  .ne-envelope-hover-shadow,
+  .ne-preview-item-btn,
+  .ne-stationery-btn,
+  .ne-preview-close-pill,
+  .ne-link-cta {
+    transition: none !important;
+  }
+
+  .ne-desk-trigger:hover:not(:disabled) {
+    transform: none;
+  }
+}

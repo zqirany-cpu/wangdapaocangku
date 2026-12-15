@@ -1,0 +1,900 @@
+/* 复古深棕皮质手账本：桌面合上态 + 弹窗双页展开态（react-pageflip + react-rnd） */
+
+/* 1. 右上角合上的竖版小巧皮质手账本 */
+.lj-closed-trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 0.78;
+  min-width: 92px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  color: #f5ead8;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+.lj-closed-trigger:hover:not(:disabled) {
+  transform: translateY(-4px) rotate(-1.6deg);
+}
+
+.lj-closed-trigger:active:not(:disabled) {
+  transform: translateY(-1px) scale(0.98);
+}
+
+.lj-closed-trigger:disabled {
+  cursor: grab;
+}
+
+.lj-closed-book {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 7px 13px 13px 7px;
+  background:
+    radial-gradient(circle at 24% 18%, rgba(132, 96, 68, 0.34), transparent 56%),
+    linear-gradient(145deg, #634531 0%, #4d3423 54%, #3c2719 100%);
+  box-shadow:
+    3px 0 0 #efe7d4,
+    5px 0 0 #dfd5be,
+    7px 0 0 #4a3221,
+    0 12px 24px rgba(28, 19, 12, 0.24),
+    inset 1px 1px 0 rgba(255, 235, 210, 0.16),
+    inset -2px -3px 6px rgba(20, 12, 7, 0.45);
+}
+
+/* 左侧书脊压痕 */
+.lj-closed-spine {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 11px;
+  width: 3px;
+  background: linear-gradient(
+    90deg,
+    rgba(22, 13, 7, 0.48) 0%,
+    rgba(218, 184, 148, 0.16) 100%
+  );
+  pointer-events: none;
+}
+
+/* 浅棕色车缝线边缘 */
+.lj-closed-stitch {
+  position: absolute;
+  inset: 6px 7px 6px 16px;
+  border: 1.35px dashed rgba(208, 175, 139, 0.62);
+  border-radius: 3px 9px 9px 3px;
+  pointer-events: none;
+}
+
+/* 右侧皮质小搭扣 */
+.lj-closed-clasp {
+  position: absolute;
+  top: 50%;
+  right: -9px;
+  width: 22px;
+  height: 34px;
+  transform: translateY(-50%);
+  border-radius: 4px 6px 6px 4px;
+  background: linear-gradient(145deg, #6a4b36 0%, #4b3221 100%);
+  box-shadow:
+    -1px 2px 5px rgba(20, 12, 7, 0.36),
+    inset 0 1px 0 rgba(255, 232, 206, 0.18);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.lj-closed-clasp::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px dashed rgba(208, 175, 139, 0.56);
+  border-radius: 2px 4px 4px 2px;
+}
+
+.lj-closed-clasp::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e3c496 0%, #9b7748 70%, #5c4324 100%);
+  box-shadow: 0 1px 2px rgba(15, 9, 4, 0.55);
+}
+
+/* 底部垂下的米棕色丝带书签 */
+.lj-closed-ribbon {
+  position: absolute;
+  left: 44%;
+  bottom: -15px;
+  width: 12px;
+  height: 20px;
+  background: linear-gradient(180deg, #74583e 0%, #967758 45%, #846649 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  filter: drop-shadow(0 3px 3px rgba(24, 16, 10, 0.25));
+  transform: rotate(4deg);
+  pointer-events: none;
+}
+
+/* 封面压印标签区 */
+.lj-closed-badge {
+  position: absolute;
+  inset: 16px 14px 14px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.lj-closed-plate {
+  padding: 7px 6px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(219, 188, 152, 0.28);
+  background: rgba(34, 21, 13, 0.26);
+  box-shadow: inset 0 1px 2px rgba(15, 9, 4, 0.36);
+  display: grid;
+  gap: 3px;
+}
+
+.lj-closed-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #f3e4cd;
+  white-space: nowrap;
+}
+
+.lj-closed-sub {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.02em;
+  color: rgba(236, 214, 186, 0.78);
+  white-space: nowrap;
+}
+
+.lj-closed-date {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  color: rgba(236, 214, 186, 0.84);
+}
+
+/* 2. 弹窗遮罩（遵循性能红线：不使用大面积 backdrop-filter blur，仅操作 transform 与 opacity） */
+.lj-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  padding: clamp(12px, 2.4vw, 28px);
+  background: rgba(22, 17, 13, 0.56);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  animation: lj-fade-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes lj-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lj-book-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 顶部工具栏 */
+.lj-toolbar {
+  width: fit-content;
+  max-width: 96vw;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(214, 184, 150, 0.24);
+  background: #2b1e15;
+  color: #f5ebd9;
+  box-shadow: 0 12px 28px rgba(15, 10, 6, 0.34);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  animation: lj-book-pop 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lj-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lj-toolbar-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(232, 206, 175, 0.18);
+  margin-inline: 2px;
+}
+
+.lj-tool-btn,
+.lj-tool-select {
+  min-width: 28px;
+  min-height: 30px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(222, 193, 160, 0.22);
+  background: rgba(255, 245, 230, 0.08);
+  color: #f5ebd9;
+  font-size: 0.76rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: transform 150ms ease, opacity 150ms ease;
+}
+
+.lj-tool-btn:hover:not(:disabled),
+.lj-tool-select:hover {
+  background: rgba(255, 245, 230, 0.15);
+}
+
+.lj-tool-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.lj-tool-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.lj-tool-btn[data-active="true"] {
+  background: #e9d5b7;
+  color: #2c1d13;
+  border-color: #e9d5b7;
+  font-weight: 600;
+}
+
+.lj-tool-select {
+  padding-right: 6px;
+  background-color: #3a281c;
+}
+
+.lj-tool-select option {
+  background: #3a281c;
+  color: #f5ebd9;
+}
+
+.lj-page-indicator {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: rgba(245, 235, 217, 0.86);
+  padding-inline: 4px;
+  white-space: nowrap;
+}
+
+.lj-status-toast {
+  font-size: 0.73rem;
+  color: #e6c89f;
+  padding-inline: 4px;
+}
+
+/* 3. 横向双页展开复古深棕皮质封套（严格还原参考图） */
+.lj-open-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  animation: lj-book-pop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lj-side-nav {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 198, 166, 0.28);
+  background: rgba(43, 30, 21, 0.88);
+  color: #f5ebd9;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(12, 8, 5, 0.28);
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.lj-side-nav:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+
+.lj-side-nav:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.lj-side-nav:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.lj-open-cover {
+  position: relative;
+  padding: 15px 20px 17px;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 18% 16%, rgba(132, 95, 66, 0.28), transparent 48%),
+    radial-gradient(circle at 82% 80%, rgba(120, 84, 57, 0.22), transparent 50%),
+    linear-gradient(145deg, #624430 0%, #4d3423 52%, #3d281a 100%);
+  box-shadow:
+    0 24px 52px rgba(14, 9, 5, 0.46),
+    inset 0 1px 1px rgba(255, 232, 206, 0.18),
+    inset 0 -3px 6px rgba(18, 10, 5, 0.5);
+}
+
+/* 皮套中缝上下凹口微细节 */
+.lj-open-cover::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1.5px dashed rgba(198, 163, 126, 0.56);
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+/* 右侧伸出的皮质搭扣 */
+.lj-open-clasp {
+  position: absolute;
+  top: 50%;
+  right: -24px;
+  width: 28px;
+  height: 62px;
+  transform: translateY(-50%);
+  border-radius: 0 9px 9px 0;
+  background: linear-gradient(145deg, #664733 0%, #493120 100%);
+  box-shadow:
+    5px 6px 14px rgba(14, 9, 5, 0.34),
+    inset -1px 1px 0 rgba(255, 230, 202, 0.16);
+  pointer-events: none;
+}
+
+.lj-open-clasp::before {
+  content: "";
+  position: absolute;
+  inset: 5px 5px 5px 2px;
+  border: 1.25px dashed rgba(198, 163, 126, 0.52);
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+}
+
+/* 底部垂下的米棕色丝带书签 */
+.lj-open-ribbon {
+  position: absolute;
+  left: 50%;
+  bottom: -32px;
+  width: 20px;
+  height: 38px;
+  background: linear-gradient(180deg, #6f543b 0%, #967758 36%, #856749 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  filter: drop-shadow(0 6px 6px rgba(15, 10, 6, 0.3));
+  transform: translateX(-15%) rotate(7deg);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 真实纸张层叠厚度底座 */
+.lj-paper-block {
+  position: relative;
+  z-index: 2;
+  border-radius: 11px;
+  background: #eee6d3;
+  padding: 2px 5px 4px;
+  box-shadow:
+    -3px 0 0 #e6dec9,
+    -6px 1px 0 #dad0b9,
+    3px 0 0 #e6dec9,
+    6px 1px 0 #dad0b9,
+    0 3px 0 #cfc4ab,
+    0 5px 10px rgba(24, 15, 8, 0.28);
+}
+
+/* 底层衬纸：翻页过程或奇数页时始终保持暖米白纸面不露底 */
+.lj-spread-underlay {
+  position: absolute;
+  inset: 2px 5px 4px;
+  border-radius: 9px;
+  background: #faf5e8;
+  pointer-events: none;
+}
+
+/* 修正 page-flip 上游类名拼写并约束容器 */
+.stf__wrapper {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.lj-flipbook {
+  position: relative;
+  z-index: 2;
+}
+
+/* 中缝装订阴影 + 3 段米色装订棉线（严格还原参考图） */
+.lj-spine-overlay {
+  position: absolute;
+  top: 2px;
+  bottom: 4px;
+  left: 50%;
+  width: 38px;
+  transform: translateX(-50%);
+  z-index: 8;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(68, 47, 29, 0) 0%,
+    rgba(68, 47, 29, 0.08) 34%,
+    rgba(43, 28, 16, 0.22) 50%,
+    rgba(68, 47, 29, 0.08) 66%,
+    rgba(68, 47, 29, 0) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+.lj-spine-thread {
+  width: 3.5px;
+  height: 36px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #cfc1a6 0%, #f5eedf 50%, #bfb094 100%);
+  box-shadow: 0 1px 2px rgba(38, 24, 13, 0.35);
+}
+
+/* 4. 单页纸张与 5 种独立背景样式 */
+.lj-page {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  user-select: none;
+}
+
+.lj-page-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 22px 24px 20px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  color: #2c241d;
+  border-radius: 8px;
+}
+
+/* 左页与右页靠近书脊处的柔和纸张弧度阴影 */
+.lj-page[data-side="left"] .lj-page-inner {
+  border-top-right-radius: 2px;
+  border-bottom-right-radius: 2px;
+  box-shadow: inset -14px 0 18px -12px rgba(64, 44, 26, 0.2);
+}
+
+.lj-page[data-side="right"] .lj-page-inner {
+  border-top-left-radius: 2px;
+  border-bottom-left-radius: 2px;
+  box-shadow: inset 14px 0 18px -12px rgba(64, 44, 26, 0.2);
+}
+
+.lj-page[data-active-page="true"] .lj-page-corner-tag {
+  color: #6b4c35;
+  font-weight: 600;
+}
+
+/* 样式 1：纯色暖米白 */
+.lj-page-inner[data-paper="plain"] {
+  background-color: #faf5e8;
+}
+
+/* 样式 2：浅灰横线（参考图右页样式） */
+.lj-page-inner[data-paper="lined"] {
+  background-color: #faf5e8;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 33px,
+    rgba(148, 137, 121, 0.28) 33px,
+    rgba(148, 137, 121, 0.28) 34px
+  );
+  background-position: 0 54px;
+}
+
+/* 样式 3：点阵纸（Dot Grid） */
+.lj-page-inner[data-paper="dots"] {
+  background-color: #faf5e8;
+  background-image: radial-gradient(rgba(130, 118, 102, 0.34) 1.15px, transparent 1.15px);
+  background-size: 18px 18px;
+}
+
+/* 样式 4：方格纸（Grid） */
+.lj-page-inner[data-paper="grid"] {
+  background-color: #faf5e8;
+  background-image:
+    linear-gradient(to right, rgba(145, 134, 118, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(145, 134, 118, 0.18) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* 样式 5：复古牛皮纸（Kraft） */
+.lj-page-inner[data-paper="kraft"] {
+  background-color: #dfc8a7;
+  background-image:
+    radial-gradient(circle at 20% 25%, rgba(255, 244, 224, 0.24), transparent 55%),
+    radial-gradient(circle at 80% 75%, rgba(138, 104, 68, 0.14), transparent 55%);
+  color: #2a1e14;
+}
+
+/* 页眉：日期编辑 + 天气图标切换 */
+.lj-page-header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(120, 102, 82, 0.18);
+  margin-bottom: 8px;
+}
+
+.lj-date-input {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+.lj-date-input:focus {
+  outline: none;
+  border-color: rgba(107, 76, 53, 0.42);
+  background: rgba(255, 255, 255, 0.38);
+}
+
+.lj-weather-chip {
+  position: relative;
+  min-height: 26px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(110, 88, 66, 0.24);
+  background: rgba(255, 255, 255, 0.42);
+  color: #4b3829;
+  font-size: 0.74rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+
+.lj-weather-chip:active {
+  transform: scale(0.96);
+}
+
+.lj-weather-menu {
+  position: absolute;
+  top: 34px;
+  right: 0;
+  z-index: 30;
+  padding: 5px;
+  border-radius: 8px;
+  border: 1px solid rgba(110, 88, 66, 0.26);
+  background: #fdf9f0;
+  box-shadow: 0 10px 24px rgba(32, 21, 12, 0.18);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(74px, 1fr));
+  gap: 4px;
+}
+
+.lj-weather-option {
+  min-height: 28px;
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #3a2a1d;
+  font-size: 0.74rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.lj-weather-option:hover,
+.lj-weather-option[data-selected="true"] {
+  background: rgba(110, 82, 56, 0.14);
+  font-weight: 600;
+}
+
+/* 左页手绘风大天气插画模式（还原参考图左页布局，同时支持编辑日期、切换天气与书写文字） */
+.lj-hero-weather {
+  position: relative;
+  z-index: 3;
+  padding: 8px 0 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.lj-hero-sketch-btn {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #2f261f;
+  transition: transform 160ms ease;
+}
+
+.lj-hero-sketch-btn:hover {
+  transform: scale(1.03);
+}
+
+.lj-hero-sketch-btn:active {
+  transform: scale(0.97);
+}
+
+.lj-hero-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.32rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #2d251e;
+}
+
+.lj-hero-date-input {
+  width: 180px;
+  text-align: center;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #3e332a;
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.lj-hero-date-input:focus {
+  outline: none;
+  border-color: rgba(107, 76, 53, 0.38);
+  background: rgba(255, 255, 255, 0.42);
+}
+
+/* 日记书写区 */
+.lj-editor-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lj-textarea {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  flex: 1;
+  resize: none;
+  border: 0;
+  padding: 4px 2px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-weight: 500;
+  line-height: 34px;
+  letter-spacing: 0.01em;
+}
+
+.lj-textarea:focus {
+  outline: none;
+}
+
+.lj-textarea::placeholder {
+  color: rgba(92, 74, 56, 0.42);
+}
+
+.lj-textarea[data-hero="true"] {
+  text-align: center;
+  color: #785b42;
+  line-height: 1.65;
+  padding-top: 10px;
+}
+
+/* 5. react-rnd 贴纸自由拖拽与边角缩放层 */
+.lj-sticker-stage {
+  position: absolute;
+  inset: 10px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.lj-rnd-sticker {
+  pointer-events: auto;
+  border-radius: 4px;
+}
+
+.lj-rnd-sticker[data-selected="true"] {
+  outline: 1.5px dashed #7c5638;
+  outline-offset: 2px;
+}
+
+.lj-sticker-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.lj-sticker-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(28, 19, 10, 0.18));
+}
+
+.lj-sticker-delete {
+  position: absolute;
+  top: -11px;
+  right: -11px;
+  z-index: 30;
+  pointer-events: auto;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 246, 234, 0.85);
+  background: #3b271a;
+  color: #faf3e6;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(18, 11, 6, 0.34);
+  transition: transform 140ms ease;
+}
+
+.lj-sticker-delete:active {
+  transform: scale(0.92);
+}
+
+.lj-rnd-corner-dot {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #7c5638;
+  border: 1.5px solid #faf5e8;
+  pointer-events: none;
+}
+
+/* 页脚页码与左右页标识 */
+.lj-page-footer {
+  position: relative;
+  z-index: 3;
+  padding-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: rgba(102, 82, 62, 0.66);
+}
+
+/* 移动端适配（<= 768px：最小点击目标 44px、输入框字号 >= 16px、单页翻阅不溢出） */
+@media (max-width: 768px) {
+  .lj-closed-trigger {
+    width: 128px;
+    margin-inline: auto;
+  }
+
+  .lj-modal-backdrop {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .lj-toolbar {
+    width: 100%;
+    padding: 6px 8px;
+    gap: 6px;
+  }
+
+  .lj-tool-btn,
+  .lj-tool-select,
+  .lj-side-nav,
+  .lj-weather-chip,
+  .lj-weather-option {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .lj-side-nav {
+    display: none;
+  }
+
+  .lj-open-cover {
+    padding: 10px 12px 12px;
+    border-radius: 15px;
+  }
+
+  .lj-open-clasp {
+    right: -10px;
+    width: 14px;
+    height: 44px;
+  }
+
+  .lj-spine-overlay {
+    display: none;
+  }
+
+  .lj-page-inner {
+    padding: 16px 16px 14px;
+  }
+
+  .lj-date-input,
+  .lj-hero-date-input,
+  .lj-textarea {
+    font-size: 16px !important;
+  }
+
+  .lj-sticker-delete {
+    width: 36px;
+    height: 36px;
+    top: -14px;
+    right: -14px;
+  }
+}
+
+/* 尊重 prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .lj-closed-trigger,
+  .lj-modal-backdrop,
+  .lj-toolbar,
+  .lj-open-stage,
+  .lj-tool-btn,
+  .lj-side-nav,
+  .lj-hero-sketch-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .lj-closed-trigger:hover:not(:disabled) {
+    transform: none;
+  }
+}

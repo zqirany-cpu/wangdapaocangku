@@ -1,0 +1,20 @@
+/* From Uiverse.io by aymenthedeveloper - https://uiverse.io/aymenthedeveloper/polite-elephant-80
+   MIT License, Copyright (c) aymenthedeveloper. See ../components/theme-toggle-LICENSE.txt. */
+.folio-theme-control { position: relative; display: inline-flex; flex: none; }
+.folio-theme-settings { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; width: max-content; padding: 5px; border: 1px solid var(--line,#dde1e5); border-radius: 8px; background: var(--surface,#fff); box-shadow: 0 6px 18px rgb(20 30 40 / .12); animation: folio-theme-settings-in 160ms ease; }
+.folio-theme-settings button { display: block; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 5px; background: transparent; color: var(--ink,#212121); font: inherit; font-size: .875rem; cursor: pointer; }
+@keyframes folio-theme-settings-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.folio-theme-toggle { --theme-bg: var(--paper,#e8e8e8); --theme-fg: var(--ink,#212121); position: relative; flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; background-color: var(--theme-bg); color: var(--theme-fg); cursor: pointer; transition: transform 150ms ease; }
+.folio-theme-toggle:active { transform: scale(.96); }
+.folio-theme-circle { position: absolute; width: 16px; height: 16px; background: var(--theme-fg); border-radius: 50%; transition: transform 280ms ease 80ms; }
+.folio-theme-circle::after { content: ''; position: absolute; width: 12px; height: 12px; top: .8px; right: -.8px; border-radius: 50%; background: var(--theme-bg); transform: scale(0); transform-origin: right top; transition: transform 280ms ease 80ms; }
+.folio-theme-rays { display: grid; place-items: center; transition: transform 280ms ease 80ms; }
+.folio-theme-rays, .folio-theme-rays::before, .folio-theme-rays::after { position: absolute; width: 2.4px; height: 4.8px; background: var(--theme-fg); box-shadow: 0 12.8px 0 var(--theme-fg),0 -12.8px 0 var(--theme-fg); }
+.folio-theme-rays::after { content: ''; transform: rotate(120deg); }
+.folio-theme-rays::before { content: ''; transform: rotate(240deg); }
+.folio-theme-toggle[data-dark="true"] .folio-theme-circle { transform: scale(1.2); }
+.folio-theme-toggle[data-dark="true"] .folio-theme-circle::after { transform: scale(1); }
+.folio-theme-toggle[data-dark="true"] .folio-theme-rays { transform: scale(0); transition: transform 280ms ease; }
+.folio-theme-toggle:focus-visible { outline: 2px solid var(--accent,#4871a1); outline-offset: 3px; }
+@media (pointer: coarse) { .folio-theme-toggle { width: 44px; height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .folio-theme-settings { animation: none; } .folio-theme-toggle, .folio-theme-toggle *, .folio-theme-toggle *::after, .folio-theme-toggle *::before { transition: none; } }

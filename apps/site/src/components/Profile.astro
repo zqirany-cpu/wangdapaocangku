@@ -1,0 +1,53 @@
+---
+import type { PublicContent } from "@folio/shared";
+import { mediaPath } from "../lib/paths";
+import Planner from "./Planner.astro";
+import WeatherWidget from "./WeatherWidget";
+import SocialLinks from "./SocialLinks";
+
+interface Props {
+  data: PublicContent;
+}
+
+const { data } = Astro.props;
+const { profile, socials, weather } = data;
+const avatarRadius =
+  profile?.avatarShape === "circle"
+    ? "50%"
+    : profile?.avatarShape === "square"
+      ? "0"
+      : `${profile?.avatarRadius}px`;
+---
+{profile && (
+  <section
+    class="profile-sheet"
+    style={{ "--avatar-radius": avatarRadius }}
+    aria-labelledby="profile-name"
+  >
+    <div class="profile-card-clean">
+      <div class="identity-aside">
+        <img
+          class="portrait"
+          width="104"
+          height="104"
+          fetchpriority="high"
+          src={mediaPath(profile.avatar)}
+          alt={profile.name + "的头像"}
+        />
+        <SocialLinks client:load links={socials} />
+      </div>
+      <div class="profile-copy">
+        <div class="identity-line">
+          <h1 id="profile-name">{profile.name}</h1>
+        </div>
+        {profile.introduction && <p class="biography">{profile.introduction}</p>}
+        <div class="profile-meta-row">
+          {weather && <WeatherWidget config={weather} client:load />}
+        </div>
+        {data.layout.sections.includes("schedule") && (
+          <Planner months={data.schedule} styleConfig={data.experience.schedule} />
+        )}
+      </div>
+    </div>
+  </section>
+)}

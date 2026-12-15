@@ -1,0 +1,54 @@
+---
+import HeaderMotion from "./HeaderMotion";
+import MusicPlayer from "./MusicPlayer";
+import ThemeToggle from "./ThemeToggle";
+import type { PublicContent } from "@folio/shared";
+import { sitePath } from "../lib/paths";
+
+interface Props {
+  data: PublicContent;
+  active: string;
+}
+
+const { data, active } = Astro.props;
+const brandLabel = (data.appearance.navTitle || "Day Miyoshi").replace(/\.$/, "");
+const nav = [
+  { key: "home", label: "首页", path: "" },
+  { key: "projects", label: "项目", path: "projects/" },
+  { key: "articles", label: "文章", path: "articles/" },
+  { key: "photos", label: "照片", path: "photos/" }
+];
+---
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a class="wordmark" href={sitePath("")} aria-label={brandLabel + " 首页"}>
+      <span lang="en">{brandLabel}</span>
+    </a>
+    <nav aria-label="主导航">
+      {nav.map(item => (
+        <a
+          class:list={["nav-link", { active: active === item.key }]}
+          href={sitePath(item.path)}
+          aria-current={active === item.key ? "page" : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+    <div class="header-tools">
+      {data.components.musicPlayer && (
+        <MusicPlayer
+          client:load
+          tracks={data.music}
+          config={data.experience.player}
+          motion={data.experience.motion.player}
+          mini
+          transition:persist="site-music"
+          transition:persist-props
+        />
+      )}
+      <ThemeToggle client:load transition:persist="site-theme" transition:persist-props />
+    </div>
+  </div>
+</header>
+<HeaderMotion client:load config={data.experience.navigation} />

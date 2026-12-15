@@ -1,0 +1,35 @@
+---
+import type { SectionHeading } from "@folio/shared";
+
+interface Props {
+  heading: SectionHeading;
+  id?: string;
+  variant?: "section" | "catalog";
+}
+
+const { heading: { primary, align }, id, variant = "section" } = Astro.props;
+const style = (line: SectionHeading["primary"]) => ({
+  "font-family": line.font,
+  "font-size": line.size ? line.size + "px" : undefined,
+  "--heading-color": line.color,
+  "--heading-dark-color": line.darkColor ?? line.color
+});
+const justify = { left: "flex-start", center: "center", right: "flex-end" }[align];
+const Heading = variant === "catalog" ? "h1" : "h2";
+---
+{(primary.visible || Astro.slots.has("default")) && (
+  <div class={variant === "catalog" ? "catalog-heading" : "section-heading"}>
+    <div class="section-titles" style={{ "justify-content": justify, "text-align": align }} id={id}>
+      {primary.visible && <Heading class="heading-line" style={style(primary)}>{primary.text}</Heading>}
+    </div>
+    <slot />
+  </div>
+)}
+<style>
+  .section-titles { flex: 1; min-width: 0; overflow-wrap: anywhere; flex-wrap: wrap; }
+  .heading-line[style*="--heading-color"] { color: var(--heading-color); }
+  :global(:root[data-theme="dark"]) .heading-line[style*="--heading-dark-color"] { color: var(--heading-dark-color); }
+  @media (prefers-color-scheme: dark) {
+    :global(:root[data-theme="system"]) .heading-line[style*="--heading-dark-color"] { color: var(--heading-dark-color); }
+  }
+</style>

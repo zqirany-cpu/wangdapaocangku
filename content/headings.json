@@ -1,0 +1,24 @@
+{
+  "schedule": {
+    "primary": {
+      "text": "半年排期",
+      "visible": false
+    },
+    "secondary": {
+      "text": "Planner",
+      "visible": false
+    },
+    "align": "left"
+  },
+  "profile": {
+    "primary": {
+      "text": "个人手记",
+      "visible": false
+    },
+    "secondary": {
+      "text": "PERSONAL JOURNAL",
+      "visible": false
+    },
+    "align": "left"
+  }
+}

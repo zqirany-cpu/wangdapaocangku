@@ -1,0 +1,138 @@
+{
+  "fits": [
+    {
+      "mesh": "Object_11",
+      "planeY": 1.131166,
+      "pointCount": 44,
+      "inliers": 34,
+      "centerXZ": [
+        -0.0028906762136930602,
+        -0.1194524781854468
+      ],
+      "radius": 0.09949227082599371,
+      "maxResidual": 1.9977315187547084e-05,
+      "rmsResidual": 1.3368070672276926e-05
+    },
+    {
+      "mesh": "Object_11",
+      "planeY": 1.402882,
+      "pointCount": 44,
+      "inliers": 34,
+      "centerXZ": [
+        -0.0028904026749567223,
+        -0.119452471875796
+      ],
+      "radius": 0.09949233810843491,
+      "maxResidual": 1.9979973136879936e-05,
+      "rmsResidual": 1.3350071469474945e-05
+    },
+    {
+      "mesh": "Object_8",
+      "planeY": 1.135161,
+      "pointCount": 23,
+      "inliers": 23,
+      "centerXZ": [
+        -0.0030492969746196722,
+        -0.11965047348355336
+      ],
+      "radius": 0.107653728657471,
+      "maxResidual": 1.1067252164015384e-06,
+      "rmsResidual": 4.7033920062303934e-07
+    },
+    {
+      "mesh": "Object_8",
+      "planeY": 1.398576,
+      "pointCount": 23,
+      "inliers": 23,
+      "centerXZ": [
+        -0.003049367114214449,
+        -0.11964988075150018
+      ],
+      "radius": 0.10765373977976248,
+      "maxResidual": 1.305004567617174e-06,
+      "rmsResidual": 6.926194896609555e-07
+    }
+  ],
+  "rotorAxisWorld": [
+    -0.0028905394443248912,
+    1.26702398647,
+    -0.1194524750306214
+  ],
+  "direction": [
+    0,
+    1,
+    0
+  ],
+  "oldAxisWorld": [
+    0.07194287806949363,
+    1.2624908233073537,
+    -0.12049661579246193
+  ],
+  "measurements": [
+    {
+      "tilt": -30,
+      "lower": {
+        "oldAxisDisplacement": 0.06798087934543927,
+        "newAxisDisplacement": 7.081586670366677e-08
+      },
+      "upper": {
+        "oldAxisDisplacement": 0.07267383046948192,
+        "newAxisDisplacement": 7.081586670366677e-08
+      },
+      "upperAxialSeam": 0.00026799999999993496,
+      "lowerAxialSeam": 0.0005789999999998852
+    },
+    {
+      "tilt": -20,
+      "lower": {
+        "oldAxisDisplacement": 0.045610074057166154,
+        "newAxisDisplacement": 4.751213805763031e-08
+      },
+      "upper": {
+        "oldAxisDisplacement": 0.04875869246833129,
+        "newAxisDisplacement": 4.751213805763031e-08
+      },
+      "upperAxialSeam": 0.00026799999999993496,
+      "lowerAxialSeam": 0.0005789999999998852
+    },
+    {
+      "tilt": 0,
+      "lower": {
+        "oldAxisDisplacement": 0.0,
+        "newAxisDisplacement": 0.0
+      },
+      "upper": {
+        "oldAxisDisplacement": 0.0,
+        "newAxisDisplacement": 0.0
+      },
+      "upperAxialSeam": 0.00026799999999993496,
+      "lowerAxialSeam": 0.0005789999999998852
+    },
+    {
+      "tilt": 20,
+      "lower": {
+        "oldAxisDisplacement": 0.045610074057166154,
+        "newAxisDisplacement": 4.751213805958507e-08
+      },
+      "upper": {
+        "oldAxisDisplacement": 0.04875869246833132,
+        "newAxisDisplacement": 4.751213805958507e-08
+      },
+      "upperAxialSeam": 0.00026799999999993496,
+      "lowerAxialSeam": 0.0005789999999998852
+    },
+    {
+      "tilt": 30,
+      "lower": {
+        "oldAxisDisplacement": 0.06798087934543931,
+        "newAxisDisplacement": 7.081586670011095e-08
+      },
+      "upper": {
+        "oldAxisDisplacement": 0.07267383046948193,
+        "newAxisDisplacement": 7.081586670011095e-08
+      },
+      "upperAxialSeam": 0.00026799999999993496,
+      "lowerAxialSeam": 0.0005789999999998852
+    }
+  ]
+}

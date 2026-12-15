@@ -1,0 +1,44 @@
+{
+  "ShutdownPose": {
+    "imported": {
+      "panDeg": 90,
+      "rollDeg": 4.739395799433493e-23,
+      "tiltDeg": 0,
+      "screenDeg": 0
+    },
+    "workingOffsets": {
+      "panDeg": 90,
+      "tiltDeg": -181.1825448902182,
+      "rollDeg": -90.00000000000018,
+      "screenDeg": 0
+    }
+  },
+  "ReadyPose": {
+    "imported": {
+      "panDeg": 0,
+      "rollDeg": 90.00000000000018,
+      "tiltDeg": 181.1825448902182,
+      "screenDeg": 90
+    },
+    "workingOffsets": {
+      "panDeg": 0,
+      "tiltDeg": 0.0,
+      "rollDeg": 0.0,
+      "screenDeg": 90
+    }
+  },
+  "SelfiePose": {
+    "imported": {
+      "panDeg": -180,
+      "rollDeg": 90.00000000000018,
+      "tiltDeg": 181.1825448902182,
+      "screenDeg": 90
+    },
+    "workingOffsets": {
+      "panDeg": -180,
+      "tiltDeg": 0.0,
+      "rollDeg": 0.0,
+      "screenDeg": 90
+    }
+  }
+}

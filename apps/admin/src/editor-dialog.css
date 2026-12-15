@@ -1,0 +1,21 @@
+.editor-dialog { width:min(780px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); padding:0; border:var(--stroke); border-radius:12px; color:var(--ink); background:var(--surface); overflow:hidden; box-shadow:0 20px 70px rgb(15 25 35 / .25); }
+.editor-dialog-large { width:min(1080px,calc(100vw - 32px)); }
+.editor-dialog::backdrop { background:rgb(12 22 32 / .58); }
+.editor-dialog[open] { animation:editor-dialog-enter 180ms var(--ease); }
+.editor-dialog-form { display:grid; grid-template-rows:auto minmax(0,1fr) auto; max-height:calc(100dvh - 34px); margin:0; }
+.editor-dialog-header { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:18px 22px; border-bottom:var(--stroke); }
+.editor-dialog-header h2 { margin:0; font-size:1.2rem; }
+.editor-dialog button { min-height:38px; padding:7px 13px; border:var(--stroke); border-radius:5px; background:var(--surface); color:var(--ink); font:inherit; transition:transform 150ms var(--ease),opacity 150ms var(--ease); }
+.editor-dialog button:active { transform:scale(.98); }
+.editor-dialog button:disabled { opacity:.5; cursor:default; }
+.editor-dialog button.primary { background:var(--ink); color:var(--paper); }
+.editor-dialog .editor-dialog-close { display:grid; place-items:center; width:40px; height:40px; padding:0; border:0; }
+.editor-dialog-content { overflow:auto; overscroll-behavior:contain; padding:22px; }
+.editor-dialog-content > fieldset { margin:0; padding:0; min-width:0; border:0; }
+.editor-dialog-footer { padding:15px 22px; border-top:var(--stroke); background:var(--surface); }
+.editor-dialog-footer > div { display:flex; justify-content:flex-end; gap:10px; }
+.editor-dialog-footer p { color:#b94242; white-space:pre-wrap; overflow-wrap:anywhere; margin:0 0 12px; }
+html:has(.editor-dialog[open]) { overflow:hidden; }
+@keyframes editor-dialog-enter { from { opacity:0; transform:translateY(8px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media(max-width:700px) { .editor-dialog-header,.editor-dialog-footer { padding:14px; } .editor-dialog-content { padding:16px; } .editor-dialog button { min-height:44px; } }
+@media(prefers-reduced-motion:reduce) { .editor-dialog[open] { animation:none; } .editor-dialog button { transition:none; } }

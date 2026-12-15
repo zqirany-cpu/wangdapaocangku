@@ -1,0 +1,39 @@
+---
+import { BookOpen, Mail } from "lucide-react";
+import type { PublicContent } from "@folio/shared";
+
+interface Props {
+  data: PublicContent;
+}
+
+const { data } = Astro.props;
+const brandName = (data.appearance.navTitle || data.appearance.siteTitle || "Day Miyoshi").replace(/\.$/, "");
+const year = new Date().getFullYear();
+
+const xiaohongshu = data.socials.find(
+  item => item.platform === "xiaohongshu" || item.label.includes("小红书")
+);
+const mail = data.socials.find(
+  item => item.platform === "mail" || item.label.includes("邮")
+);
+---
+<footer class="site-footer">
+  <div class="wrap site-footer-inner">
+    <p class="footer-copy">© {year} <span lang="en">{brandName}</span></p>
+    <div class="footer-links">
+      {xiaohongshu?.url && (
+        <a class="footer-link" href={xiaohongshu.url} target="_blank" rel="noreferrer">
+          <BookOpen size={14} strokeWidth={1.5} aria-hidden="true" />
+          <span>小红书</span>
+        </a>
+      )}
+      {mail?.url && (
+        <a class="footer-link" href={mail.url}>
+          <Mail size={14} strokeWidth={1.5} aria-hidden="true" />
+          <span>邮箱</span>
+        </a>
+      )}
+
+    </div>
+  </div>
+</footer>

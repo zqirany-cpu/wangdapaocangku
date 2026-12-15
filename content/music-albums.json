@@ -1,0 +1,16 @@
+[
+  {
+    "id": "music-album-f94cc75deb42926c",
+    "status": "published",
+    "name": "Mountain Air",
+    "artist": "Day Miyoshi",
+    "cover": "forest.jpg",
+    "spineColor": "#64778b",
+    "spineText": "Mountain Air",
+    "trackIds": [
+      "mountain-air"
+    ],
+    "defaultTrackId": "mountain-air",
+    "showInShelf": true
+  }
+]

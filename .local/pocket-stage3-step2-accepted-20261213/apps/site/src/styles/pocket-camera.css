@@ -1,0 +1,353 @@
+/* DJI Osmo Pocket 3 写实桌面相机组件（第一阶段：真实静物摄影质感 + 7 层独立结构） */
+
+.pc-root {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 238 / 930;
+  user-select: none;
+  /* 柔和、低对比度的暖调桌面接触与漫射阴影，与信封、手账本、相纸保持一致光影风格 */
+  filter:
+    drop-shadow(0 2px 3px rgba(24, 22, 20, 0.12))
+    drop-shadow(0 8px 14px rgba(24, 22, 20, 0.11));
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pc-root[data-edit-mode="false"] {
+  cursor: pointer;
+}
+
+.pc-root[data-edit-mode="false"]:hover {
+  transform: translateY(-2px);
+}
+
+.pc-root[data-hidden-by-focus="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pc-root[data-edit-mode="true"] {
+  pointer-events: none;
+}
+
+.pc-ambient-shadow {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 0.5%;
+  height: 3%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(18, 18, 18, 0.22) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pc-layer-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+  /* 轻微压低高光与镜头反射峰值，保持磨砂黑质感与桌面融合，不降低清晰度 */
+  filter: contrast(0.95) brightness(0.96);
+}
+
+/* 1 & 2. 顶部三轴云台支架 + 独立镜头模组（238 x 930 归一化坐标） */
+.pc-gimbal {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 27.7419%;
+  z-index: 2;
+  transform-origin: 50% 94%;
+}
+
+.pc-gimbal-arm {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.pc-gimbal-lens {
+  position: absolute;
+  left: 17.6471%;
+  top: 0.7752%;
+  width: 66.3866%;
+  height: 58.1395%;
+  z-index: 2;
+  transform-origin: 50% 50%;
+}
+
+/* 3. 磨砂深灰机身主体（屏幕下方已预制暗色阳极氧化圆形转盘凹槽，横屏旋转无重影） */
+.pc-body {
+  position: absolute;
+  left: 0;
+  top: 27.3118%;
+  width: 100%;
+  height: 72.6882%;
+  z-index: 1;
+}
+
+/* 4 & 5. 可旋转 2 英寸 OLED 触控屏 + 内部动态显示区（中心旋转轴 50% 50%） */
+.pc-screen {
+  position: absolute;
+  left: 14.2857%;
+  top: 30.1075%;
+  width: 72.2689%;
+  height: 30.9677%;
+  z-index: 4;
+  transform-origin: 50% 50%;
+  border-radius: 6% / 3.6%;
+}
+
+.pc-screen[data-orientation="landscape"] {
+  transform: rotate(90deg);
+}
+
+.pc-screen[data-interactive="true"] {
+  cursor: grab;
+  touch-action: none;
+}
+
+.pc-screen[data-interactive="true"]:active {
+  cursor: grabbing;
+}
+
+.pc-screen-viewport {
+  position: absolute;
+  inset: 4.8% 6.2%;
+  border-radius: 4% / 2.4%;
+  overflow: hidden;
+  background: #0d1015;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms ease;
+}
+
+.pc-screen[data-powered="true"] .pc-screen-viewport {
+  opacity: 1;
+}
+
+/* 横屏开机与待机 UI（在旋转 90° 的屏幕内部反向旋转 -90° 保持水平正立阅读） */
+.pc-osd-landscape {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 174%;
+  height: 57%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  background: radial-gradient(circle at 50% 42%, #1a212c 0%, #0d1016 78%);
+  color: #f3f5f8;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 5px 7px;
+  box-sizing: border-box;
+  font-family: var(--mono);
+  user-select: none;
+}
+
+.pc-osd-boot {
+  margin: auto;
+  text-align: center;
+  display: grid;
+  gap: 2px;
+}
+
+.pc-osd-boot-logo {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: #ffffff;
+}
+
+.pc-osd-boot-sub {
+  font-size: 5.5px;
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.pc-osd-standby {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pc-osd-top,
+.pc-osd-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 5.5px;
+  letter-spacing: 0.06em;
+  color: rgba(242, 246, 252, 0.85);
+}
+
+.pc-osd-pill {
+  padding: 1px 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.pc-osd-status-dot {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: #4ade80;
+}
+
+.pc-osd-battery {
+  display: inline-flex;
+  align-items: center;
+  color: #d8f3dc;
+}
+
+.pc-osd-viewfinder {
+  position: relative;
+  flex: 1;
+  margin: 4px 6px;
+}
+
+.pc-vf-corner {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-color: rgba(255, 255, 255, 0.48);
+  border-style: solid;
+  border-width: 0;
+}
+
+.pc-vf-tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+.pc-vf-tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+.pc-vf-bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+.pc-vf-br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+
+.pc-vf-center-cross {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  transform: translate(-50%, -50%);
+  border: 0.75px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+}
+
+.pc-osd-gallery-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5px;
+  border-radius: 2px;
+  border: 0.75px solid rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.pc-osd-mode {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.pc-osd-af {
+  color: #facc15;
+}
+
+/* 第二阶段居中交互浮层 */
+.pc-overlay-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1180;
+}
+
+.pc-overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 16, 16, 0.56);
+  opacity: 0;
+}
+
+.pc-overlay-camera-anchor {
+  position: fixed;
+  transform-origin: center center;
+  pointer-events: auto;
+}
+
+.pc-root-focused {
+  cursor: default !important;
+}
+
+.pc-root-focused:hover {
+  transform: none !important;
+}
+
+.pc-overlay-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  color: rgba(244, 244, 246, 0.78);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  font-size: 0.74rem;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.pc-overlay-hint[data-visible="true"] {
+  opacity: 1;
+}
+
+/* 6. 5D 摇杆、麦克风孔与红圈录制键操控区 */
+.pc-controls {
+  position: absolute;
+  left: 13.4454%;
+  top: 62.3656%;
+  width: 73.9496%;
+  height: 10.9677%;
+  z-index: 3;
+}
+
+.pc-control-hotspot {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.pc-control-hotspot[data-control="joystick"] {
+  left: 3%;
+  top: 22%;
+  width: 39%;
+  height: 68%;
+}
+
+.pc-control-hotspot[data-control="record"] {
+  right: 7%;
+  top: 28%;
+  width: 30%;
+  height: 54%;
+}
+
+/* 窄竖向相机在桌面编辑态下拉开顶部旋转手柄与层级按钮间距，避免互相遮挡 */
+[data-desk-id="pocket-camera"] .desk-handle-rotate {
+  left: -18px;
+}
+
+[data-desk-id="pocket-camera"] .desk-edit-actions {
+  right: -18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-root,
+  .pc-screen-viewport {
+    transition: none !important;
+  }
+
+  .pc-root[data-edit-mode="false"]:hover {
+    transform: none;
+  }
+}

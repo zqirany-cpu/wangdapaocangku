@@ -1,0 +1,12 @@
+.weather-credit { display:inline-flex; align-items:center; min-height:24px; font-size:12px; opacity:.65; }
+.weather-detail svg { transform-origin: center; animation: weather-float 3s ease-in-out infinite alternate; }
+.weather-detail[data-weather=sun] svg { animation: weather-turn 12s linear infinite; }
+.weather-detail[data-weather=rain] svg, .weather-detail[data-weather=storm] svg { animation: weather-rain 1.2s ease-in-out infinite; }
+.weather-detail[data-weather=snow] svg { animation: weather-snow 3s ease-in-out infinite alternate; }
+.weather-detail[data-stale=true] svg { animation: none; }
+@keyframes weather-float { to { transform: translateX(2px); } }
+@keyframes weather-turn { to { transform: rotate(360deg); } }
+@keyframes weather-rain { 50% { transform: translateY(2px); opacity: .65; } }
+@keyframes weather-snow { to { transform: translate(2px, 2px) rotate(8deg); } }
+@media(prefers-reduced-motion:reduce) { .weather-detail svg { animation: none; } }
+@media(max-width:700px) { .weather-credit { min-height:44px; } }

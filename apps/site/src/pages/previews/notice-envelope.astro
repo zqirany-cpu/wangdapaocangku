@@ -1,0 +1,26 @@
+---
+import { loadPublicContent } from '@folio/shared/server';
+import NoticeEnvelopePreview from '../../components/NoticeEnvelopePreview';
+import '../../styles/tokens.css';
+import '../../styles/global.css';
+
+const data = await loadPublicContent();
+---
+<!doctype html>
+<html lang="zh-CN" data-theme="system" data-surface="cotton">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>公告信封独立验收 · Day Miyoshi</title>
+    <script is:inline>
+      try {
+        const preference = localStorage.getItem('folio.theme');
+        if (['light', 'dark', 'system'].includes(preference)) document.documentElement.dataset.theme = preference;
+      } catch { /* Use the system theme when storage is unavailable. */ }
+    </script>
+  </head>
+  <body>
+    <NoticeEnvelopePreview client:load notices={data.notices}/>
+  </body>
+</html>

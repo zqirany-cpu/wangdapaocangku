@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket 3 Tilt 验收截图</title>
+<style>
+:root{font-family:system-ui,"Microsoft YaHei",sans-serif;color:#172033;background:#f7f9fc;font-size:16px;line-height:1.6}body{max-width:1440px;margin:0 auto;padding:32px 24px}h1{font-size:28px;margin:0 0 12px}h2{font-size:21px;margin:30px 0 12px}p{margin:8px 0 18px}.status{padding:12px 16px;border-left:3px solid #466eb5;background:#eef3fb}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}figure{margin:0;background:white;border:1px solid #dce2eb}figcaption{padding:12px 16px;border-bottom:1px solid #dce2eb}[hidden]{display:none!important}img{display:block;width:100%;height:auto;object-fit:contain}.pending{padding:60px 20px;text-align:center;color:#68758a}table{width:100%;border-collapse:collapse;background:white}th,td{padding:10px 14px;text-align:left;border:1px solid #dce2eb}code{font-size:.9em}.notes{color:#4a5870;font-size:14px}@media(max-width:760px){body{padding:20px 12px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<h1>Pocket 3 Tilt 验收截图</h1>
+<p class="status">本页是验收索引。截图尚未落位时显示“待截图”；图片出现仅代表已记录该姿态，不代表机械连接、穿透与归零检查已经通过。</p>
+<p>每组保持相同相机位置、缩放、模型版本和光照。除 Tilt 外，其余控制固定在经过确认的基准姿态。图像保持原始比例。</p>
+<h2>Tilt = 0°</h2>
+<div class="grid">
+<figure><figcaption>正面 · 0°</figcaption><img src="tilt-zero-front.png" alt="Tilt 0° 正面截图" hidden><div class="pending">待截图 · tilt-zero-front.png</div></figure>
+<figure><figcaption>侧面 · 0°</figcaption><img src="tilt-zero-side.png" alt="Tilt 0° 侧面截图" hidden><div class="pending">待截图 · tilt-zero-side.png</div></figure>
+</div>
+<h2>Tilt = −20°</h2>
+<div class="grid">
+<figure><figcaption>正面 · −20°</figcaption><img src="tilt-minus20-front.png" alt="Tilt -20° 正面截图" hidden><div class="pending">待截图 · tilt-minus20-front.png</div></figure>
+<figure><figcaption>侧面 · −20°</figcaption><img src="tilt-minus20-side.png" alt="Tilt -20° 侧面截图" hidden><div class="pending">待截图 · tilt-minus20-side.png</div></figure>
+</div>
+<h2>Tilt = +20°</h2>
+<div class="grid">
+<figure><figcaption>正面 · +20°</figcaption><img src="tilt-plus20-front.png" alt="Tilt +20° 正面截图" hidden><div class="pending">待截图 · tilt-plus20-front.png</div></figure>
+<figure><figcaption>侧面 · +20°</figcaption><img src="tilt-plus20-side.png" alt="Tilt +20° 侧面截图" hidden><div class="pending">待截图 · tilt-plus20-side.png</div></figure>
+</div>
+<h2>Tilt 电机与支撑臂连接处</h2>
+<div class="grid">
+<figure><figcaption>连接处放大 · 0°</figcaption><img src="tilt-zero-joint.png" alt="Tilt 0° 电机与支撑臂连接处放大截图" hidden><div class="pending">待截图 · tilt-zero-joint.png</div></figure>
+<figure><figcaption>连接处放大 · −20°</figcaption><img src="tilt-minus20-joint.png" alt="Tilt -20° 电机与支撑臂连接处放大截图" hidden><div class="pending">待截图 · tilt-minus20-joint.png</div></figure>
+<figure><figcaption>连接处放大 · +20°</figcaption><img src="tilt-plus20-joint.png" alt="Tilt +20° 电机与支撑臂连接处放大截图" hidden><div class="pending">待截图 · tilt-plus20-joint.png</div></figure>
+</div>
+<h2>逐角度记录</h2>
+<table><thead><tr><th>Tilt</th><th>镜头与电机</th><th>电机与支撑臂</th><th>穿透检查</th><th>归零复验</th></tr></thead><tbody>
+<tr><td>−30°</td><td>待记录</td><td>待记录</td><td>待记录</td><td>待记录</td></tr>
+<tr><td>−20°</td><td>待记录</td><td>待记录</td><td>待记录</td><td>待记录</td></tr>
+<tr><td>0°</td><td>待记录</td><td>待记录</td><td>待记录</td><td>待记录</td></tr>
+<tr><td>+20°</td><td>待记录</td><td>待记录</td><td>待记录</td><td>待记录</td></tr>
+<tr><td>+30°</td><td>待记录</td><td>待记录</td><td>待记录</td><td>待记录</td></tr>
+</tbody></table>
+<p class="notes">几何检查应记录同一坐标系中轴线偏差、轴向接缝相对基准的变化与具体相交 Mesh。原始模型已存在的接缝或重叠应单独注明；不能把“与原始相同”写成“没有穿透”。模型单位不能直接当作毫米。完成后等待用户验收。</p>
+<script>
+for (const img of document.images) {
+  const show = () => { img.hidden = false; img.nextElementSibling.hidden = true; };
+  img.addEventListener('load', show);
+  if (img.complete && img.naturalWidth > 0) show();
+}
+</script>
+</body>
+</html>
+

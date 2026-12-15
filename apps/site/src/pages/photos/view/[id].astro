@@ -1,0 +1,28 @@
+---
+import { loadPublicContent } from "@folio/shared/server";
+import { ChevronLeft, ChevronRight, Grid2X2 } from "lucide-react";
+import Shell from "../../../layouts/Shell.astro";
+import { mediaPath, photoPath, sitePath } from "../../../lib/paths";
+export async function getStaticPaths() {
+  const data = await loadPublicContent();
+  return data.photos.map(photo => ({ params: { id: photo.id }, props: { data } }));
+}
+const data = import.meta.env.DEV ? await loadPublicContent() : Astro.props.data;
+const photo = data.photos.find(item => item.id === Astro.params.id);
+if (!photo) return new Response(null, { status: 404 });
+const album = data.albums.find(item => item.id === photo.albumId)!;
+const photos = data.photos.filter(item => item.albumId === album.id);
+const index = photos.indexOf(photo);
+const previous = photos[index - 1];
+const next = photos[index + 1];
+---
+<Shell data={data} active="photos" title={photo.title || album.name} viewer>
+  <article class="viewer" aria-label={photo.title || '照片查看'}>
+    <header><a class="viewer-link" href={sitePath("photos/") + "?album=" + encodeURIComponent(album.id)}><Grid2X2 size={16}/>{album.name}</a><span>{index + 1} / {photos.length}</span></header>
+    <img src={mediaPath(photo.image)} alt={photo.alt}/>
+    <div class="viewer-bottom">
+      <div>{photo.title && <h1>{photo.title}</h1>}{photo.description && <p>{photo.description}</p>}{(photo.location || photo.date) && <p>{[photo.location, photo.date].filter(Boolean).join(" · ")}</p>}</div>
+      <nav aria-label="浏览照片">{previous && <a href={photoPath(previous.id)} class="icon-button" aria-label="上一张"><ChevronLeft size={18}/></a>}{next && <a href={photoPath(next.id)} class="icon-button" aria-label="下一张"><ChevronRight size={18}/></a>}</nav>
+    </div>
+  </article>
+</Shell>

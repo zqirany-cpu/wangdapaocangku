@@ -1,0 +1,14 @@
+[
+  {
+    "Path": "G:\\112211\\Gemini\\网站\\miyoshi-redesign\\content\\notices.json",
+    "Hash": "4FDE1D5A381DDBC892BD6DF00CF115DE73C9C1F52A62101744253501A920B883"
+  },
+  {
+    "Path": "G:\\112211\\Gemini\\网站\\miyoshi-redesign\\apps\\admin\\src\\NoticesEditor.tsx",
+    "Hash": "EB7A8E34EA2CFEEE0987B8DFE60FEF16F7A61BE667728061B42F10505877AB3D"
+  },
+  {
+    "Path": "G:\\112211\\Gemini\\网站\\miyoshi-redesign\\packages\\shared\\src\\notices.ts",
+    "Hash": "65D64EFEBA746B9104492742239CFCA553C3CCA4AE74F68968733AF5BB99544B"
+  }
+]

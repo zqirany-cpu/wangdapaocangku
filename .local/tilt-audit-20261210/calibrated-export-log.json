@@ -1,0 +1,132 @@
+{
+  "sourcePath": "content/media/models/pocket3-rigged.glb",
+  "sourceSHA256": "89bca327d9d2bebd91f679969c624001ec0df8b77e72ebc7593ce9628dc81602",
+  "targetPaths": [
+    "content/media/models/pocket3-tilt-calibrated.glb",
+    "apps/site/public/local-models/pocket3-tilt-calibrated.glb"
+  ],
+  "targetSHA256": "8e2c5e03819f7523990c653ac87fdcdbff1ae62af297f2e5f7d47068e02dcbd2",
+  "jsonChanges": [
+    "asset.extras",
+    "nodes.216.translation.0",
+    "nodes.216.translation.1",
+    "nodes.216.translation.2",
+    "nodes.217.translation.0",
+    "nodes.217.translation.1",
+    "nodes.217.translation.2",
+    "accessors.935.min.0",
+    "accessors.935.min.1"
+  ],
+  "binaryChanges": {
+    "bytes": 102,
+    "allowedBufferView": 935,
+    "byteRange": [
+      1933256,
+      1937960
+    ],
+    "otherBinaryBytesPreserved": true
+  },
+  "nodesUnchanged": [
+    "PanPivot",
+    "RollPivot",
+    "ScreenPivot"
+  ],
+  "maxNonPivotWorldMatrixElementDelta": 2.7755575615628914e-17,
+  "clearance": {
+    "meshName": "Object_37",
+    "positionAccessor": 935,
+    "axisRadius": 0.1004,
+    "changedAccessorVertices": 20,
+    "changedUniqueVertices": 8,
+    "maxWorldDisplacement": 0.0007776734638979199,
+    "method": "Radially relieve only two inner end-lips; retain Y, fixed C-frame Object_8, topology, normals, UVs, materials, and every other mesh. Object_37 inner-lip minimum Z retreats slightly; its X/Y bounds and maximum Z are unchanged.",
+    "verifiedAnglesDegrees": [
+      -30,
+      -29,
+      -28,
+      -27,
+      -26,
+      -25,
+      -24,
+      -23,
+      -22,
+      -21,
+      -20,
+      -19,
+      -18,
+      -17,
+      -16,
+      -15,
+      -14,
+      -13,
+      -12,
+      -11,
+      -10,
+      -9,
+      -8,
+      -7,
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ],
+    "surfaceCrossingsAllZero": true
+  },
+  "outerBoundsBefore": [
+    [
+      -0.10410638805724619,
+      1.1305666646017865,
+      -0.04825193031248475
+    ],
+    [
+      0.10512840899864404,
+      1.4031702547467717,
+      0.03705927877413401
+    ]
+  ],
+  "outerBoundsAfter": [
+    [
+      -0.10410638805724619,
+      1.1305666646017865,
+      -0.047903474002836434
+    ],
+    [
+      0.10512840899864404,
+      1.4031702547467717,
+      0.03705927877413401
+    ]
+  ]
+}

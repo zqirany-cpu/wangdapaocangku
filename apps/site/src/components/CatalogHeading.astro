@@ -1,0 +1,9 @@
+---
+import type { SectionHeading } from "@folio/shared";
+import SectionTitle from "./SectionTitle.astro";
+interface Props { heading: SectionHeading; count: number; unit: string }
+const { heading, count, unit } = Astro.props;
+---
+<SectionTitle heading={heading} variant="catalog">
+  <span class="catalog-count">{count} {unit}</span>
+</SectionTitle>

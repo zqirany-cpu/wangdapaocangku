@@ -1,0 +1,8 @@
+.background-effects { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:-1; opacity:.32; }
+body { isolation:isolate; }
+.background-effects.effects-contained { position:absolute; z-index:0; }
+.background-effects i { position:absolute; display:block; width:120px; height:120px; border:1px solid var(--accent,#64778b); border-radius:50%; opacity:.16; animation: background-drift var(--duration) ease-in-out var(--delay) infinite alternate; }
+.background-effects[data-effect=dots] i { width:4px; height:4px; border:0; background:var(--accent,#64778b); opacity:.5; }
+.background-effects[data-effect=lines] i { width:160px; height:1px; border:0; background:var(--accent,#64778b); border-radius:0; }
+@keyframes background-drift { to { transform:translate3d(28px,-32px,0) rotate(20deg); opacity:.4; } }
+@media(prefers-reduced-motion:reduce) { .background-effects { display:none; } }
