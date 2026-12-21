@@ -5,7 +5,7 @@ import Markdown from "react-markdown";
 import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Pin, X } from "lucide-react";
 import { sortNotices, type NoticeItem } from "@folio/shared";
 import { mediaPath, sitePath } from "../lib/paths";
-import { ENVELOPE_GEOMETRY as G, envelopeDuration, envelopeViewportLayout, isEnvelopeBusy, nextEnvelopePhase, type EnvelopeEvent, type EnvelopePhase, type EnvelopeRect } from "../lib/envelope-flow";
+import { ENVELOPE_GEOMETRY as G, envelopeDuration, envelopeFoldProjection, envelopePocketScale, envelopeViewportLayout, isEnvelopeBusy, nextEnvelopePhase, type EnvelopeEvent, type EnvelopePhase, type EnvelopeRect } from "../lib/envelope-flow";
 import "../styles/notice-envelope.css";
 
 interface Props { notices: NoticeItem[]; editMode: boolean; slotRotate: number }
@@ -148,16 +148,20 @@ export default function NoticeEnvelope({ notices, editMode, slotRotate }: Props)
     if (closedArt.current) closedArt.current.style.opacity = String(1-m.flap);
     if (pocket.current) { pocket.current.style.transform = envelope.current.style.transform; pocket.current.style.opacity = String(m.flap * m.envelopeAlpha); }
     const target = l.listRect;
+    const fold = envelopeFoldProjection(m.unfold, target.height);
+    const paperScale = mix(envelopePocketScale(l.envelopeRect, target), 1, m.float) * fold.scale;
     const startX = l.envelopeRect.left + l.envelopeRect.width / 2 - target.width / 2;
     const startY = l.envelopeRect.top + (G.body.y + G.body.height) / G.master.height * l.envelopeRect.height - target.height / 2;
     const extractedY = l.envelopeRect.top + G.body.y / G.master.height * l.envelopeRect.height - target.height / 2;
     if (foldedPaper.current) {
-      const y = mix(mix(startY, extractedY, m.pull), target.top + target.height / 4 * (1 - m.unfold), m.float);
-      foldedPaper.current.style.transform = "translate(" + mix(startX,target.left,m.float) + "px," + y + "px)";
+      // Scale around the crease; keep the folded sheet centered while it moves out of the pocket.
+      const y = mix(mix(startY, extractedY, m.pull), target.top + target.height * paperScale / 4 * (1 - m.unfold), m.float);
+      foldedPaper.current.style.perspective = fold.perspective + "px";
+      foldedPaper.current.style.transform = "translate(" + mix(startX,target.left,m.float) + "px," + y + "px) scale(" + paperScale + ")";
       foldedPaper.current.style.display = m.detached === 1 || reduced ? "none" : "block";
       foldedPaper.current.style.opacity = String(reduced ? 0 : m.flap * (1-m.detached));
     }
-    if (foldLeaf.current) foldLeaf.current.style.transform = "rotateX(" + (-178 * (1-m.unfold)) + "deg)";
+    if (foldLeaf.current) foldLeaf.current.style.transform = "rotateX(" + fold.angle + "deg)";
     if (foldShade.current) foldShade.current.style.opacity = String(FOLD.shade * (1-m.unfold));
     if (foldCrease.current) foldCrease.current.style.opacity = String(.2 * (1-m.unfold));
     if (listPaper.current) {
@@ -240,7 +244,7 @@ export default function NoticeEnvelope({ notices, editMode, slotRotate }: Props)
     } else if (phase === "extracting") {
       const t = reduced ? .12 : FOLD.extract;
       tl.to(m, {pull:1,duration:t,ease:"power2.inOut"})
-        .to(m, {float:1,envelopeAlpha:0,duration:t,ease:"power2.inOut"}, "<70%")
+        .to(m, {float:1,envelopeAlpha:0,duration:t,ease:"power2.inOut"})
         .to(m, {unfold:1,duration:reduced ? .12 : FOLD.unfold,ease:FOLD.ease})
         .set(m,{listAlpha:1}, "<" + (FOLD.revealAt * 100) + "%")
         .to(m,{content:1,duration:FOLD.content}, "<")
@@ -256,7 +260,7 @@ export default function NoticeEnvelope({ notices, editMode, slotRotate }: Props)
         .set(m,{detached:0,listAlpha:0})
         .to(m,{unfold:0,duration:reduced ? .12 : FOLD.close,ease:"power2.inOut"})
         .to(m,{float:0,envelopeAlpha:1,duration:reduced ? .12 : FOLD.extract,ease:"power2.inOut"})
-        .to(m,{pull:0,duration:reduced ? .12 : FOLD.extract,ease:"power2.inOut"}, "<70%");
+        .to(m,{pull:0,duration:reduced ? .12 : FOLD.extract,ease:"power2.inOut"});
     } else if (phase === "closing") {
       tl.to(m, { flap: 0, duration: duration("closing"), ease: "power1.inOut" });
     } else if (phase === "resealing") {

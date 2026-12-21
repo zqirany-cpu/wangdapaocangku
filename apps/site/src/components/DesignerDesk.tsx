@@ -77,7 +77,7 @@ import ScheduleCalendar from "./ScheduleCalendar";
 import { summarySchedule } from "../lib/schedule-calendar";
 import { scheduleMonthSchema } from "@folio/shared";
 import { z } from "zod";
-import LeatherJournal from "./LeatherJournal";
+import SpiralJournalEntry from "./SpiralJournalEntry";
 import NoticeEnvelope from "./NoticeEnvelope";
 import PocketHomeCamera from "./pocket-camera/PocketHomeCamera";
 import "../styles/desk.css";
@@ -117,8 +117,8 @@ const socialIcons: Partial<Record<SocialLink["platform"], LucideIcon>> = {
 };
 
 const statusLabel = {
-  free: "可约",
-  busy: "已满",
+  free: "空闲",
+  busy: "忙碌",
   unset: "未排",
   queued: "排单中"
 } as const;
@@ -997,7 +997,7 @@ export default function DesignerDesk({
           onPointerMove={onDragMove}
           onPointerUp={endDrag}
         >
-          <LeatherJournal
+          <SpiralJournalEntry
             initialDiary={diaryData}
             editMode={editMode}
             externalOpenTick={journalOpenTick}
@@ -1048,11 +1048,11 @@ export default function DesignerDesk({
               <div className="desk-schedule-legend" aria-hidden="true">
                 <span className="desk-legend-item">
                   <i className="desk-status-dot" data-status="free" />
-                  可约
+                  空闲
                 </span>
                 <span className="desk-legend-item">
                   <i className="desk-status-dot" data-status="busy" />
-                  已满
+                  忙碌
                 </span>
               </div>
             </div>

@@ -3,6 +3,7 @@ import { contentDirectory, loadContent } from '@folio/shared/server'
 import { handleAlbumRequest } from './album-api.ts'
 import { handleHeadingRequest } from './heading-api.ts'
 import { handleEditorRequest } from './editor-api.ts'
+import { handleNotebookRequest } from './notebook-api.ts'
 import { modules, type Summary } from './contracts.ts'
 import type { Content } from '@folio/shared'
 
@@ -47,6 +48,7 @@ export async function startApi(directory = contentDirectory) {
       return json(response, 403, { error: '管理 API 仅接受本机来源。' })
     }
     const pathname = request.url?.split('?')[0] ?? '/'
+    if (pathname === '/api/notebook' || pathname.startsWith('/api/notebook/')) return handleNotebookRequest(request, response, pathname, directory)
     if (pathname === '/api/albums' || pathname.startsWith('/api/albums/')) return handleAlbumRequest(request, response, pathname, directory)
     if (pathname.startsWith('/api/headings/')) return handleHeadingRequest(request, response, pathname, directory)
     if (pathname.startsWith('/api/editor/')) return handleEditorRequest(request, response, pathname, directory)

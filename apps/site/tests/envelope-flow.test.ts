@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  envelopeDuration, envelopeDurations, ENVELOPE_GEOMETRY, envelopeViewportLayout,
+  envelopeDuration, envelopeDurations, envelopeFoldProjection, envelopePocketScale, ENVELOPE_GEOMETRY, envelopeViewportLayout,
   isEnvelopeBusy, nextEnvelopePhase, type EnvelopePhase, type EnvelopeEvent
 } from '../src/lib/envelope-flow.ts';
 
@@ -125,5 +125,33 @@ test('invalid viewport dimensions are reported instead of producing invisible pa
   for (const value of [0, -1, Infinity, NaN]) {
     assert.throws(() => envelopeViewportLayout({ width: value, height: 768 }), RangeError);
     assert.throws(() => envelopeViewportLayout({ width: 1366, height: value }), RangeError);
+  }
+});
+
+test('folded photo paper fits the pocket and its projected edges stay inside the viewport throughout unfolding', () => {
+  for (const [width, height] of [[1920, 1080], [1366, 768], [390, 844], [320, 480], [844, 390]]) {
+    const layout = envelopeViewportLayout({ width, height });
+    const paperHeight = Math.min(900, height - 2 * layout.margin, (width - 2 * layout.margin) / 0.75);
+    const paper = { left: (width - paperHeight * 0.75) / 2, top: (height - paperHeight) / 2, width: paperHeight * 0.75, height: paperHeight };
+    const pocketScale = envelopePocketScale(layout.envelopeRect, paper);
+    const bodyScale = layout.envelopeRect.width / ENVELOPE_GEOMETRY.master.width;
+    assert(paper.width * pocketScale < ENVELOPE_GEOMETRY.body.width * bodyScale);
+    assert(paper.height / 2 * pocketScale < ENVELOPE_GEOMETRY.body.height * bodyScale);
+    near(envelopeFoldProjection(0, paper.height).angle, 180);
+    near(envelopeFoldProjection(1, paper.height).angle, 0);
+    near(envelopeFoldProjection(1, paper.height).scale, 1);
+    for (let step = 0; step <= 180; step++) {
+      const fold = envelopeFoldProjection(step / 180, paper.height);
+      // Project both the hinge and the free edge, including the earlier pocket-sized stage.
+      for (const baseScale of [pocketScale, (pocketScale + 1) / 2, 1]) {
+        for (const y of [0, paper.height / 2]) {
+          const z = y * Math.sin(fold.angle * Math.PI / 180);
+          const projectedHalfWidth = paper.width / 2 * baseScale * fold.scale * fold.perspective / (fold.perspective - z);
+          assert(projectedHalfWidth <= paper.width / 2 + 1e-8);
+          assert(width / 2 - projectedHalfWidth >= layout.margin - 1e-8);
+          assert(width / 2 + projectedHalfWidth <= width - layout.margin + 1e-8);
+        }
+      }
+    }
   }
 });

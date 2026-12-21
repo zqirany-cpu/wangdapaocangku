@@ -3,7 +3,7 @@ import type { ScheduleMonth } from '@folio/shared';
 export { todayKey } from './planner.ts';
 
 export type CalendarStatus = 'free' | 'busy' | 'queued' | 'unset';
-export const calendarStatusText = { free: '可约', busy: '已满', queued: '排单中', unset: '未排' };
+export const calendarStatusText = { free: '空闲', busy: '忙碌', queued: '排单中', unset: '未排' };
 const commonEvents = new Set(['世界环境日', '世界地球日', '世界读书日', '植树节', '青年节', '教师节', '中国医师节', '国家公祭日', '国际护士节', '世界艾滋病日', '全国交通安全日', '全国法制宣传日', '世界残疾人日', '西安事变纪念日']);
 export function moveMonth(month: string, delta: number) {
   const [year, number] = month.split('-').map(Number);

@@ -23,6 +23,11 @@ export default defineConfig({
   devToolbar: { enabled: false },
   server: { host: "127.0.0.1", port: 4321 },
   vite: {
+    preview: {
+      proxy: {
+        "/api/notebook": { target: "http://127.0.0.1:4310", changeOrigin: true }
+      }
+    },
     server: {
       proxy: {
         "/api": { target: "http://127.0.0.1:4310", changeOrigin: true }

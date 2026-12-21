@@ -158,7 +158,7 @@
 }
 
 /* 仅折页过渡层使用透视，阅读层保持普通二维排版。 */
-.ne2-fold-stage { position:fixed; left:0; top:0; perspective:1200px; transform-style:preserve-3d; pointer-events:none; opacity:0; z-index:5; }
+.ne2-fold-stage { position:fixed; left:0; top:0; perspective:1200px; perspective-origin:50% 50%; transform-origin:50% 50%; transform-style:preserve-3d; pointer-events:none; opacity:0; z-index:5; }
 .ne2-fold-top,.ne2-fold-face,.ne2-fold-back { position:absolute; width:100%; height:100%; background-size:100% 200%; background-repeat:no-repeat; backface-visibility:hidden; }
 .ne2-fold-top { top:0; height:50%; background-position:center top; border-radius:10px 10px 0 0; }
 .ne2-fold-leaf { position:absolute; top:50%; width:100%; height:50%; transform-origin:center top; transform-style:preserve-3d; }

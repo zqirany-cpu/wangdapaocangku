@@ -1,0 +1,56 @@
+/* 首页日记入口打开原版螺旋笔记本阅读器的全屏层；阅读器本身样式不动。 */
+.sje-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: #1d3a34;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.sje-overlay > :first-child {
+  height: 100%;
+}
+.sje-loading {
+  color: #f3ecd9;
+  text-align: center;
+  padding-top: 40vh;
+  margin: 0;
+}
+.sje-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #ffffff38;
+  border-radius: 999px;
+  background: #10241f99;
+  color: #f3ecd9;
+  cursor: pointer;
+}
+.sje-close:hover {
+  background: #10241fd9;
+}
+.sje-edit-link {
+  position: absolute;
+  top: 16px;
+  right: 64px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid #ffffff38;
+  border-radius: 999px;
+  background: #10241f99;
+  color: #f3ecd9;
+  font-size: 13px;
+  text-decoration: none;
+}
+.sje-edit-link:hover {
+  background: #10241fd9;
+}

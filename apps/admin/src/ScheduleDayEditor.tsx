@@ -29,7 +29,7 @@ export default function ScheduleDayEditor({ records, onChange }: { records: Sche
   const entries = records.flatMap(row => row.days ?? []).sort((a, b) => a.date.localeCompare(b.date))
   return <section className="edit-card schedule-day-editor"><h2>日历日期标记与备注管理</h2><p>以下标签与备注会公开显示。单日状态覆盖半月状态；删除后恢复继承。修改后请点击上方「保存排期」。</p>
     <div className="edit-fields"><label>选择日期<input type="date" min="1901-01-01" max="2100-12-31" value={date} onInput={event => { if (event.currentTarget.validity.valid && event.currentTarget.value) setDate(event.currentTarget.value) }} onChange={event => { if (event.target.validity.valid && event.target.value) setDate(event.target.value) }}/></label>
-      <label>当日排单状态<select value={availability} onChange={event => setAvailability(event.target.value)}><option value="inherit">继承半月状态</option><option value="free">可约</option><option value="busy">已满</option><option value="queued">排单中</option><option value="unset">未排</option></select></label></div>
+      <label>当日排单状态<select value={availability} onChange={event => setAvailability(event.target.value)}><option value="inherit">继承半月状态</option><option value="free">空闲</option><option value="busy">忙碌</option><option value="queued">排单中</option><option value="unset">未排</option></select></label></div>
     <label>标记标签（逗号分隔，最多6项，每项24字）<input value={tags} onChange={event => setTags(event.target.value)} maxLength={180}/></label>
     <label>日期备注与排单说明<textarea value={note} maxLength={2000} rows={4} onChange={event => setNote(event.target.value)}/></label>
     <div className="edit-toolbar"><button type="button" onClick={() => apply(false)}>应用当日设置</button><button type="button" onClick={() => apply(true)}>删除当日设置</button><span role="status">{message}</span></div>

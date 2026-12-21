@@ -44,6 +44,21 @@ export interface EnvelopeRect {
   height: number;
 }
 
+/** The lower leaf folds onto the front. Reserve its perspective expansion at every angle. */
+export function envelopeFoldProjection(unfold: number, paperHeight: number) {
+  const angle = 180 * (1 - Math.max(0, Math.min(1, unfold)));
+  const perspective = Math.max(1200, paperHeight * 2);
+  const depth = paperHeight / 2 * Math.sin(angle * Math.PI / 180);
+  return { angle, perspective, scale: 1 - depth / perspective };
+}
+
+/** A folded sheet must fit inside the pocket before it grows to its reading size. */
+export function envelopePocketScale(envelope: EnvelopeRect, paper: EnvelopeRect) {
+  const bodyWidth = envelope.width * ENVELOPE_GEOMETRY.body.width / ENVELOPE_GEOMETRY.master.width;
+  const bodyHeight = envelope.height * ENVELOPE_GEOMETRY.body.height / ENVELOPE_GEOMETRY.master.height;
+  return Math.min(1, bodyWidth * 0.9 / paper.width, bodyHeight * 0.9 / (paper.height / 2));
+}
+
 /** Shared artwork coordinates. Home hit bounds use body, not the transparent master canvas. */
 export const ENVELOPE_GEOMETRY = {
   master: { width: 1600, height: 1600 },

@@ -5,16 +5,17 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useId,
   useRef,
   useState,
+  type CSSProperties,
   type ChangeEvent
 } from "react";
 import { createPortal } from "react-dom";
-import HTMLFlipBook from "react-pageflip";
 import { Rnd } from "react-rnd";
 import {
-  ChevronLeft,
-  ChevronRight,
+  ChevronUp,
+  ChevronDown,
   Cloud,
   CloudLightning,
   CloudRain,
@@ -72,16 +73,6 @@ interface LeatherJournalProps {
   initialDiary: InitialDiarySeed;
   editMode: boolean;
   externalOpenTick?: number;
-}
-
-interface FlipBookHandle {
-  pageFlip: () => {
-    flipNext: (corner?: "top" | "bottom") => void;
-    flipPrev: (corner?: "top" | "bottom") => void;
-    turnToPage: (pageIndex: number) => void;
-    getCurrentPageIndex: () => number;
-    destroy?: () => void;
-  } | undefined;
 }
 
 const STORAGE_KEY = "miyoshi.leatherJournal.v1";
@@ -248,10 +239,11 @@ function compressImageFile(file: File): Promise<{ dataUrl: string; width: number
 
 /** 手绘铅笔排线风 SVG 天气插画（严格不使用 Emoji，纯开源矢量绘制还原参考图左页质感） */
 function WeatherSketchSvg({ kind }: { kind: WeatherKind }) {
+  const hatchId = useId();
   return (
     <svg width="118" height="96" viewBox="0 0 120 98" fill="none" aria-hidden="true">
       <defs>
-        <pattern id={`hatch-${kind}`} width="5" height="5" patternTransform="rotate(28)" patternUnits="userSpaceOnUse">
+        <pattern id={hatchId} width="5" height="5" patternTransform="rotate(28)" patternUnits="userSpaceOnUse">
           <line x1="0" y1="0" x2="0" y2="5" stroke="#6E8294" strokeWidth="1.4" strokeOpacity="0.46" />
         </pattern>
       </defs>
@@ -280,7 +272,7 @@ function WeatherSketchSvg({ kind }: { kind: WeatherKind }) {
           <circle cx="43" cy="34" r="14" fill="#F4D388" fillOpacity="0.6" stroke="#C67D30" strokeWidth="2.1" />
           <path
             d="M35 62H85C93 62 98 56.5 98 49.5C98 43 93 38 86.2 37.6C84.2 28.2 75.8 22 66 22C56.6 22 48.8 27.8 46.2 36.2C38.6 36.6 33 42.3 33 49.5C33 56.8 35 62 35 62Z"
-            fill={`url(#hatch-${kind})`}
+            fill={`url(#${hatchId})`}
             stroke="#4F6577"
             strokeWidth="2.4"
             strokeLinejoin="round"
@@ -297,7 +289,7 @@ function WeatherSketchSvg({ kind }: { kind: WeatherKind }) {
           />
           <path
             d="M31 58H88C96.2 58 102 52.3 102 44.8C102 37.9 96.8 32.5 89.5 32C87.4 21.8 78.3 15 67.6 15C57.5 15 49.2 21.2 46.3 30.2C43.8 29.2 40.9 29 38.2 29.8C32.4 31.4 28.4 36.4 28.4 42.2C23.5 44.1 21 48.6 22.2 53.2C23.2 56.4 26.8 58 31 58Z"
-            fill={`url(#hatch-${kind})`}
+            fill={`url(#${hatchId})`}
             stroke="#495F72"
             strokeWidth="2.5"
             strokeLinejoin="round"
@@ -365,7 +357,7 @@ interface JournalLiveContextValue {
   onUpdatePage: (pageId: string, patch: Partial<JournalPageData>) => void;
   onUpdateSticker: (pageId: string, stickerId: string, patch: Partial<JournalSticker>) => void;
   onDeleteSticker: (pageId: string, stickerId: string) => void;
-  onEdgeFlip: (side: "left" | "right") => void;
+  editing: boolean;
 }
 
 const JournalLiveContext = createContext<JournalLiveContextValue | null>(null);
@@ -373,11 +365,10 @@ const JournalLiveContext = createContext<JournalLiveContextValue | null>(null);
 interface PageSheetProps {
   pageId: string;
   pageNumber: number;
-  side: "left" | "right";
 }
 
 const JournalPageSheet = forwardRef<HTMLDivElement, PageSheetProps>(function JournalPageSheet(
-  { pageId, pageNumber, side },
+  { pageId, pageNumber },
   ref
 ) {
   const ctx = useContext(JournalLiveContext);
@@ -396,7 +387,7 @@ const JournalPageSheet = forwardRef<HTMLDivElement, PageSheetProps>(function Jou
     onUpdatePage,
     onUpdateSticker,
     onDeleteSticker,
-    onEdgeFlip
+    editing
   } = ctx;
   const isActive = activePageId === page.id;
   const currentWeather = WEATHER_OPTIONS.find(w => w.value === page.weather) ?? WEATHER_OPTIONS[0]!;
@@ -406,7 +397,6 @@ const JournalPageSheet = forwardRef<HTMLDivElement, PageSheetProps>(function Jou
     <div
       ref={ref}
       className="lj-page"
-      data-side={side}
       data-active-page={isActive}
       onMouseDown={() => {
         onSelectPage(page.id);
@@ -428,7 +418,8 @@ const JournalPageSheet = forwardRef<HTMLDivElement, PageSheetProps>(function Jou
               <button
                 type="button"
                 className="lj-hero-sketch-btn"
-                title="点击切换天气图标"
+                disabled={!editing}
+                title="切换天气"
                 onClick={() => setWeatherMenuOpen(v => !v)}
               >
                 <WeatherSketchSvg kind={page.weather} />
@@ -437,7 +428,7 @@ const JournalPageSheet = forwardRef<HTMLDivElement, PageSheetProps>(function Jou
                   <span>{currentWeather.label}</span>
                 </span>
               </button>
-              {weatherMenuOpen && (
+              {editing && weatherMenuOpen && (
                 <div className="lj-weather-menu" role="listbox" aria-label="选择天气">
                   {WEATHER_OPTIONS.map(opt => {
                     const Icon = opt.Icon;
@@ -464,6 +455,7 @@ const JournalPageSheet = forwardRef<HTMLDivElement, PageSheetProps>(function Jou
               type="text"
               className="lj-hero-date-input"
               aria-label={`第 ${pageNumber} 页日期`}
+              readOnly={!editing}
               value={page.date}
               onChange={e => onUpdatePage(page.id, { date: e.target.value })}
             />
@@ -474,6 +466,7 @@ const JournalPageSheet = forwardRef<HTMLDivElement, PageSheetProps>(function Jou
               type="text"
               className="lj-date-input"
               aria-label={`第 ${pageNumber} 页日期`}
+              readOnly={!editing}
               value={page.date}
               onChange={e => onUpdatePage(page.id, { date: e.target.value })}
             />
@@ -481,13 +474,14 @@ const JournalPageSheet = forwardRef<HTMLDivElement, PageSheetProps>(function Jou
               <button
                 type="button"
                 className="lj-weather-chip"
+                disabled={!editing}
                 title="切换天气"
                 onClick={() => setWeatherMenuOpen(v => !v)}
               >
                 <WeatherIcon size={13} strokeWidth={1.7} />
                 <span>{currentWeather.label}</span>
               </button>
-              {weatherMenuOpen && (
+              {editing && weatherMenuOpen && (
                 <div className="lj-weather-menu" role="listbox" aria-label="选择天气">
                   {WEATHER_OPTIONS.map(opt => {
                     const Icon = opt.Icon;
@@ -514,7 +508,7 @@ const JournalPageSheet = forwardRef<HTMLDivElement, PageSheetProps>(function Jou
         )}
 
         <div className="lj-editor-wrap">
-          <textarea
+          {!editing ? <div className="lj-read-text" data-hero={page.heroWeather} style={{ fontSize: `${fontSizePx}px` }}>{page.text}</div> : <textarea
             className="lj-textarea"
             data-hero={page.heroWeather}
             style={{ fontSize: `${fontSizePx}px` }}
@@ -526,13 +520,13 @@ const JournalPageSheet = forwardRef<HTMLDivElement, PageSheetProps>(function Jou
               setWeatherMenuOpen(false);
             }}
             onChange={e => onUpdatePage(page.id, { text: e.target.value })}
-          />
+          />}
         </div>
 
         {/* react-rnd 贴纸自由拖拽与边角缩放层 */}
         <div className="lj-sticker-stage">
           {page.stickers.map(sticker => {
-            const selected = selectedStickerId === sticker.id;
+            const selected = editing && selectedStickerId === sticker.id;
             return (
               <Rnd
                 key={sticker.id}
@@ -545,7 +539,8 @@ const JournalPageSheet = forwardRef<HTMLDivElement, PageSheetProps>(function Jou
                 minHeight={44}
                 lockAspectRatio
                 cancel=".lj-sticker-delete"
-                enableResizing={{
+                disableDragging={!editing}
+                enableResizing={editing ? {
                   top: false,
                   right: false,
                   bottom: false,
@@ -554,7 +549,7 @@ const JournalPageSheet = forwardRef<HTMLDivElement, PageSheetProps>(function Jou
                   bottomRight: true,
                   bottomLeft: selected,
                   topLeft: selected
-                }}
+                } : false}
                 onMouseDown={() => {
                   onSelectPage(page.id);
                   onSelectSticker(sticker.id);
@@ -613,41 +608,15 @@ const JournalPageSheet = forwardRef<HTMLDivElement, PageSheetProps>(function Jou
           })}
         </div>
 
-        <footer className="lj-page-footer">
-          {side === "left" ? (
-            <>
-              <button
-                type="button"
-                className="lj-weather-chip"
-                style={{ minHeight: 24, paddingInline: 7, border: 0, background: "transparent" }}
-                onClick={() => onEdgeFlip("left")}
-                title="点击书页边缘向前翻页"
-              >
-                <ChevronLeft size={12} strokeWidth={1.6} />
-                <span>翻页</span>
-              </button>
-              <span className="lj-page-corner-tag">P.{pageNumber}</span>
-            </>
-          ) : (
-            <>
-              <span className="lj-page-corner-tag">P.{pageNumber}</span>
-              <button
-                type="button"
-                className="lj-weather-chip"
-                style={{ minHeight: 24, paddingInline: 7, border: 0, background: "transparent" }}
-                onClick={() => onEdgeFlip("right")}
-                title="点击书页边缘向后翻页"
-              >
-                <span>翻页</span>
-                <ChevronRight size={12} strokeWidth={1.6} />
-              </button>
-            </>
-          )}
-        </footer>
+        <footer className="lj-page-footer"><span>第 {pageNumber} 页</span></footer>
       </div>
     </div>
   );
 });
+
+function SpiralBinding() {
+  return <div className="lj-spiral" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <span key={i} />)}</div>;
+}
 
 export default function LeatherJournal({
   initialDiary,
@@ -659,15 +628,20 @@ export default function LeatherJournal({
   const [store, setStore] = useState<JournalStoreData>(() => buildInitialStore(initialDiary));
   const [hydrated, setHydrated] = useState(false);
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
-  const [activePageId, setActivePageId] = useState<string>("page-seed-2");
+  const [activePageId, setActivePageId] = useState<string>("page-seed-1");
   const [selectedStickerId, setSelectedStickerId] = useState<string | null>(null);
-  const [structureVersion, setStructureVersion] = useState(0);
-  const [startPageOnRemount, setStartPageOnRemount] = useState(0);
   const [toastMsg, setToastMsg] = useState("");
-  const [isMobile, setIsMobile] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [turn, setTurn] = useState<{ from: number; to: number; direction: number; startAngle: number } | null>(null);
+  const [dragY, setDragY] = useState(0);
+  const turnLock = useRef(false);
+  const turnTimer = useRef<number | undefined>(undefined);
+  const gesture = useRef<{ id: number; x: number; y: number } | null>(null);
+  const wheelState = useRef({ delta: 0, time: 0 });
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
-  const flipBookRef = useRef<FlipBookHandle | null>(null);
   const stickerInputRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
   const activePageIdRef = useRef(activePageId);
@@ -683,14 +657,11 @@ export default function LeatherJournal({
   // 客户端挂载与 localStorage 读取
   useEffect(() => {
     setMounted(true);
-    const mqMobile = window.matchMedia("(max-width: 768px)");
     const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const syncMedia = () => {
-      setIsMobile(mqMobile.matches);
       setReducedMotion(mqMotion.matches);
     };
     syncMedia();
-    mqMobile.addEventListener("change", syncMedia);
     mqMotion.addEventListener("change", syncMedia);
 
     try {
@@ -698,7 +669,7 @@ export default function LeatherJournal({
       if (saved) {
         const parsed = normalizeStore(JSON.parse(saved), initialDiary);
         setStore(parsed);
-        setActivePageId(parsed.pages[Math.min(1, parsed.pages.length - 1)]!.id);
+        setActivePageId(parsed.pages[0]!.id);
       }
     } catch {
       /* 忽略损坏缓存，回退至初始种子数据 */
@@ -706,7 +677,6 @@ export default function LeatherJournal({
     setHydrated(true);
 
     return () => {
-      mqMobile.removeEventListener("change", syncMedia);
       mqMotion.removeEventListener("change", syncMedia);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -716,6 +686,7 @@ export default function LeatherJournal({
   useEffect(() => {
     if (externalOpenTick > 0) {
       setIsOpen(true);
+      setEditing(true);
     }
   }, [externalOpenTick]);
 
@@ -769,6 +740,57 @@ export default function LeatherJournal({
     [showToast]
   );
 
+  const finishTurn = useCallback(() => {
+    if (!turn) return;
+    window.clearTimeout(turnTimer.current);
+    setCurrentPageIndex(turn.to);
+    setActivePageId(store.pages[turn.to]!.id);
+    setSelectedStickerId(null);
+    setTurn(null);
+    setDragY(0);
+    turnLock.current = false;
+  }, [turn, store.pages]);
+
+  const turnPage = useCallback((direction: number) => {
+    if (turnLock.current) return;
+    const to = currentPageIndex + direction;
+    if (to < 0 || to >= store.pages.length) { setDragY(0); return; }
+    setSelectedStickerId(null);
+    if (reducedMotion) {
+      setCurrentPageIndex(to);
+      setActivePageId(store.pages[to]!.id);
+      setDragY(0);
+      return;
+    }
+    turnLock.current = true;
+    setTurn({ from: currentPageIndex, to, direction, startAngle: Math.abs(dragY) / 7 });
+  }, [currentPageIndex, store.pages, reducedMotion, dragY]);
+
+  useEffect(() => {
+    if (!turn) return;
+    turnTimer.current = window.setTimeout(finishTurn, 600);
+    return () => window.clearTimeout(turnTimer.current);
+  }, [turn, finishTurn]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      window.clearTimeout(turnTimer.current);
+      setTurn(null);
+      setDragY(0);
+      gesture.current = null;
+      turnLock.current = false;
+      return;
+    }
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
+  }, [isOpen]);
+
   // 打开弹窗期间监听键盘 ESC 与 Ctrl+V / Cmd+V 粘贴图片
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -778,7 +800,18 @@ export default function LeatherJournal({
         setIsOpen(false);
         return;
       }
-      if ((event.key === "Delete" || event.key === "Backspace") && selectedStickerId) {
+      if (event.key === "Tab") {
+        const elements = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), select, input:not([hidden]), textarea, [tabindex="0"]') ?? []).filter(el => el.getClientRects().length && !el.closest('[inert], fieldset:disabled'));
+        const first = elements[0], last = elements[elements.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
+      const target = event.target as HTMLElement;
+      if (!(editing && target.closest('input, textarea, select, [contenteditable="true"]')) && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+        event.preventDefault();
+        turnPage(event.key === "ArrowDown" ? 1 : -1);
+      }
+      if (editing && (event.key === "Delete" || event.key === "Backspace") && selectedStickerId) {
         const tag = (document.activeElement?.tagName || "").toLowerCase();
         if (tag !== "textarea" && tag !== "input" && tag !== "select") {
           event.preventDefault();
@@ -796,6 +829,7 @@ export default function LeatherJournal({
     };
 
     const onPaste = (event: ClipboardEvent) => {
+      if (!editing) return;
       const items = event.clipboardData?.items;
       if (!items) return;
       for (let i = 0; i < items.length; i++) {
@@ -817,7 +851,7 @@ export default function LeatherJournal({
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("paste", onPaste);
     };
-  }, [isOpen, addStickerToActivePage, selectedStickerId, showToast]);
+  }, [isOpen, editing, turnPage, addStickerToActivePage, selectedStickerId, showToast]);
 
   const updatePage = useCallback((pageId: string, patch: Partial<JournalPageData>) => {
     setStore(prev => ({
@@ -854,11 +888,11 @@ export default function LeatherJournal({
   }, []);
 
   function flipPrev() {
-    flipBookRef.current?.pageFlip()?.flipPrev("bottom");
+    turnPage(-1);
   }
 
   function flipNext() {
-    flipBookRef.current?.pageFlip()?.flipNext("bottom");
+    turnPage(1);
   }
 
   function handleAddPage() {
@@ -872,35 +906,31 @@ export default function LeatherJournal({
       stickers: []
     };
     const nextPages = [...store.pages, newPage];
-    const targetIdx = isMobile
-      ? nextPages.length - 1
-      : Math.floor((nextPages.length - 1) / 2) * 2;
+    if (turnLock.current) return;
+    const targetIdx = nextPages.length - 1;
     setStore(prev => ({ ...prev, pages: nextPages }));
-    setStartPageOnRemount(targetIdx);
     setCurrentPageIndex(targetIdx);
     setActivePageId(newPage.id);
     setSelectedStickerId(null);
-    setStructureVersion(v => v + 1);
     showToast(`已新建第 ${nextPages.length} 页`);
   }
 
   function handleDeleteCurrentPage() {
+    if (turnLock.current) return;
     if (store.pages.length <= 2) {
       updatePage(activePage.id, { text: "", stickers: [] });
       setSelectedStickerId(null);
-      showToast("手账至少保留双页，已清空当前页内容");
+      showToast("已清空当前页内容");
       return;
     }
     const removeIdx = store.pages.findIndex(p => p.id === activePage.id);
     const nextPages = store.pages.filter(p => p.id !== activePage.id);
     const clampedIdx = Math.min(Math.max(0, removeIdx), nextPages.length - 1);
-    const spreadStart = isMobile ? clampedIdx : Math.floor(clampedIdx / 2) * 2;
+    const spreadStart = clampedIdx;
     setStore(prev => ({ ...prev, pages: nextPages }));
-    setStartPageOnRemount(spreadStart);
     setCurrentPageIndex(spreadStart);
     setActivePageId(nextPages[clampedIdx]!.id);
     setSelectedStickerId(null);
-    setStructureVersion(v => v + 1);
     showToast("已删除当前页");
   }
 
@@ -929,12 +959,13 @@ export default function LeatherJournal({
     try {
       const text = await file.text();
       const restored = normalizeStore(JSON.parse(text), initialDiary);
+      window.clearTimeout(turnTimer.current);
+      setTurn(null);
+      turnLock.current = false;
       setStore(restored);
-      setStartPageOnRemount(0);
       setCurrentPageIndex(0);
       setActivePageId(restored.pages[0]!.id);
       setSelectedStickerId(null);
-      setStructureVersion(v => v + 1);
       showToast(`已导入 ${restored.pages.length} 页手账记录`);
     } catch {
       showToast("JSON 文件格式无效，导入失败");
@@ -942,22 +973,21 @@ export default function LeatherJournal({
   }
 
   const totalPages = store.pages.length;
-  const canFlipPrev = currentPageIndex > 0;
-  const canFlipNext = isMobile
-    ? currentPageIndex < totalPages - 1
-    : currentPageIndex + 2 < totalPages;
-
-  const activePageNumber = store.pages.findIndex(p => p.id === activePage.id) + 1;
-  const spreadLabel = isMobile
-    ? `第 ${currentPageIndex + 1} / ${totalPages} 页`
-    : `第 ${currentPageIndex + 1}-${Math.min(currentPageIndex + 2, totalPages)} / ${totalPages} 页`;
-
-  const singlePageWidth = isMobile ? 316 : 348;
-  const singlePageHeight = isMobile ? 430 : 448;
+  const canFlipPrev = !turn && currentPageIndex > 0;
+  const canFlipNext = !turn && currentPageIndex < totalPages - 1;
+  const activePageNumber = currentPageIndex + 1;
+  const spreadLabel = `第 ${activePageNumber} / ${totalPages} 页`;
+  const liveContext: JournalLiveContextValue = {
+    pages: store.pages, activePageId: activePage.id,
+    fontSizePx: FONT_SIZE_MAP[store.fontSize].px, selectedStickerId,
+    onSelectPage: setActivePageId, onSelectSticker: setSelectedStickerId,
+    onUpdatePage: updatePage, onUpdateSticker: updateSticker, onDeleteSticker: deleteSticker,
+    editing: editing && !turn
+  };
 
   return (
     <>
-      {/* 初始状态：右上角合上的竖版小巧皮质手账本 */}
+      {/* 桌面上的螺旋笔记本 */}
       <button
         type="button"
         className="lj-closed-trigger"
@@ -970,8 +1000,7 @@ export default function LeatherJournal({
         aria-label={`打开日记本（最新更新 ${latestCoverDate}）`}
       >
         <div className="lj-closed-book">
-          <span className="lj-closed-spine" aria-hidden="true" />
-          <span className="lj-closed-stitch" aria-hidden="true" />
+          <SpiralBinding />
           <div className="lj-closed-badge">
             <div className="lj-closed-plate">
               <span className="lj-closed-title">日记本</span>
@@ -981,53 +1010,35 @@ export default function LeatherJournal({
               {latestCoverDate}
             </time>
           </div>
-          <span className="lj-closed-clasp" aria-hidden="true" />
-          <span className="lj-closed-ribbon" aria-hidden="true" />
+
         </div>
       </button>
 
-      {/* 点击弹窗：横向双页展开皮质手账 */}
+      {/* 放大后的单页笔记本 */}
       {mounted &&
         isOpen &&
         createPortal(
           <div
             className="lj-modal-backdrop"
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
-            aria-label="复古皮质日记本"
+            aria-label="日记本"
             onMouseDown={e => {
               if (e.target === e.currentTarget) {
                 setIsOpen(false);
               }
             }}
           >
-            {/* 顶部工具栏 */}
+            <div className="lj-reader-bar">
+              <span className="lj-page-indicator" aria-live="polite">{spreadLabel}</span>
+              <button type="button" className="lj-tool-btn" disabled={!!turn} aria-pressed={editing} onClick={() => { setEditing(v => !v); setSelectedStickerId(null); setDragY(0); gesture.current = null; }}>{editing ? "完成编辑" : "编辑"}</button>
+              <button ref={closeRef} type="button" className="lj-tool-btn" onClick={() => setIsOpen(false)} aria-label="合上日记本" title="合上日记本 (Esc)"><X size={18} /></button>
+            </div>
+            {/* 编辑工具栏 */}
+            {editing && <fieldset className="lj-editor-tools" disabled={!!turn}>
             <div className="lj-toolbar" role="toolbar" aria-label="日记本工具栏">
               <div className="lj-toolbar-group">
-                <button
-                  type="button"
-                  className="lj-tool-btn"
-                  disabled={!canFlipPrev}
-                  onClick={flipPrev}
-                  aria-label="上一页"
-                  title="上一页"
-                >
-                  <ChevronLeft size={15} strokeWidth={1.7} />
-                </button>
-                <span className="lj-page-indicator">{spreadLabel}</span>
-                <button
-                  type="button"
-                  className="lj-tool-btn"
-                  disabled={!canFlipNext}
-                  onClick={flipNext}
-                  aria-label="下一页"
-                  title="下一页"
-                >
-                  <ChevronRight size={15} strokeWidth={1.7} />
-                </button>
-
-                <span className="lj-toolbar-divider" aria-hidden="true" />
-
                 <button
                   type="button"
                   className="lj-tool-btn"
@@ -1044,14 +1055,14 @@ export default function LeatherJournal({
                   title={totalPages <= 2 ? "清空当前选中页" : `删除当前选中页（P.${activePageNumber}）`}
                 >
                   <Trash2 size={14} strokeWidth={1.7} />
-                  <span>{totalPages <= 2 ? "清空页" : `删 P.${activePageNumber}`}</span>
+                  <span>{totalPages <= 2 ? "清空页" : "删除页"}</span>
                 </button>
               </div>
 
               <div className="lj-toolbar-group">
                 {/* 单页独立纸张背景选择 */}
                 <label className="lj-page-indicator" htmlFor="lj-paper-select">
-                  P.{activePageNumber} 纸张
+                  纸张
                 </label>
                 <select
                   id="lj-paper-select"
@@ -1149,119 +1160,69 @@ export default function LeatherJournal({
                   </span>
                 )}
 
-                <button
-                  type="button"
-                  className="lj-tool-btn"
-                  onClick={() => setIsOpen(false)}
-                  aria-label="合上日记本"
-                  title="合上日记本 (Esc)"
-                >
-                  <X size={15} strokeWidth={1.8} />
-                </button>
               </div>
             </div>
+            </fieldset>}
 
-            {/* 双页展开复古深棕皮质手账舞台 */}
+            {!editing && toastMsg && <span className="lj-reader-status" role="status">{toastMsg}</span>}
             <div className="lj-open-stage">
-              <button
-                type="button"
-                className="lj-side-nav"
-                disabled={!canFlipPrev}
-                onClick={flipPrev}
-                aria-label="向前翻页"
-              >
-                <ChevronLeft size={20} strokeWidth={1.7} />
-              </button>
-
               <div className="lj-open-cover">
-                <span className="lj-open-clasp" aria-hidden="true" />
-                <span className="lj-open-ribbon" aria-hidden="true" />
-
-                <div className="lj-paper-block">
-                  <div className="lj-spread-underlay" aria-hidden="true" />
-
-                  <JournalLiveContext.Provider
-                    value={{
-                      pages: store.pages,
-                      activePageId: activePage.id,
-                      fontSizePx: FONT_SIZE_MAP[store.fontSize].px,
-                      selectedStickerId,
-                      onSelectPage: setActivePageId,
-                      onSelectSticker: setSelectedStickerId,
-                      onUpdatePage: updatePage,
-                      onUpdateSticker: updateSticker,
-                      onDeleteSticker: deleteSticker,
-                      onEdgeFlip: side => {
-                        if (side === "left") flipPrev();
-                        else flipNext();
-                      }
-                    }}
-                  >
-                    <HTMLFlipBook
-                      key={`${structureVersion}-${isMobile ? "m" : "d"}`}
-                      ref={flipBookRef}
-                      className="lj-flipbook"
-                      style={{}}
-                      startPage={startPageOnRemount}
-                      size="fixed"
-                      width={singlePageWidth}
-                      height={singlePageHeight}
-                      minWidth={280}
-                      maxWidth={420}
-                      minHeight={380}
-                      maxHeight={520}
-                      drawShadow
-                      flippingTime={reducedMotion ? 80 : 380}
-                      usePortrait={isMobile}
-                      startZIndex={2}
-                      autoSize
-                      maxShadowOpacity={0.28}
-                      showCover={false}
-                      mobileScrollSupport={false}
-                      clickEventForward
-                      useMouseEvents={false}
-                      swipeDistance={30}
-                      showPageCorners={false}
-                      disableFlipByClick
-                      renderOnlyPageLengthChange
-                      onFlip={(e: { data: number }) => {
-                        const idx = Number(e?.data ?? 0);
-                        setCurrentPageIndex(idx);
-                        setStartPageOnRemount(idx);
-                        const landed = store.pages[idx];
-                        if (landed) setActivePageId(landed.id);
-                        setSelectedStickerId(null);
-                      }}
-                    >
-                      {store.pages.map((page, index) => (
-                        <JournalPageSheet
-                          key={page.id}
-                          pageId={page.id}
-                          pageNumber={index + 1}
-                          side={index % 2 === 0 ? "left" : "right"}
-                        />
-                      ))}
-                    </HTMLFlipBook>
+                <SpiralBinding />
+                <div className="lj-paper-block"
+                  data-editing={editing}
+                  data-turning={!!turn}
+                  onWheel={e => {
+                    if (editing || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+                    const now = Date.now();
+                    const wheel = wheelState.current;
+                    const gap = now - wheel.time;
+                    wheel.time = now;
+                    if (turnLock.current || (wheel.delta === Infinity && gap < 180)) { wheel.delta = Infinity; return; }
+                    if (gap > 180 || !Number.isFinite(wheel.delta)) wheel.delta = 0;
+                    const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+                    if (Math.sign(wheel.delta) !== Math.sign(delta)) wheel.delta = 0;
+                    wheel.delta += delta;
+                    if (Math.abs(wheel.delta) >= 40) { turnPage(wheel.delta > 0 ? 1 : -1); wheel.delta = Infinity; }
+                  }}
+                  onPointerDown={e => {
+                    if (editing || turnLock.current || gesture.current || !e.isPrimary || e.button !== 0) return;
+                    gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                  }}
+                  onPointerMove={e => {
+                    const start = gesture.current;
+                    if (!start || start.id !== e.pointerId) return;
+                    const dy = e.clientY - start.y;
+                    if ((dy > 0 && currentPageIndex < totalPages - 1) || (dy < 0 && currentPageIndex > 0)) setDragY(Math.max(-180, Math.min(180, dy)));
+                  }}
+                  onPointerUp={e => {
+                    const start = gesture.current;
+                    if (!start || start.id !== e.pointerId) return;
+                    gesture.current = null;
+                    const dy = e.clientY - start.y;
+                    if (Math.abs(dy) >= 45 && Math.abs(dy) > Math.abs(e.clientX - start.x)) turnPage(dy > 0 ? 1 : -1);
+                    else setDragY(0);
+                  }}
+                  onPointerCancel={e => { if (gesture.current?.id === e.pointerId) { gesture.current = null; setDragY(0); } }}
+                  onLostPointerCapture={e => { if (gesture.current?.id === e.pointerId) { gesture.current = null; setDragY(0); } }}
+                >
+                  <JournalLiveContext.Provider value={liveContext}>
+                    <div className="lj-static-sheet" style={!turn && dragY ? { transform: `rotateX(${Math.abs(dragY) / 7}deg)` } : undefined}>
+                      <JournalPageSheet key={store.pages[turn ? (turn.direction > 0 ? turn.to : turn.from) : currentPageIndex]!.id}
+                        pageId={store.pages[turn ? (turn.direction > 0 ? turn.to : turn.from) : currentPageIndex]!.id}
+                        pageNumber={(turn ? (turn.direction > 0 ? turn.to : turn.from) : currentPageIndex) + 1} />
+                    </div>
+                    {turn && <div className="lj-turning-sheet" style={{ "--lj-fold-start": `${turn.startAngle}deg` } as CSSProperties} data-direction={turn.direction > 0 ? "next" : "prev"} aria-hidden="true" inert onAnimationEnd={e => { if (e.target === e.currentTarget) finishTurn(); }}>
+                      <JournalPageSheet pageId={store.pages[turn.direction > 0 ? turn.from : turn.to]!.id} pageNumber={(turn.direction > 0 ? turn.from : turn.to) + 1} />
+                    </div>}
+                    {!turn && dragY !== 0 && <div className="lj-drag-shadow" aria-hidden="true" style={{ opacity: Math.abs(dragY) / 400 }} />}
                   </JournalLiveContext.Provider>
-
-                  {/* 中缝阴影与三段装订缝线 */}
-                  <div className="lj-spine-overlay" aria-hidden="true">
-                    <span className="lj-spine-thread" />
-                    <span className="lj-spine-thread" />
-                    <span className="lj-spine-thread" />
-                  </div>
                 </div>
               </div>
-
-              <button
-                type="button"
-                className="lj-side-nav"
-                disabled={!canFlipNext}
-                onClick={flipNext}
-                aria-label="向后翻页"
-              >
-                <ChevronRight size={20} strokeWidth={1.7} />
-              </button>
+              <nav className="lj-page-nav" aria-label="翻页">
+                <button type="button" className="lj-tool-btn" disabled={!canFlipPrev} onClick={flipPrev} aria-label="上一页"><ChevronUp size={20} /><span>上一页</span></button>
+                <button type="button" className="lj-tool-btn" disabled={!canFlipNext} onClick={flipNext} aria-label="下一页"><ChevronDown size={20} /><span>下一页</span></button>
+              </nav>
             </div>
           </div>,
           document.body
