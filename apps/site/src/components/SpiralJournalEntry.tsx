@@ -48,21 +48,17 @@ export default function SpiralJournalEntry({ initialDiary, editMode, externalOpe
         aria-expanded={isOpen}
         aria-label={`打开日记本（最新更新 ${coverDate}）`}
       >
-        <div className="lj-closed-book">
-          <div className="lj-spiral" aria-hidden="true">
+        <span className="sje-book">
+          <span className="sje-cover">日记本</span>
+          <span className="sje-binding" aria-hidden="true">
             {Array.from({ length: 12 }, (_, i) => (
               <span key={i} />
             ))}
-          </div>
-          <div className="lj-closed-badge">
-            <div className="lj-closed-plate">
-              <span className="lj-closed-title">日记本</span>
-            </div>
-            <time className="lj-closed-date" dateTime={coverDate}>
-              {coverDate}
-            </time>
-          </div>
-        </div>
+          </span>
+          <time className="sje-page" dateTime={coverDate}>
+            {coverDate}
+          </time>
+        </span>
       </button>
       {isOpen &&
         createPortal(
