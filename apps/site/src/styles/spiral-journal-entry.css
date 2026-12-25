@@ -1,15 +1,107 @@
-/* 全屏阅读器 */
+/* 同一个阅读器在桌面占位和浏览器顶层之间切换。 */
 .sje-overlay {
+  display: block;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: inherit;
+}
+
+.sje-overlay[open] {
+  --side: max(32px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --edge: max(60px, 54px + env(safe-area-inset-top), env(safe-area-inset-bottom));
+  --viewport: 100vh;
   position: fixed;
   inset: 0;
-  z-index: 1200;
-  background: #1d3a34;
-  overflow: hidden;
+  margin: auto;
+  width: min(1080px, 100% - 2 * var(--side), (var(--viewport) - 2 * var(--edge)) * 5 / 7);
+  height: auto;
+  aspect-ratio: 5 / 7;
   overscroll-behavior: contain;
 }
-.sje-overlay > :first-child {
+
+@supports (height: 100dvh) {
+  .sje-overlay[open] { --viewport: 100dvh; }
+}
+
+@media (max-width: 768px) {
+  .sje-overlay[open] {
+    --side: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+}
+
+.sje-overlay::backdrop {
+  background: rgba(25, 30, 26, .12);
+  animation: sje-fade 420ms ease-out both;
+}
+
+.sje-overlay[data-phase="closing"]::backdrop {
+  animation: sje-dim-out 480ms ease-in-out both;
+}
+
+.sje-book {
+  width: 100%;
   height: 100%;
 }
+
+.sje-overlay[open] .field-notebook {
+  overscroll-behavior: contain;
+}
+
+.sje-actions {
+  position: absolute;
+  right: 0;
+  top: 16px;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  animation: sje-fade 160ms 390ms ease-out both;
+}
+
+.sje-overlay[data-phase="closing"] .sje-actions {
+  animation: sje-dim-out 110ms ease-out both;
+}
+
+@keyframes sje-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sje-dim-out { from { opacity: 1; } to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sje-overlay[open]::backdrop,
+  .sje-overlay[open] .sje-actions {
+    animation-duration: 130ms;
+    animation-delay: 0ms;
+  }
+}
+
+.sje-close,
+.sje-edit-link {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #36483e30;
+  border-radius: 50%;
+  background: #fffaf0;
+  color: #34473c;
+  box-shadow: 0 2px 5px #372c191a;
+  cursor: pointer;
+}
+
+.sje-actions :is(button, a):hover { background: #fffef9; }
+.sje-spread :focus-visible, .sje-spread:focus-visible, .sje-pencil:focus-visible {
+  outline: 2px solid #42604f;
+  outline-offset: 2px;
+}
+.sje-overlay:focus { outline: none; }
+
 .sje-pencil {
   position: absolute;
   top: 0;
@@ -20,45 +112,6 @@
   height: 28px;
   color: #1d3a34;
 }
-.sje-close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 10;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid #ffffff38;
-  border-radius: 999px;
-  background: #10241f99;
-  color: #f3ecd9;
-  cursor: pointer;
-}
-.sje-close:hover {
-  background: #10241fd9;
-}
-.sje-edit-link {
-  position: absolute;
-  top: 16px;
-  right: 64px;
-  z-index: 10;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 38px;
-  padding: 0 14px;
-  border: 1px solid #ffffff38;
-  border-radius: 999px;
-  background: #10241f99;
-  color: #f3ecd9;
-  font-size: 13px;
-  text-decoration: none;
-}
-.sje-edit-link:hover {
-  background: #10241fd9;
-}
-
 .sje-spread {
   width: 100%;
   --embedded-notebook: 1;
