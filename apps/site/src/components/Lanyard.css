@@ -27,4 +27,13 @@
 .lanyard-hit-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .lanyard-hit-area { fill: transparent; pointer-events: fill; cursor: grab; touch-action: none; }
 .lanyard-hit-area:focus-visible { stroke: var(--accent, #286497); stroke-width: 2; }
-.lanyard-error { pointer-events: auto; padding: 12px; background: var(--paper); color: var(--ink); }
+.lanyard-static {
+  display: grid;
+  justify-items: center;
+  padding-top: 108px; /* 保留原挂绳占位，避免静态名片上移 */
+}
+.lanyard-static canvas {
+  width: min(78%, 230px);
+  border-radius: 10px;
+  box-shadow: 0 6px 14px #0002;
+}

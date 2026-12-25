@@ -75,12 +75,17 @@
 }
 
 .desk-slot[data-desk-id="latest-article"] {
-  max-width: 40%;
+  max-width: 38.5%;
 }
 
 @media (max-width: 768px) {
+  .sje-spread .field-notebook text[font-size="20"] {
+    font-size: 23px;
+  }
+
   .desk-slot[data-desk-id="latest-article"] {
     order: -2;
+    width: min(100vw - 12px, 100% + 36px);
     max-width: 448px;
     justify-self: center;
     grid-column: 1 / -1;
@@ -112,4 +117,13 @@
   .desk-canvas:has(.sje-spread) .desk-lanyard-slot {
     order: -1;
   }
+}
+
+/* 保留原生翻页滚动区，按内嵌尺寸收短封底阴影。 */
+.sje-spread .field-notebook .cartone--giu {
+  box-shadow: 0 1.6cqw 3cqw #0004, 0 2px 4px #0003;
+}
+
+.sje-spread .field-notebook .cartone--su {
+  box-shadow: 0 1cqw 2.6cqw #0003, 0 2px 4px #0003;
 }

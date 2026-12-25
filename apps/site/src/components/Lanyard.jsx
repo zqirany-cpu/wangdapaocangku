@@ -721,7 +721,22 @@ const Lanyard = ({
   const cardHitRef = useRef(null);
   const strapHitRef = useRef(null);
   const [portalRoot, setPortalRoot] = useState(null);
-  const [renderError, setRenderError] = useState('');
+  const [staticCard, setStaticCard] = useState(false);
+  const fallbackRef = useRef(null);
+
+  useEffect(() => {
+    if (!staticCard || !fallbackRef.current || !config) return;
+    const canvas = fallbackRef.current;
+    const face = document.createElement('canvas');
+    let active = true;
+    drawLanyardFace(face, config, 'front', mediaPath, 768).then(() => {
+      if (!active) return;
+      canvas.width = face.width;
+      canvas.height = face.height;
+      canvas.getContext('2d')?.drawImage(face, 0, 0);
+    }).catch(console.warn);
+    return () => { active = false; };
+  }, [staticCard, config]);
   const settingsRef = useRef(null);
   const applyRef = useRef(null);
 
@@ -780,7 +795,8 @@ const Lanyard = ({
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     } catch (error) {
-      setRenderError(`挂绳渲染失败：${error.message}`);
+      console.warn(error);
+      setStaticCard(true);
       return undefined;
     }
     renderer.setClearColor(0x000000, 0);
@@ -927,9 +943,8 @@ const Lanyard = ({
         frontTexture = nextFront;
         backTexture = nextBack;
         layer.dataset.textureSize = `${frontCanvas.width}×${frontCanvas.height}`;
-        setRenderError('');
         start();
-      }).catch(error => { if (alive && token === faceToken) setRenderError(error.message); });
+      }).catch(error => { if (alive && token === faceToken) console.warn(error); });
     };
 
     const repaintStrap = () => {
@@ -1017,7 +1032,7 @@ const Lanyard = ({
           if (!alive || token !== imageToken) return;
           images.strap = strap;
           repaintStrap();
-        }).catch(error => { if (alive && token === imageToken) setRenderError(error.message); });
+        }).catch(error => { if (alive && token === imageToken) console.warn(error); });
       }
       const faceKey = JSON.stringify([s.config.width, s.config.height, s.config.cornerRadius, s.config.borderColor, s.config.borderWidth, s.config.front, s.config.back]);
       if (faceKey !== applied.faceKey) paintFaces();
@@ -1424,9 +1439,11 @@ const Lanyard = ({
 
   return <>
     <div ref={containerRef} className={`lanyard ${className}`.trim()} style={style}>
-      {renderError && <p className="lanyard-error" role="alert">{renderError}</p>}
+      {staticCard && <div className="lanyard-static">
+        <canvas ref={fallbackRef} role="img" aria-label="名片" style={{ backgroundColor: cardColor }} />
+      </div>}
     </div>
-    {portalRoot && createPortal(<div ref={layerRef} className="lanyard-layer" data-dragging="false">
+    {portalRoot && !staticCard && createPortal(<div ref={layerRef} className="lanyard-layer" data-dragging="false">
       <svg className="lanyard-hit-layer" aria-label="挂绳名片交互区域">
         <path ref={strapHitRef} className="lanyard-hit-area" />
         <path ref={cardHitRef} className="lanyard-hit-area" role="button" tabIndex={0} aria-label="拖动名片，点击或按回车翻面" />
