@@ -15,6 +15,17 @@
   color: inherit;
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* Keep the FLIP landing slot fixed and leave the book transform to FLIP. */
+  .designer-desk[data-editing="false"] .sje-overlay[data-phase="closed"]:not([open]) {
+    transition: transform var(--quick) var(--ease);
+  }
+
+  .designer-desk[data-editing="false"] .sje-spread:hover > .sje-overlay[data-phase="closed"]:not([open]) {
+    transform: translateY(-4px);
+  }
+}
+
 .sje-overlay[open] {
   --side: max(32px, env(safe-area-inset-left), env(safe-area-inset-right));
   --edge: max(60px, 54px + env(safe-area-inset-top), env(safe-area-inset-bottom));
