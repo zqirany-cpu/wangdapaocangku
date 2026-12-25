@@ -1,4 +1,4 @@
-/* 编辑模式的全屏阅读器 */
+/* 全屏阅读器 */
 .sje-overlay {
   position: fixed;
   inset: 0;
@@ -10,11 +10,15 @@
 .sje-overlay > :first-child {
   height: 100%;
 }
-.sje-loading {
-  color: #f3ecd9;
-  text-align: center;
-  padding-top: 40vh;
-  margin: 0;
+.sje-pencil {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: #1d3a34;
 }
 .sje-close {
   position: absolute;
