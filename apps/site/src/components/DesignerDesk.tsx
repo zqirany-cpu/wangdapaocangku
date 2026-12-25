@@ -263,7 +263,7 @@ function layoutOpenJournal(desk: DeskConfig): DeskConfig {
     canvasHeight,
     items: desk.items.map(item => {
       switch (item.id) {
-        case "latest-article": return { ...item, x: 65, y: 8, width: 330, rotate: 0 };
+        case "latest-article": return { ...item, x: 67, y: 11, width: 260, rotate: 0 };
         case "weather": return { ...item, x: 17, y: 74 };
         case "album-secondary": return { ...item, x: 40, y: 70 };
         case "pocket-camera": return { ...item, x: 63, y: 79 };
