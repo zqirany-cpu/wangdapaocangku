@@ -1,21 +1,19 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { PencilLine, X } from "lucide-react";
-import "../styles/leather-journal.css";
+import FieldNotebook from "./field-notebook/FieldNotebook";
 import "../styles/spiral-journal-entry.css";
 
 // 原版螺旋笔记本阅读器按需加载，不进首页首屏包。
 const NotebookReader = lazy(() => import("./field-notebook/NotebookReader"));
 
 interface Props {
-  initialDiary: { updatedAt: string };
   editMode: boolean;
   externalOpenTick?: number;
 }
 
-export default function SpiralJournalEntry({ initialDiary, editMode, externalOpenTick = 0 }: Props) {
+export default function SpiralJournalEntry({ editMode, externalOpenTick = 0 }: Props) {
   const [isOpen, setIsOpen] = useState(false);
-  const coverDate = (initialDiary.updatedAt || "").split(/\s+/)[0] || initialDiary.updatedAt;
 
   useEffect(() => {
     if (externalOpenTick > 0) setIsOpen(true);
@@ -37,29 +35,9 @@ export default function SpiralJournalEntry({ initialDiary, editMode, externalOpe
 
   return (
     <>
-      <button
-        type="button"
-        className="lj-closed-trigger"
-        disabled={editMode}
-        onClick={() => {
-          if (!editMode) setIsOpen(true);
-        }}
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        aria-label={`打开日记本（最新更新 ${coverDate}）`}
-      >
-        <span className="sje-book">
-          <span className="sje-cover">日记本</span>
-          <span className="sje-binding" aria-hidden="true">
-            {Array.from({ length: 12 }, (_, i) => (
-              <span key={i} />
-            ))}
-          </span>
-          <time className="sje-page" dateTime={coverDate}>
-            {coverDate}
-          </time>
-        </span>
-      </button>
+      <div className="sje-spread" inert={editMode}>
+        <FieldNotebook />
+      </div>
       {isOpen &&
         createPortal(
           <div className="sje-overlay" role="dialog" aria-modal="true" aria-label="日记本">

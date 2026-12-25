@@ -32,10 +32,11 @@ export function layout(stage: HTMLElement, tilt: number, pages: number) {
   const w = stage.clientWidth;
   const h = stage.clientHeight;
   const small = w < 700;
+  const embedded = getComputedStyle(stage).getPropertyValue("--embedded-notebook").trim() === "1";
   const rad = tilt * radians;
-  let width = Math.min(w * (small ? .8 : .58), 820);
+  let width = Math.min(w * (embedded ? .86 : small ? .8 : .58), 820);
   let height = width / 1.42;
-  const available = Math.max(60, h - (small ? 140 : 150));
+  const available = Math.max(60, h - (embedded ? 12 : small ? 140 : 150));
   const projected = (2.05 * height + 2 * Math.max(7, height * .03)) * (.18 + .9 * Math.cos(rad)) * 1.12;
   if (projected > available) {
     height *= available / projected;
@@ -57,7 +58,7 @@ export function layout(stage: HTMLElement, tilt: number, pages: number) {
     W: width, H: height, g: gap, passo: pitch, m0: margin, s2: offset, fy: hole,
     "foro-l": pitch * .15, "foro-a": pitch * .22, bordo: Math.max(5, width * .012),
     PW: center * 2, PH: center * 2, cx: center, hy: center, zr: pages + 3,
-    sposta: small ? 16 : 23, prospettiva: Math.round(small ? Math.max(1500, h * 2.4) : Math.max(1200, h * 1.9)),
+    sposta: embedded ? -6 : small ? 16 : 23, prospettiva: embedded ? 2600 : Math.round(small ? Math.max(1500, h * 2.4) : Math.max(1200, h * 1.9)),
     "mat-l": pencil, "gom-l": eraser,
     "mat-x": left + width * (beside ? 1.06 : .36),
     "mat-y": beside ? center + height * .35 : bottom + height * .14,

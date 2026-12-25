@@ -252,6 +252,29 @@ function DeskWeatherCard({ config }: { config: Weather }) {
   );
 }
 
+// 旧桌面只为封面留了位置。按展开尺寸初始化一次，之后沿用编辑器的自由坐标。
+function layoutOpenJournal(desk: DeskConfig): DeskConfig {
+  const journal = desk.items.find(item => item.id === "latest-article");
+  if (!journal?.enabled || journal.width !== 129 || desk.canvasHeight !== 540) return desk;
+  const canvasHeight = 860;
+  const keepTop = (item: { y: number }) => item.y * desk.canvasHeight / canvasHeight;
+  return {
+    ...desk,
+    canvasHeight,
+    items: desk.items.map(item => {
+      switch (item.id) {
+        case "latest-article": return { ...item, x: 60, y: 0, width: 448, rotate: 0 };
+        case "weather": return { ...item, x: 17, y: 74 };
+        case "album-secondary": return { ...item, x: 40, y: 70 };
+        case "pocket-camera": return { ...item, x: 63, y: 79 };
+        case "vinyl": return { ...item, x: 75, y: 75 };
+        default: return { ...item, y: keepTop(item) };
+      }
+    }),
+    stickers: desk.stickers.map(item => ({ ...item, y: keepTop(item) }))
+  };
+}
+
 export default function DesignerDesk({
   desk: initialDesk,
   profile,
@@ -259,7 +282,6 @@ export default function DesignerDesk({
   weather,
   albums,
   photos,
-  articles,
   projects,
   schedule,
   tracks,
@@ -268,7 +290,7 @@ export default function DesignerDesk({
   lanyard,
   notices
 }: Props) {
-  const [desk, setDesk] = useState<DeskConfig>(initialDesk);
+  const [desk, setDesk] = useState<DeskConfig>(() => layoutOpenJournal(initialDesk));
   const [editMode, setEditMode] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [history, setHistory] = useState<DeskConfig[]>([]);
@@ -355,7 +377,6 @@ export default function DesignerDesk({
   const scheduleRecords: MonthAvailability[] = useMemo(() => summarySchedule(liveSchedule), [liveSchedule]);
 
   const months = useMemo(() => sixMonths(startMonth, scheduleRecords), [startMonth, scheduleRecords]);
-  const latestArticle = articles[0];
   const primaryTrack = activeTrack ?? tracks[0];
   const primaryMusicAlbum = musicAlbums[0];
   const vinylCover = primaryTrack?.cover ?? primaryMusicAlbum?.cover;
@@ -388,12 +409,6 @@ export default function DesignerDesk({
     setHistory(h => [...h, desk]);
     setDesk(next);
   }
-
-  const diaryData = desk.diary ?? {
-    title: latestArticle?.title ?? "工作台日记",
-    body: latestArticle?.summary ?? "在这里写下日常随记。",
-    updatedAt: latestArticle?.date ?? new Date().toISOString().slice(0, 10)
-  };
 
   function closeLightbox() {
     const dialog = lightboxRef.current;
@@ -998,7 +1013,6 @@ export default function DesignerDesk({
           onPointerUp={endDrag}
         >
           <SpiralJournalEntry
-            initialDiary={diaryData}
             editMode={editMode}
             externalOpenTick={journalOpenTick}
           />
