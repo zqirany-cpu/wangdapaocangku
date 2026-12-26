@@ -8,6 +8,7 @@ const trashIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 let studioData = null;
 let toastTimer;
 let dialogOpener;
+let dialogOnClose = null;
 let screenTransition = false;
 
 // Keep the audio element in one stable DOM location throughout navigation.
@@ -95,8 +96,9 @@ function actionButton(text, handler, className = 'outline-button') {
   button.addEventListener('click', handler);
   return button;
 }
-function openDialog(title, kicker = 'STUDIO NOTE') {
+function openDialog(title, kicker = 'STUDIO NOTE', onClose = null) {
   dialogOpener = document.activeElement;
+  dialogOnClose = onClose;
   document.getElementById('dialog-title').textContent = title;
   document.getElementById('dialog-kicker').textContent = kicker;
   dialogContent.replaceChildren();
@@ -114,7 +116,7 @@ document.getElementById('weather-settings').addEventListener('click', () => {
   window.studioWeather.openSettings(dialogContent);
 });
 studioDialog.addEventListener('cancel', event => { event.preventDefault(); closeDialog(); });
-studioDialog.addEventListener('close', () => { if (dialogOpener instanceof HTMLElement) dialogOpener.focus({ preventScroll: true }); });
+studioDialog.addEventListener('close', () => { if (dialogOpener instanceof HTMLElement) dialogOpener.focus({ preventScroll: true }); const onClose = dialogOnClose; dialogOnClose = null; onClose?.(); });
 studioDialog.addEventListener('click', event => { if (event.target === studioDialog) { const r = studioDialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeDialog(); } });
 
 const sampleNotes = [
@@ -355,6 +357,17 @@ function renderPhotos() {
           { title: 'Sea breeze', image: 'assets/sea.jpg' }
         ] : group.photos.map((photo, index) => ({ title: photo.caption === '' ? `照片 ${index + 1}` : photo.caption, image: `/media/${photo.id}`, photo }));
         stack = createPhotoStack(panel, items, item => {
+          if (group.name === '山野' && typeof window.openExplodedAlbum === 'function') {
+            window.openExplodedAlbum(items, (selected, card) => {
+              if (isDemo) {
+                openDialog(selected.title, '示意照片');
+                const image = element('img', 'dialog-photo'); image.src = selected.image; image.alt = selected.title; dialogContent.append(image);
+              } else {
+                showPhoto(selected.photo, () => { card.classList.add('is-returning'); setTimeout(() => card.classList.remove('is-returning'), 420); });
+              }
+            });
+            return;
+          }
           if (isDemo) {
             openDialog(item.title, '示意照片');
             const image = element('img', 'dialog-photo'); image.src = item.image; image.alt = item.title; dialogContent.append(image);
@@ -372,8 +385,8 @@ function renderPhotos() {
     if (grid.children[position] !== view.node) grid.insertBefore(view.node, grid.children.item(position));
   });
 }
-function showPhoto(photo) {
-  openDialog(photo.caption ? photo.caption : '相册里的一个瞬间', 'COLLECTED MOMENTS');
+function showPhoto(photo, onClose = null) {
+  openDialog(photo.caption ? photo.caption : '相册里的一个瞬间', 'COLLECTED MOMENTS', onClose);
   const image = element('img', 'dialog-photo'); image.src = `/media/${photo.id}`; image.alt = photo.caption || '工作室相册照片'; dialogContent.append(image);
   if (studioData.canEdit) { const actions = element('div', 'dialog-actions'); actions.append(actionButton('删除这张照片', () => deleteItem('images', photo.id), 'text-button danger')); dialogContent.append(actions); }
 }

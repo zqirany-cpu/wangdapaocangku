@@ -9,6 +9,43 @@ import './music-player';
 import './studio-tools';
 import './welcome-text';
 
+function openExplodedAlbum(items, onView) {
+  const overlay = document.createElement('div');
+  overlay.className = 'exploded-album';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-label', '山野照片');
+  overlay.innerHTML = '<button class="exploded-album-close" type="button" aria-label="关闭照片">×</button><div class="exploded-album-stage"></div>';
+  overlay.style.setProperty('--origin-x', '16vw');
+  overlay.style.setProperty('--origin-y', '50vh');
+  document.body.append(overlay);
+  document.body.classList.add('exploded-album-open');
+  const stage = overlay.querySelector('.exploded-album-stage');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cards = items.map((item, index) => {
+    const card = document.createElement('button');
+    card.type = 'button'; card.className = 'exploded-photo'; card.style.setProperty('--i', index);
+    card.innerHTML = `<img src="${item.image}" alt="${item.title || `照片 ${index + 1}`}" draggable="false">`;
+    const angle = ((index * 37) % 17) - 8;
+    const x = ((index * 83) % 61) - 30;
+    const y = ((index * 47) % 43) - 21;
+    card.style.setProperty('--x', `${x}vw`); card.style.setProperty('--y', `${y}vh`); card.style.setProperty('--r', `${angle}deg`);
+    let dragging = false, moved = false, startX = 0, startY = 0, left = 0, top = 0;
+    const down = event => { if (!event.isPrimary) return; const rect = card.getBoundingClientRect(); startX = event.clientX; startY = event.clientY; left = rect.left; top = rect.top; moved = false; dragging = true; card.setPointerCapture(event.pointerId); card.classList.add('is-picked'); card.style.zIndex = String(stage.children.length + 1); };
+    const move = event => { if (!dragging) return; const dx = event.clientX - startX, dy = event.clientY - startY; if (Math.hypot(dx, dy) > 8) moved = true; card.style.transform = `translate(${left + dx - stage.getBoundingClientRect().left}px, ${top + dy - stage.getBoundingClientRect().top}px) rotate(${Math.max(-6, Math.min(6, dx / 24))}deg) scale(1.05)`; };
+    const up = event => { if (!dragging) return; dragging = false; card.releasePointerCapture(event.pointerId); card.classList.remove('is-picked'); if (moved) { card.style.transform = `translate(${left + event.clientX - startX - stage.getBoundingClientRect().left}px, ${top + event.clientY - startY - stage.getBoundingClientRect().top}px) rotate(0deg)`; } else onView?.(item, card); };
+    card.addEventListener('pointerdown', down); card.addEventListener('pointermove', move); card.addEventListener('pointerup', up); card.addEventListener('pointercancel', up);
+    stage.append(card); return card;
+  });
+  requestAnimationFrame(() => overlay.classList.add('is-open'));
+  const close = () => { overlay.classList.remove('is-open'); overlay.classList.add('is-closing'); document.body.classList.remove('exploded-album-open'); setTimeout(() => overlay.remove(), reduced ? 0 : 260); };
+  overlay.querySelector('.exploded-album-close').addEventListener('click', close);
+  overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
+  const onKey = event => { if (event.key === 'Escape') { close(); window.removeEventListener('keydown', onKey); } };
+  window.addEventListener('keydown', onKey);
+}
+
+window.openExplodedAlbum = openExplodedAlbum;
+
 const icons = [SunsetIcon, BeachIcon, BridgeIcon, CloudIcon];
 function PhotoGallery({ items, onOpen }) {
   const front = useRef(0), stage = useRef(null);
