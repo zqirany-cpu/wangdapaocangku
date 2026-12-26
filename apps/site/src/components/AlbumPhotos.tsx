@@ -18,7 +18,7 @@ export default function AlbumPhotos({ albums, photos, limit, mediaUrl }: Props) 
       const albumPhotos = photos.filter(photo => photo.albumId === album.id);
       return <section className="album-deck" id={"album-" + album.id} key={album.id}
         data-album-id={album.id} aria-labelledby={"album-title-" + album.id}>
-        <PhotoStack albumId={album.id} photos={albumPhotos}
+        <PhotoStack albumId={album.id} albumName={album.name} photos={albumPhotos}
           coverPhotoId={album.coverPhotoId} limit={limit} config={album.cardSwap} mediaUrl={mediaUrl}/>
         <div className="album-meta">
           <h2 className="album-name" id={"album-title-" + album.id}>{album.name}</h2>

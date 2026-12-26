@@ -7,9 +7,9 @@ import { coverFirst, defaultCardSwap, type CardSwapConfig, type Photo } from '@f
 import CardSwap, { Card } from './ReactBitsCardSwap';
 import { mediaPath } from '../lib/paths';
 
-type Props = { albumId: string; photos: Photo[]; coverPhotoId: string | null; limit?: number; config?: CardSwapConfig; mediaUrl?: (file: string) => string };
+type Props = { albumId: string; albumName?: string; photos: Photo[]; coverPhotoId: string | null; limit?: number; config?: CardSwapConfig; mediaUrl?: (file: string) => string };
 
-export default function PhotoStack({ albumId, photos, coverPhotoId, limit, config = defaultCardSwap, mediaUrl = mediaPath }: Props) {
+export default function PhotoStack({ albumId, albumName, photos, coverPhotoId, limit, config = defaultCardSwap, mediaUrl = mediaPath }: Props) {
   const ordered = useMemo(() => coverFirst(photos, coverPhotoId), [photos, coverPhotoId]);
   const [front, setFront] = useState(0);
   const [ready, setReady] = useState(false);
@@ -17,6 +17,7 @@ export default function PhotoStack({ albumId, photos, coverPhotoId, limit, confi
   const [view, setView] = useState<Photo>();
   const [zoomed, setZoomed] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [exploded, setExploded] = useState(false);
   const showcase = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
@@ -78,10 +79,18 @@ export default function PhotoStack({ albumId, photos, coverPhotoId, limit, confi
           visibleCards={visible} cardRadius={config.cardRadius} delay={config.delay} speed={Math.min(4, 1200 / config.speed)}
           autoplay={config.autoplay && ready && !reduced && !view} draggable={config.draggable} pauseOnHover={config.pauseOnHover}
           parallax={config.parallax} hoverSpread={config.hoverSpread} dim={0} intro={false} theme="light" onChange={setFront}
-          onCardClick={index => { if (index === front) open(ordered[index]); }}>
+          onCardClick={index => { if (index === front) { if (albumName === '山野') setExploded(true); else open(ordered[index]); } }}>
           {ordered.map((photo, index) => <Card key={photo.id} className="stack-card photo-swap-card" data-photo-id={photo.id} data-front={index === front ? 'true' : undefined}>{contents(photo, index)}</Card>)}
         </CardSwap>
     </div>
+    {exploded && <div className="album-exploded" role="dialog" aria-label="山野照片" onClick={event => { if (event.target === event.currentTarget) setExploded(false); }}>
+      <button className="album-exploded-close" type="button" aria-label="关闭照片" onClick={() => setExploded(false)}><X size={22}/></button>
+      <div className="album-exploded-stage">
+        {photos.map((photo, index) => <button key={photo.id} type="button" className="album-exploded-photo" style={{ '--i': String(index), '--x': `${((index * 83) % 61) - 30}vw`, '--y': `${((index * 47) % 43) - 21}vh`, '--r': `${((index * 37) % 17) - 8}deg` } as Record<string, string>} onClick={event => { event.stopPropagation(); open(photo); }}>
+          <img src={mediaUrl(photo.image)} alt={photo.alt} draggable={false}/>
+        </button>)}
+      </div>
+    </div>}
     <dialog ref={dialog} className={'album-viewer' + (closing ? ' closing' : '')} aria-label={view?.title ? undefined : '照片查看'} aria-labelledby={view?.title ? heading : undefined}
       onCancel={event => { event.preventDefault(); close(); }} onClick={event => { if (event.target === event.currentTarget) close(); }}
       onKeyDown={event => { if (event.key === 'ArrowLeft') { event.preventDefault(); browse(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); browse(1); } }}>
