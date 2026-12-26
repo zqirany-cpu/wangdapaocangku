@@ -3,6 +3,7 @@
  * Adaptation: isolated class names, smaller dimensions, real persisted theme instead of :focus.
  */
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { nextThemePreference, parseThemePreference, themeIsDark, type ThemePreference } from '../lib/theme-preference';
 import '../styles/theme-toggle.css';
 
@@ -13,6 +14,8 @@ export default function ThemeToggle() {
   const control = useRef<HTMLDivElement>(null);
   const hold = useRef<ReturnType<typeof setTimeout>>(undefined);
   const held = useRef(false);
+  const pending = useRef<ThemePreference | null>(null);
+  const cancelMotion = useRef<() => void>(() => {});
   useEffect(() => {
     const query = window.matchMedia('(prefers-color-scheme: dark)');
     function readPreference() {
@@ -40,6 +43,7 @@ export default function ThemeToggle() {
     document.addEventListener('astro:page-load', readPreference);
     document.addEventListener('pointerdown', outside);
     return () => {
+      cancelMotion.current();
       observer.disconnect(); query.removeEventListener('change', followSystem);
       window.removeEventListener('storage', readPreference); window.removeEventListener('folio:theme-preference', reset);
       document.removeEventListener('astro:page-load', readPreference);
@@ -54,12 +58,62 @@ export default function ThemeToggle() {
     onKeyDown={event => { if (event.key === 'ArrowDown') { event.preventDefault(); setSettings(true); } }}
     onPointerDown={event => { held.current = false; if (event.pointerType === 'touch') hold.current = setTimeout(() => { held.current = true; setSettings(true); }, 500); }}
     onPointerUp={() => clearTimeout(hold.current)} onPointerCancel={() => clearTimeout(hold.current)} onPointerLeave={() => clearTimeout(hold.current)}
-    onClick={() => {
+    onClick={event => {
       if (held.current) { held.current = false; return; }
       setSettings(false);
-      const next = nextThemePreference(preference, systemDark);
-      document.documentElement.dataset.theme = next; setPreference(next);
-      try { localStorage.setItem('folio.theme', next); } catch { /* Keep the current page preference. */ }
+      const root = document.documentElement;
+      const next = nextThemePreference(pending.current ?? preference, systemDark);
+      cancelMotion.current();
+      function applyTheme() {
+        pending.current = null;
+        root.dataset.theme = next;
+        flushSync(() => setPreference(next));
+        try { localStorage.setItem('folio.theme', next); } catch { /* Keep the current page preference. */ }
+      }
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        applyTheme();
+        return;
+      }
+      if (!document.startViewTransition) {
+        root.classList.add('folio-theme-fade');
+        const timer = window.setTimeout(cleanup, 420);
+        function cleanup() {
+          window.clearTimeout(timer);
+          root.classList.remove('folio-theme-fade');
+          cancelMotion.current = () => {};
+        }
+        cancelMotion.current = cleanup;
+        applyTheme();
+        return;
+      }
+
+      const rect = event.currentTarget.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const radius = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)));
+      root.style.setProperty('--folio-theme-origin', `${x}px ${y}px`);
+      root.style.setProperty('--folio-theme-radius', `${radius}px`);
+      root.classList.add('folio-theme-reveal');
+      pending.current = next;
+      // A skipped transition can still run its update callback after a newer click.
+      const transition = document.startViewTransition(() => {
+        if (cancelMotion.current === cancel) applyTheme();
+      });
+      function finish() {
+        if (cancelMotion.current !== cancel) return;
+        root.classList.remove('folio-theme-reveal');
+        root.style.removeProperty('--folio-theme-origin');
+        root.style.removeProperty('--folio-theme-radius');
+        cancelMotion.current = () => {};
+      }
+      function cancel() {
+        transition.skipTransition();
+        finish();
+      }
+      cancelMotion.current = cancel;
+      void transition.ready.catch(() => {}); // Expected when interrupted.
+      void transition.finished.then(finish, finish);
     }}><span className="folio-theme-rays" aria-hidden="true"/><span className="folio-theme-circle" aria-hidden="true"/></button>
     {settings && <div className="folio-theme-settings" role="menu" aria-label="网站外观设置"><button type="button" role="menuitem" autoFocus onClick={() => {
       window.dispatchEvent(new CustomEvent('folio:theme-preference', { detail: { preference: 'system' } }));
