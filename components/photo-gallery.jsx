@@ -15,7 +15,7 @@ function openExplodedAlbum(items, onView) {
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-label', '山野照片');
   overlay.innerHTML = '<button class="exploded-album-close" type="button" aria-label="关闭照片">×</button><div class="exploded-album-stage"></div>';
-  overlay.style.setProperty('--origin-x', '16vw');
+  overlay.style.setProperty('--origin-x', '-34vw');
   overlay.style.setProperty('--origin-y', '50vh');
   document.body.append(overlay);
   document.body.classList.add('exploded-album-open');
@@ -31,15 +31,15 @@ function openExplodedAlbum(items, onView) {
     card.style.setProperty('--x', `${x}vw`); card.style.setProperty('--y', `${y}vh`); card.style.setProperty('--r', `${angle}deg`);
     let dragging = false, moved = false, startX = 0, startY = 0, left = 0, top = 0;
     const down = event => { if (!event.isPrimary) return; const rect = card.getBoundingClientRect(); startX = event.clientX; startY = event.clientY; left = rect.left; top = rect.top; moved = false; dragging = true; card.setPointerCapture(event.pointerId); card.classList.add('is-picked'); card.style.zIndex = String(stage.children.length + 1); };
-    const move = event => { if (!dragging) return; const dx = event.clientX - startX, dy = event.clientY - startY; if (Math.hypot(dx, dy) > 8) moved = true; card.style.transform = `translate(${left + dx - stage.getBoundingClientRect().left}px, ${top + dy - stage.getBoundingClientRect().top}px) rotate(${Math.max(-6, Math.min(6, dx / 24))}deg) scale(1.05)`; };
-    const up = event => { if (!dragging) return; dragging = false; card.releasePointerCapture(event.pointerId); card.classList.remove('is-picked'); if (moved) { card.style.transform = `translate(${left + event.clientX - startX - stage.getBoundingClientRect().left}px, ${top + event.clientY - startY - stage.getBoundingClientRect().top}px) rotate(0deg)`; } else onView?.(item, card); };
+    const move = event => { if (!dragging) return; const dx = event.clientX - startX, dy = event.clientY - startY; if (Math.hypot(dx, dy) > 10) moved = true; if (!moved) return; const bounds = stage.getBoundingClientRect(), width = card.offsetWidth, height = card.offsetHeight; const x = Math.max(width / 2, Math.min(bounds.width - width / 2, event.clientX - bounds.left)); const y = Math.max(height / 2, Math.min(bounds.height - height / 2, event.clientY - bounds.top)); card.style.left = `${x}px`; card.style.top = `${y}px`; card.style.transform = `translate(-50%, -50%) rotate(${Math.max(-6, Math.min(6, dx / 24))}deg) scale(1.05)`; };
+    const up = event => { if (!dragging) return; dragging = false; card.releasePointerCapture(event.pointerId); card.classList.remove('is-picked'); if (moved) { const bounds = stage.getBoundingClientRect(), width = card.offsetWidth, height = card.offsetHeight; const x = Math.max(width / 2, Math.min(bounds.width - width / 2, event.clientX - bounds.left)); const y = Math.max(height / 2, Math.min(bounds.height - height / 2, event.clientY - bounds.top)); card.style.left = `${x}px`; card.style.top = `${y}px`; card.style.transform = 'translate(-50%, -50%) rotate(0deg)'; } else onView?.(item, card); };
     card.addEventListener('pointerdown', down); card.addEventListener('pointermove', move); card.addEventListener('pointerup', up); card.addEventListener('pointercancel', up);
     stage.append(card); return card;
   });
   requestAnimationFrame(() => overlay.classList.add('is-open'));
   const close = () => { overlay.classList.remove('is-open'); overlay.classList.add('is-closing'); document.body.classList.remove('exploded-album-open'); setTimeout(() => overlay.remove(), reduced ? 0 : 260); };
   overlay.querySelector('.exploded-album-close').addEventListener('click', close);
-  overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
+  overlay.addEventListener('click', event => { if (event.target === overlay || event.target === stage) close(); });
   const onKey = event => { if (event.key === 'Escape') { close(); window.removeEventListener('keydown', onKey); } };
   window.addEventListener('keydown', onKey);
 }
