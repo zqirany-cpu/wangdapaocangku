@@ -58,7 +58,7 @@
     },
     {
       "id": "quiet-water",
-      "status": "hidden",
+      "status": "published",
       "title": "青色湖面",
       "englishTitle": "Quiet Water",
       "image": "lake.jpg",
@@ -70,7 +70,7 @@
     },
     {
       "id": "trees-in-cloud",
-      "status": "hidden",
+      "status": "published",
       "title": "林间的低云",
       "englishTitle": "Low Clouds",
       "image": "forest.jpg",
