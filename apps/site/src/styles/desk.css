@@ -958,3 +958,20 @@
     gap: 12px;
   }
 }
+.desk-photo-stack-preview { isolation: isolate; }
+.desk-photo-stack-preview::before,
+.desk-photo-stack-preview::after {
+  content: "";
+  position: absolute;
+  inset: 5px -5px -5px 5px;
+  z-index: -1;
+  border: inherit;
+  border-radius: inherit;
+  background: var(--surface);
+  background-image: var(--stack-image);
+  background-size: cover;
+  background-position: center;
+  box-shadow: var(--shadow-card);
+  transform: rotate(-3deg);
+}
+.desk-photo-stack-preview::after { inset: 9px -9px -9px 9px; transform: rotate(4deg); opacity: .9; }

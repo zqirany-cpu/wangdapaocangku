@@ -819,9 +819,10 @@ export default function DesignerDesk({
       >
         {clickMode === "album" ? (
           <button
-            className="desk-card desk-photo-card"
+            className="desk-card desk-photo-card desk-photo-stack-preview"
             type="button"
             onClick={() => { if (!editMode) openExploded(albumPhotos); }}
+            style={{ '--stack-image': `url(${mediaPath(cover.image)})` } as CSSProperties}
             aria-label={`展开相册 ${album.name}（共 ${albumPhotos.length} 张）`}
           >
             <div className="desk-photo-frame">
