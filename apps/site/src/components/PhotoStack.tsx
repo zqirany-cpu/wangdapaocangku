@@ -2,6 +2,7 @@
 // https://github.com/DavidHDev/react-bits/tree/main/src/ts-default/Components/CardSwap
 // Copyright (c) 2026 David Haz. License: ./card-swap-LICENSE.txt
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { coverFirst, defaultCardSwap, type CardSwapConfig, type Photo } from '@folio/shared';
 import CardSwap, { Card } from './ReactBitsCardSwap';
@@ -18,6 +19,9 @@ export default function PhotoStack({ albumId, albumName, photos, coverPhotoId, l
   const [zoomed, setZoomed] = useState(false);
   const [closing, setClosing] = useState(false);
   const [exploded, setExploded] = useState(false);
+  const [explodedClosing, setExplodedClosing] = useState(false);
+  const [dragged, setDragged] = useState<string>();
+  const dragOrigin = useRef<{ id: string; x: number; y: number; left: number; top: number } | null>(null);
   const showcase = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
@@ -64,6 +68,34 @@ export default function PhotoStack({ albumId, albumName, photos, coverPhotoId, l
     const index = photos.findIndex(photo => photo.id === view.id);
     setView(photos[(index + direction + photos.length) % photos.length]); setZoomed(false);
   }
+  function closeExploded() {
+    if (explodedClosing) return;
+    setExplodedClosing(true);
+    window.setTimeout(() => { setExploded(false); setExplodedClosing(false); }, reduced ? 0 : 420);
+  }
+  function beginDrag(event: React.PointerEvent<HTMLButtonElement>, photo: Photo) {
+    const target = event.currentTarget;
+    const rect = target.getBoundingClientRect();
+    target.setPointerCapture(event.pointerId);
+    dragOrigin.current = { id: photo.id, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top };
+    setDragged(photo.id);
+  }
+  function moveDrag(event: React.PointerEvent<HTMLButtonElement>, photo: Photo) {
+    const origin = dragOrigin.current;
+    if (!origin || origin.id !== photo.id) return;
+    const target = event.currentTarget;
+    const maxLeft = window.innerWidth - target.offsetWidth;
+    const maxTop = window.innerHeight - target.offsetHeight;
+    const left = Math.max(0, Math.min(maxLeft, origin.left + event.clientX - origin.x));
+    const top = Math.max(0, Math.min(maxTop, origin.top + event.clientY - origin.y));
+    target.style.setProperty('--drag-x', `${left - origin.left}px`);
+    target.style.setProperty('--drag-y', `${top - origin.top}px`);
+  }
+  function endDrag(event: React.PointerEvent<HTMLButtonElement>) {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    dragOrigin.current = null;
+    setDragged(undefined);
+  }
   if (!ordered.length || limit === 0) return <div className="photo-showcase empty-deck"><p>暂无展示照片。</p></div>;
   const visible = Math.min(config.visibleCards, limit === undefined ? config.visibleCards : limit, photos.length);
   const contents = (photo: Photo, index: number) => <>
@@ -83,14 +115,14 @@ export default function PhotoStack({ albumId, albumName, photos, coverPhotoId, l
           {ordered.map((photo, index) => <Card key={photo.id} className="stack-card photo-swap-card" data-photo-id={photo.id} data-front={index === front ? 'true' : undefined}>{contents(photo, index)}</Card>)}
         </CardSwap>
     </div>
-    {exploded && <div className="album-exploded" role="dialog" aria-label="山野照片" onClick={event => { if (event.target === event.currentTarget) setExploded(false); }}>
-      <button className="album-exploded-close" type="button" aria-label="关闭照片" onClick={() => setExploded(false)}><X size={22}/></button>
+    {exploded && createPortal(<div className={'album-exploded' + (explodedClosing ? ' closing' : '')} role="dialog" aria-label="山野照片">
+      <button className="album-exploded-close" type="button" aria-label="关闭照片" onClick={closeExploded}><X size={22}/></button>
       <div className="album-exploded-stage">
-        {photos.map((photo, index) => <button key={photo.id} type="button" className="album-exploded-photo" style={{ '--i': String(index), '--x': `${((index * 83) % 61) - 30}vw`, '--y': `${((index * 47) % 43) - 21}vh`, '--r': `${((index * 37) % 17) - 8}deg` } as Record<string, string>} onClick={event => { event.stopPropagation(); open(photo); }}>
+        {photos.map((photo, index) => <button key={photo.id} type="button" className={'album-exploded-photo' + (dragged === photo.id ? ' is-dragged' : '')} style={{ '--i': String(index), '--x': `${((index * 83) % 61) - 30}vw`, '--y': `${((index * 47) % 43) - 21}vh`, '--r': `${((index * 37) % 17) - 8}deg` } as Record<string, string>} onPointerDown={event => beginDrag(event, photo)} onPointerMove={event => moveDrag(event, photo)} onPointerUp={endDrag} onClick={event => { event.stopPropagation(); if (!dragged) open(photo); }}>
           <img src={mediaUrl(photo.image)} alt={photo.alt} draggable={false}/>
         </button>)}
       </div>
-    </div>}
+    </div>, document.body)}
     <dialog ref={dialog} className={'album-viewer' + (closing ? ' closing' : '')} aria-label={view?.title ? undefined : '照片查看'} aria-labelledby={view?.title ? heading : undefined}
       onCancel={event => { event.preventDefault(); close(); }} onClick={event => { if (event.target === event.currentTarget) close(); }}
       onKeyDown={event => { if (event.key === 'ArrowLeft') { event.preventDefault(); browse(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); browse(1); } }}>

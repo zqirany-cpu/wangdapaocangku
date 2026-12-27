@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent
 } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowDown,
   ArrowUp,
@@ -301,6 +302,9 @@ export default function DesignerDesk({
   const [noteText, setNoteText] = useState("");
   const [lightboxPhotos, setLightboxPhotos] = useState<Photo[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  const [explodedPhotos, setExplodedPhotos] = useState<Photo[] | null>(null);
+  const [explodedOffsets, setExplodedOffsets] = useState<Record<string, { x: number; y: number }>>({});
+  const explodedDrag = useRef<{ id: string; x: number; y: number; ox: number; oy: number } | null>(null);
   const [journalOpenTick, setJournalOpenTick] = useState(0);
   const [lanyardBounds, setLanyardBounds] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
   const handleLanyardBounds = useCallback((next: { left: number; top: number; width: number; height: number }) => {
@@ -423,6 +427,24 @@ export default function DesignerDesk({
     setLightboxIndex(0);
     lightboxRef.current?.classList.remove("closing");
     lightboxRef.current?.showModal();
+  }
+
+  function openExploded(albumPhotos: Photo[]) {
+    if (albumPhotos.length) setExplodedPhotos(albumPhotos);
+  }
+  function startExplodedDrag(event: ReactPointerEvent<HTMLButtonElement>, photo: Photo) {
+    const offset = explodedOffsets[photo.id] ?? { x: 0, y: 0 };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    explodedDrag.current = { id: photo.id, x: event.clientX, y: event.clientY, ox: offset.x, oy: offset.y };
+  }
+  function moveExplodedDrag(event: ReactPointerEvent<HTMLButtonElement>, photo: Photo) {
+    const drag = explodedDrag.current;
+    if (!drag || drag.id !== photo.id) return;
+    setExplodedOffsets(prev => ({ ...prev, [photo.id]: { x: drag.ox + event.clientX - drag.x, y: drag.oy + event.clientY - drag.y } }));
+  }
+  function endExplodedDrag(event: ReactPointerEvent<HTMLButtonElement>) {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    explodedDrag.current = null;
   }
 
   function updateEntry(
@@ -790,11 +812,11 @@ export default function DesignerDesk({
         onPointerUp={endDrag}
       >
         {clickMode === "album" ? (
-          <a
+          <button
             className="desk-card desk-photo-card"
-            href={editMode ? undefined : sitePath("photos/") + "?album=" + encodeURIComponent(album.id)}
-            onClick={e => { if (editMode) e.preventDefault(); }}
-            aria-label={`进入相册 ${album.name}（共 ${albumPhotos.length} 张）`}
+            type="button"
+            onClick={() => { if (!editMode) openExploded(albumPhotos); }}
+            aria-label={`展开相册 ${album.name}（共 ${albumPhotos.length} 张）`}
           >
             <div className="desk-photo-frame">
               <img
@@ -808,7 +830,7 @@ export default function DesignerDesk({
               <span className="desk-photo-name">{album.name}</span>
               <span className="desk-photo-count">{albumPhotos.length} 张</span>
             </div>
-          </a>
+          </button>
         ) : (
           <button
             type="button"
@@ -1315,6 +1337,15 @@ export default function DesignerDesk({
       </div>
 
       <ScheduleCalendar open={calendarOpen} records={liveSchedule} error={scheduleError} onClose={() => setCalendarOpen(false)}/>
+
+      {explodedPhotos && createPortal(<div className="album-exploded" role="dialog" aria-label="山野照片">
+        <button className="album-exploded-close" type="button" aria-label="关闭照片" onClick={() => setExplodedPhotos(null)}><X size={22}/></button>
+        <div className="album-exploded-stage">
+          {explodedPhotos.map((photo, index) => <button key={photo.id} type="button" className="album-exploded-photo" style={{ '--i': String(index), '--x': `${((index * 83) % 61) - 30}vw`, '--y': `${((index * 47) % 43) - 21}vh`, '--r': `${((index * 37) % 17) - 8}deg`, '--drag-x': `${explodedOffsets[photo.id]?.x ?? 0}px`, '--drag-y': `${explodedOffsets[photo.id]?.y ?? 0}px` } as CSSProperties} onPointerDown={event => startExplodedDrag(event, photo)} onPointerMove={event => moveExplodedDrag(event, photo)} onPointerUp={endExplodedDrag} onClick={() => openLightbox([photo])}>
+            <img src={mediaPath(photo.image)} alt={photo.alt} draggable={false}/>
+          </button>)}
+        </div>
+      </div>, document.body)}
 
       {/* 相册单图放大灯箱 */}
       <dialog
